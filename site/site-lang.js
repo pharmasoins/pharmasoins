@@ -153,6 +153,14 @@ export const SITE_PAGE_EN = Object.freeze({
     register: 'Create a pharmacy workspace',
     teamSpace: 'Team space',
     accessNote: 'Free, no account, no installation, and zero patient data on our servers.',
+    trustChecks: [
+      'Free',
+      'No account',
+      'No installation',
+      'Local patient data',
+      'Open source',
+      'No commercial affiliation',
+    ],
     step1Title: 'Start in 10 seconds',
     step1Desc: 'Create a new shared folder on your pharmacy server, then allow editing files in that folder.',
     ladderHeading: 'Start at your own pace',
@@ -194,14 +202,14 @@ export const SITE_PAGE_EN = Object.freeze({
     shot3Lead: 'Vaccination & group tracking',
     shot3Rest: ' — Manage daily appointments, vaccine lots, and pre-immunization screening at a glance.',
     benefitsHeading: 'Why use Pharmasoins in your pharmacy?',
-    b1Title: 'Toolbox (176 references) and 67 Quebec protocols',
-    b1Desc: 'INESSS, OPQ, PIQ, and RAMQ benchmarks, clinical calculators, and instant search in a 176-reference toolbox, with 67 Quebec clinical protocols.',
+    b1Title: 'Toolbox',
+    b1Desc: 'INESSS, OPQ, PIQ, and RAMQ references with instant search across a 150+ reference toolbox, including 67 Quebec clinical protocols.',
     b2Title: 'Secure chat and team agenda',
     b2Desc: 'Chat in a locally encrypted channel on your pharmacy server, plan the team agenda, and create tasks with direct links to files and follow-ups.',
     b3Title: 'Lab requisitions, prescriber notices, and transfers',
-    b3Desc: 'Fill out OPTiLAB requisitions in 1 click by clinical condition or AI suggestion, print or fax peer-to-peer prescriber notices, and manage prescription transfers.',
-    b4Title: 'Optional AI assistant and free local folder',
-    b4Desc: 'Shared folder on your pharmacy server, free, with no account or installation. Optional AI assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation with cql.ca) or offline local AI (Ollama, LM Studio).',
+    b3Desc: 'Fill out OPTiLAB requisitions in 1 click by clinical condition or AI suggestion, print or fax prescriber notices, and manage prescription transfers.',
+    b4Title: 'Optional AI assistant',
+    b4Desc: 'AI assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation with cql.ca) or offline local AI (Ollama, LM Studio).',
     commEyebrow: 'Open project · Co-designed with pharmacists',
     commHeading: 'Share your feedback or contribute directly on GitHub',
     commLede: 'Pharmasoins is built with and for community pharmacy teams. Any pharmacist or pharmacy staff member is welcome to share feedback, suggest clinical or UI/UX improvements, or even submit changes directly on the Pharmasoins GitHub repository.',
@@ -651,14 +659,28 @@ function applyProfessionnelPage(lang) {
   const accessLabel = isRemoteSession
     ? (lang === 'en' ? 'Remote connection active — open your pharmacy directly.' : 'Connexion à distance active — ouvrez directement votre pharmacie.')
     : c.accessNote;
+  const accessStatusEl = document.getElementById('pharmacy-access-status');
+  const trustSpans = document.querySelectorAll('#pharmacy-access-summary li span');
+  if (trustSpans.length && Array.isArray(c.trustChecks)) {
+    trustSpans.forEach((span, idx) => {
+      if (c.trustChecks[idx]) setText(span, c.trustChecks[idx], lang);
+    });
+  }
   if (isRemoteSession) {
     if (document.getElementById('open-workspace-link')) document.getElementById('open-workspace-link').textContent = openLabel;
     if (document.getElementById('pro-cta-open-link')) document.getElementById('pro-cta-open-link').textContent = openLabel;
-    if (document.getElementById('pharmacy-access-summary')) document.getElementById('pharmacy-access-summary').textContent = accessLabel;
+    if (accessStatusEl) {
+      accessStatusEl.textContent = accessLabel;
+      accessStatusEl.hidden = false;
+    } else if (!trustSpans.length && document.getElementById('pharmacy-access-summary')) {
+      document.getElementById('pharmacy-access-summary').textContent = accessLabel;
+    }
   } else {
     setText(document.getElementById('open-workspace-link'), c.openWorkspace, lang);
     setText(document.getElementById('pro-cta-open-link'), c.openWorkspace, lang);
-    setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
+    if (!trustSpans.length) {
+      setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
+    }
   }
   setText(document.getElementById('pro-demo-mode-link'), c.demoMode, lang);
   setText(document.getElementById('pro-remote-signin-link'), c.remoteSignIn, lang);

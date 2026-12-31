@@ -1458,5 +1458,5 @@ test('Patients tab: inline accordion, copy/save/print toolbar, tucked Law 25 com
   assert.ok(!siteLangJs.includes('#patient-dossier-print-access') && !siteLangJs.includes('patient-dossier-new-rights-req'));
   assert.match(tableauHtml, /\/tableau\.css\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauHtml, /\/tableau\.js\?v=2026\d{4}-[a-z0-9-]+/);
-  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-ui1/);
+  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-pro1/);
 });

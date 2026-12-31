@@ -3802,6 +3802,29 @@ details.faq-item summary:hover {
   margin: 22px 0 14px;
   gap: 12px 18px;
 }
+.pro-trust-strip {
+  gap: 8px 18px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pro-trust-strip li {
+  gap: 6px;
+}
+.pro-trust-strip svg {
+  color: #15803d;
+}
+:root[data-theme="dark"] .pro-trust-strip svg {
+  color: #4ade80;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .pro-trust-strip svg {
+    color: #4ade80;
+  }
+}
+.pro-access-status {
+  margin-top: 10px;
+}
 .pro-hero-preview {
   margin: 0;
   border: 1px solid var(--ps-line, var(--line));

@@ -84,21 +84,21 @@
         ],
         "featureList": [
           "Accueil patient par code QR en 8 langues traduit en français",
-          "67 protocoles cliniques québécois et boîte à outils de 176 références (INESSS, OPQ, PIQ, RAMQ)",
+          "Boîte à outils de plus de 150 références (INESSS, OPQ, PIQ, RAMQ) avec 67 protocoles cliniques québécois",
           "File active des consultations et dossier clinique en 6 étapes",
           "Clavardage sécuritaire avec l’équipe et agenda d’équipe",
           "Vaccination, lots et listes d’attente",
-          "Requêtes de laboratoire OPTiLAB remplies en 1 clic par condition clinique ou par suggestion IA, avis médical et transfert d’ordonnance",
-          "Assistant IA optionnel sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, sans affiliation commerciale) ou IA locale hors ligne (Ollama, LM Studio)",
+          "Requêtes OPTiLAB remplies en 1 clic par condition clinique ou par suggestion IA, avis médecin et transferts d’ordonnance",
+          "Assistant IA optionnel sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, aucune affiliation commerciale avec cql.ca) ou IA locale hors ligne (Ollama, LM Studio)",
           "Dossiers locaux chiffrés dans le dossier partagé de la pharmacie avec sauvegardes automatiques"
         ]
       }
     ]
   }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261231-ui1">
+  <link rel="stylesheet" href="/styles.css?v=20261231-pro1">
   <script src="/theme.js?v=20261225-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261231-ui1"></script>
+  <script type="module" src="/site-lang.js?v=20261231-pro1"></script>
 </head>
 <body class="home">
   <a class="skip" href="#main">Aller au contenu</a>
@@ -116,7 +116,15 @@
           <p class="home-lede">Recevez les demandes de consultation de vos patients, documentez vos vaccinations, clavardez avec votre équipe et gérez vos suivis directement dans un dossier partagé sur vos postes de travail à la pharmacie.</p>
           <p class="cta-row"><a class="button" id="open-workspace-link" href="/tableau">Créer ou ouvrir mon dossier pharmacie</a><a class="button secondary" id="pro-remote-signin-link" href="/connexion" hidden>Se connecter à distance</a><a class="button secondary pro-demo-btn" id="pro-demo-mode-link" href="/tableau?demo=1">Mode démo</a></p>
           <div id="pro-browser-note" class="pro-browser-note" role="status" hidden><p id="pro-browser-note-text"></p><button type="button" id="pro-copy-brave-flag" class="button secondary small-button" hidden>Copier brave://flags/#file-system-access-api</button></div>
-          <p class="fine"><span id="pharmacy-access-summary">Sans frais, sans compte, sans installation et sans aucune donnée patient sur nos serveurs.</span></p>
+          <ul id="pharmacy-access-summary" class="trust-strip pro-trust-strip" aria-label="Garanties Pharmasoins">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sans frais</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sans compte</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sans installation</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Données patient locales</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Open source</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Aucune affiliation commerciale</span></li>
+          </ul>
+          <p id="pharmacy-access-status" class="fine pro-access-status" hidden></p>
         </div>
         <figure class="pro-hero-preview">
           <button type="button" class="pro-shot-trigger" data-shot-index="0" aria-label="Agrandir l’aperçu du tableau de bord">
@@ -163,8 +171,8 @@
       <h2 id="avantages-heading">Pourquoi utiliser Pharmasoins à votre pharmacie ?</h2>
       <div class="pro-benefit-grid">
         <article class="pro-benefit-card">
-          <h3>Boîte à outils (176 références) et 67 protocoles québécois</h3>
-          <p>Repères INESSS, OPQ, PIQ et RAMQ, calculateurs cliniques et recherche instantanée dans une boîte à outils de 176 références, avec 67 protocoles cliniques québécois.</p>
+          <h3>Boîte à outils</h3>
+          <p>Repères INESSS, OPQ, PIQ et RAMQ, avec recherche instantanée dans une boîte à outils de plus de 150 références, avec 67 protocoles cliniques québécois.</p>
         </article>
         <article class="pro-benefit-card">
           <h3>Clavardage sécuritaire et Agenda d’équipe</h3>
@@ -172,11 +180,11 @@
         </article>
         <article class="pro-benefit-card">
           <h3>Requêtes de laboratoire, Avis médecin et transferts</h3>
-          <p>Remplissez les requêtes OPTiLAB en 1 clic par condition clinique ou par suggestion IA, imprimez ou télécopiez les Avis médecin pair-à-pair et gérez le transfert d’ordonnance.</p>
+          <p>Remplissez les requêtes OPTiLAB en 1 clic par condition clinique ou par suggestion IA, imprimez ou télécopiez les avis médecin et gérez les transferts d’ordonnance.</p>
         </article>
         <article class="pro-benefit-card">
-          <h3>Assistant IA optionnel et dossier local gratuit</h3>
-          <p>Dossier partagé sur le serveur de la pharmacie, sans frais, sans compte ni installation. Assistant IA optionnel sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, aucune affiliation commerciale avec cql.ca) ou IA locale hors ligne (Ollama, LM Studio).</p>
+          <h3>Assistant IA optionnel</h3>
+          <p>Assistant IA sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, aucune affiliation commerciale avec cql.ca) ou IA locale hors ligne (Ollama, LM Studio).</p>
         </article>
       </div>
     </section>
@@ -268,6 +276,6 @@
   </main>
   <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/soins">Guides de soins</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/conformite" data-i18n="footerRprpHub">Centre de conformité</a><a href="/commentaires?role=pharmacist&amp;from=professionnel">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="/conformite-loi25" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="/conformite-efvp" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="/conformite-incidents" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   <script type="module" src="/pro-lightbox.js?v=20261224-ux11"></script>
-  <script type="module" src="/pharmacy-access.js?v=20261225-oracle2"></script>
+  <script type="module" src="/pharmacy-access.js?v=20261231-pro1"></script>
 </body>
 </html>
