@@ -105,7 +105,7 @@
             "name": "Comment envoyer ou présenter ma demande avec Pharmasoins ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande est chiffrée directement dans votre navigateur pour la clé publique de cette pharmacie. Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (PSQ1) et un code d’accès aléatoire à 12 caractères valide 7 jours."
+              "text": "Ouvrez l’espace Patient ou scannez le code QR affiché à votre pharmacie et remplissez le formulaire étape par étape sur votre téléphone ou ordinateur. Avec le code QR de votre pharmacie, votre demande est chiffrée directement dans votre navigateur pour la clé publique de cette pharmacie. Sans pharmacie cible, le formulaire crée un code QR chiffré hors ligne (PSQ1) et un code d’accès aléatoire hybride (2 mots + 5 caractères Base32) valide 7 jours."
             }
           },
           {
@@ -113,7 +113,7 @@
             "name": "Ma pharmacie n’utilise pas encore Pharmasoins : puis-je quand même lui présenter mon code QR ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès à 12 caractères, ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi."
+              "text": "Oui. Même si votre pharmacie n’a pas encore de compte Pharmasoins, elle peut lire votre demande directement à l’écran en entrant votre code d’accès aléatoire hybride (2 mots + 5 caractères Base32), ou créer gratuitement son dossier local partagé chiffré en quelques minutes pour assurer le suivi."
             }
           },
           {
@@ -121,7 +121,7 @@
             "name": "Dois-je créer un compte ou retenir un mot de passe ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire à 12 caractères (valide 7 jours) directement dans votre navigateur."
+              "text": "Non. Les patients n’ont ni compte à créer ni mot de passe à retenir. Le formulaire génère un code QR chiffré et un code d’accès aléatoire hybride (2 mots + 5 caractères Base32, valide 7 jours) directement dans votre navigateur."
             }
           },
           {
@@ -174,10 +174,26 @@
           },
           {
             "@type": "Question",
+            "name": "Quels outils cliniques et d’équipe sont inclus gratuitement dans le tableau de bord ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Le tableau de bord réunit gratuitement 67 protocoles cliniques québécois, une boîte à outils clinique de 176 références, le clavardage sécurisé avec l’équipe, l’agenda d’équipe, les requêtes de laboratoire OPTiLAB (remplissage en 1 clic par condition clinique ou par suggestion IA, impression ou PDF), les avis médicaux prêts à télécopier ou enregistrer en PDF, le transfert d’ordonnance, la clinique de vaccination et le suivi des patients."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Pharmasoins est-il affilié à CQL Canada (cql.ca) et combien coûte l’IA optionnelle ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Non. Pharmasoins n’a aucune affiliation commerciale, aucun partenariat, aucun parrainage ni aucune commission avec CQL Canada (cql.ca / Canada Quant Labs Inc.). CQL est proposé uniquement comme fournisseur canadien souverain très économique (environ 0,002 $ par consultation, à l’usage; tarifs et offres en vigueur sur https://cql.ca), avec zéro rétention des données, épinglage matériel en Colombie-Britannique et un chemin direct pour l’entente Loi 25 / LRSSS art. 77 adaptée aux dossiers patients réels. L’IA locale hors ligne (Ollama, LM Studio) ou l’utilisation sans IA externe restent toujours disponibles."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Comment la vaccination est-elle organisée dans le tableau de bord ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "La vaccination dispose de son propre onglet dans le tableau de bord pharmacien, aux côtés de l’horaire, des consultations et de l’ajout d’une demande, afin de séparer clairement la vaccination des autres suivis cliniques."
+              "text": "La vaccination dispose de son propre onglet dans le tableau de bord pharmacien, aux côtés de l’horaire, des consultations, des patients, de l’historique, de l’agenda d’équipe, des autres outils (requêtes de laboratoire OPTiLAB, avis médical, transfert d’ordonnance), du clavardage sécurisé, de l’assistant IA optionnel et de la boîte à outils de 176 références, afin de séparer clairement la vaccination des autres suivis cliniques."
             }
           },
           {
@@ -335,6 +351,18 @@
             <p data-faq="a12b">Dans Paramètres → Dossier &amp; sauvegardes, vous pouvez activer la sauvegarde automatique vers un dossier de votre choix (disque local, OneDrive, NAS, Google Drive) selon la fréquence voulue, ou télécharger manuellement un fichier .psbackup.enc. La restauration permet de prévisualiser le contenu du fichier chiffré, puis de fusionner ou de remplacer les dossiers — y compris depuis l’écran d’accueil sur un nouvel ordinateur.</p>
           </div>
         </details>
+        <details class="faq-item">
+          <summary data-faq="q12c">Quels outils cliniques et d’équipe sont inclus gratuitement dans le tableau de bord ?</summary>
+          <div class="faq-answer">
+            <p data-faq="a12c">Le tableau de bord réunit gratuitement 67 protocoles cliniques québécois, une boîte à outils clinique de 176 références, le clavardage sécurisé avec l’équipe, l’agenda d’équipe, les requêtes de laboratoire OPTiLAB (remplissage en 1 clic par condition clinique ou par suggestion IA, impression ou PDF), les avis médicaux prêts à télécopier ou enregistrer en PDF, le transfert d’ordonnance, la clinique de vaccination et le suivi des patients.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary data-faq="q12d">Pharmasoins est-il affilié à CQL Canada (cql.ca) et combien coûte l’IA optionnelle ?</summary>
+          <div class="faq-answer">
+            <p data-faq="a12d">Non. Pharmasoins n’a aucune affiliation commerciale, aucun partenariat, aucun parrainage ni aucune commission avec CQL Canada (cql.ca / Canada Quant Labs Inc.). CQL est proposé uniquement comme fournisseur canadien souverain très économique (environ 0,002 $ par consultation, à l’usage; tarifs et offres en vigueur sur https://cql.ca), avec zéro rétention des données, épinglage matériel en Colombie-Britannique et un chemin direct pour l’entente Loi 25 / LRSSS art. 77 adaptée aux dossiers patients réels. L’IA locale hors ligne (Ollama, LM Studio) ou l’utilisation sans IA externe restent toujours disponibles.</p>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -344,7 +372,7 @@
         <details class="faq-item">
           <summary data-faq="q13">Comment la vaccination est-elle organisée dans le tableau de bord ?</summary>
           <div class="faq-answer">
-            <p data-faq="a13">La vaccination dispose de son propre onglet dans le tableau de bord pharmacien, aux côtés de l’horaire, des consultations et de l’ajout d’une demande, afin de séparer clairement la vaccination des autres suivis cliniques.</p>
+            <p data-faq="a13">La vaccination dispose de son propre onglet dans le tableau de bord pharmacien, aux côtés de l’horaire, des consultations, des patients, de l’historique, de l’agenda d’équipe, des autres outils (requêtes de laboratoire OPTiLAB, avis médical, transfert d’ordonnance), du clavardage sécurisé, de l’assistant IA optionnel et de la boîte à outils de 176 références, afin de séparer clairement la vaccination des autres suivis cliniques.</p>
           </div>
         </details>
         <details class="faq-item">

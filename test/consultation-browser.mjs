@@ -772,7 +772,7 @@ try {
 
   // ---- 10. grouped pharmacist workspace ----
   const publicProfessional = fs.readFileSync(new URL('../site/professionnel.html', import.meta.url), 'utf8');
-  const professionalCta = publicProfessional.match(/<a class="button" id="open-workspace-link" href="(\/tableau)">Ouvrir le dossier de ma pharmacie<\/a>/);
+  const professionalCta = publicProfessional.match(/<a class="button" id="open-workspace-link" href="(\/tableau)">Créer ou ouvrir mon dossier pharmacie<\/a>/);
   const connexionPage = fs.readFileSync(new URL('../site/connexion.html', import.meta.url), 'utf8');
   const connexionClosed = connexionPage.match(/<p id="connexion-closed"[^>]*>([\s\S]*?)<\/p>/);
   check('the public professional page opens the shared folder workspace, not the retired equipe route',

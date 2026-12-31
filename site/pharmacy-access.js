@@ -102,6 +102,7 @@ if (summary) void loadPharmacyConfigIfCloud().then(async (reply) => {
 const httpMode = String(location?.protocol ?? '').startsWith('http');
 const openLinks = [id('open-workspace-link'), id('pro-cta-open-link')].filter(Boolean);
 const remoteLinks = [id('pro-remote-signin-link'), id('pro-cta-remote-link')].filter(Boolean);
+const demoLinks = [id('pro-demo-mode-link')].filter(Boolean);
 const browserNote = id('pro-browser-note');
 const browserNoteText = id('pro-browser-note-text');
 const copyBraveFlag = id('pro-copy-brave-flag');
@@ -167,6 +168,7 @@ async function initPharmacyLauncher() {
       link.textContent = pickLang('Ouvrir ma pharmacie', 'Open my pharmacy');
     }
     for (const link of remoteLinks) link.hidden = true;
+    for (const link of demoLinks) link.hidden = true;
     if (browserNote) browserNote.hidden = true;
     if (summary) {
       summary.textContent = pickLang(

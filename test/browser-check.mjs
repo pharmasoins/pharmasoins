@@ -347,6 +347,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       body: document.querySelector('main')?.textContent ?? '',
       cta: document.querySelector('#open-workspace-link')?.getAttribute('href') ?? '',
       ctaBand: document.querySelector('#pro-cta-open-link')?.getAttribute('href') ?? '',
+      demoHref: document.querySelector('#pro-demo-mode-link')?.getAttribute('href') ?? '',
+      ramqLineHeights: [...document.querySelectorAll('#espace-ramq-note > span')].map((span) => span.getBoundingClientRect().height),
       equipeLinks: document.querySelectorAll('a[href*="/equipe"]').length,
       shotTriggers: document.querySelectorAll('.pro-shot-trigger').length,
       lightbox: Boolean(document.querySelector('#pro-shot-lightbox')),
@@ -355,12 +357,14 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       pro.overflow <= 1
         && pro.title === 'Espace pharmacie'
         && pro.body.includes('Démarrez en 10 secondes')
-        && pro.body.includes('Ouvrir le dossier de ma pharmacie')
+        && pro.body.includes('Créer ou ouvrir mon dossier pharmacie')
         && !pro.body.includes('J’ai déjà un lien d’accès')
         && !pro.body.includes('L’inscription en ligne n’est pas disponible')
         && !/essai|fictif|démonstration|synthétique/i.test(pro.body)
         && pro.body.includes('ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ)')
         && pro.cta === '/tableau' && pro.ctaBand === '/tableau'
+        && pro.demoHref === '/tableau?demo=1'
+        && (width !== 1440 || (pro.ramqLineHeights.length === 2 && pro.ramqLineHeights.every((height) => height > 0 && height <= 30)))
         && pro.equipeLinks === 0
         && pro.shotTriggers >= 3 && pro.lightbox
         && errors.length === 0,

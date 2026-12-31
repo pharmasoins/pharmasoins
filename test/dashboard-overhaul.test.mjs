@@ -963,7 +963,7 @@ test('Wave 3B hygiene: copy, print CSS, ARIA controls, language fallbacks and UR
   assert.doesNotMatch(themeJs, /function applyDocumentsFallback/);
   assert.match(siteLangJs, /header nav a\[href="\/professionnel"\], header nav a\[href="\/professionnel\.html"\]/);
   assert.match(siteLangJs, /header nav a\[href="\/don"\], header nav a\[href="\/don\.html"\]/);
-  assert.match(siteLangJs, /b2Title:\s*'Simple teamwork between technicians and pharmacists'/);
+  assert.match(siteLangJs, /b2Title:\s*'Secure chat and team agenda'/);
   assert.match(registerJs, /if \(\$\('register-manual'\)\) \$\('register-manual'\)\.hidden = false;/);
   for (const [name, src] of [['register.js', registerJs], ['consultation-handoff.js', handoffJs], ['remise.js', remiseJs]]) {
     assert.match(src, /function safeHref\(/, `${name} defines safeHref`);

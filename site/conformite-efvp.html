@@ -72,9 +72,9 @@
 
     <header class="compliance-hero">
       <h1 id="comp-efvp-title">EFVP et registre complet des fournisseurs (Loi 25 / LRSSS)</h1>
-      <p id="comp-efvp-lede" class="compliance-lede">Inventaire au 2026-12-28 (sous réserve de changement) des composants techniques et fournisseurs présents dans le code, analyse des transferts hors Québec (art. 17 Loi 25 et art. 78 LRSSS) et registre des risques à archiver dans votre dossier privé de gouvernance (RPRP).</p>
+      <p id="comp-efvp-lede" class="compliance-lede">Inventaire au 2026-12-30 (sous réserve de changement) des composants techniques et fournisseurs présents dans le code, analyse des transferts hors Québec (art. 17 Loi 25 et art. 78 LRSSS) et registre des risques à archiver dans votre dossier privé de gouvernance (RPRP).</p>
       <div class="compliance-meta">
-        <span class="compliance-meta-item">Code audité au&nbsp;: 2026-12-28</span>
+        <span class="compliance-meta-item">Code audité au&nbsp;: 2026-12-30</span>
         <span class="compliance-meta-item">Infrastructure publique&nbsp;: Oracle VPS Montréal (ca-montreal-1)</span>
         <span class="compliance-meta-item">Proxy Cloudflare&nbsp;: aucun (DNS seulement)</span>
       </div>
@@ -132,7 +132,7 @@
                   <td>Mode 2 (vrais patients)&nbsp;: appel direct du navigateur vers CQL avec la clé de la pharmacie. Mode 1&nbsp;: démo désidentifiée via proxy Montréal.</td>
                   <td><strong>Colombie-Britannique, Canada</strong> (hors Québec, hors Cloudflare).</td>
                   <td>Texte clinique minimisé en deux couches (aucun champ d’identité structuré&nbsp;; vision et dictée vocale désactivées).</td>
-                  <td>Selon la documentation et les engagements contractuels de CQL&nbsp;: conservation zéro des données (ZDR), aucun entraînement, aucun outil web externe, épinglage <code>CA-BC</code> / <code>cql-hardware</code>, refus sécuritaire HTTP 503. Entente directe (DPA)&nbsp;: <!--email_off--><code>privacy@cql.ca</code><!--/email_off-->.</td>
+                  <td>Selon la documentation et les engagements contractuels de CQL&nbsp;: conservation zéro des données (ZDR), aucun entraînement, aucun outil web externe, épinglage <code>CA-BC</code> / <code>cql-hardware</code>, refus sécuritaire HTTP 503. Entente directe (DPA)&nbsp;: <!--email_off--><code>privacy@cql.ca</code><!--/email_off-->. Pharmasoins n’a aucune affiliation commerciale ni commission avec <code>cql.ca</code> ; coût d’environ 0,002 $/consultation. IA locale hors ligne ou mode sans IA toujours disponible.</td>
                 </tr>
                 <tr>
                   <td><strong>IA locale auto-hébergée</strong> (Ollama, LM Studio, vLLM)</td>
@@ -184,6 +184,7 @@
             <li><strong>Garanties contractuelles et techniques&nbsp;:</strong> entente directe à deux parties (DPA) signée avec CQL (<!--email_off--><code>privacy@cql.ca</code><!--/email_off-->) et, selon la documentation et les engagements contractuels de CQL, conservation zéro des données (ZDR), aucun entraînement, aucun outil web externe, chiffrement TLS 1.3, sel <code>prompt_cache_key</code> de 128 bits, vérification côté client des en-têtes <code>X-CQL-Serving-Region: CA-BC</code> et <code>X-CQL-Capacity-Class: cql-hardware</code>, et refus sécuritaire HTTP 503.</li>
             <li><strong>Alternative sans sortie hors Québec :</strong> si le RPRP juge le transfert hors Québec inacceptable, la pharmacie utilise l’<strong>IA locale auto-hébergée</strong> (Ollama / LM Studio) ou fonctionne <strong>sans IA externe</strong>.</li>
           </ol>
+          <p><strong>Indépendance&nbsp;:</strong> Pharmasoins n’a aucune affiliation commerciale ni commission avec <code>cql.ca</code> (coût d’environ 0,002 $/consultation) ; l’IA locale hors ligne (Ollama / LM Studio) ou le mode sans IA demeure toujours disponible.</p>
         </section>
 
         <section id="risques" class="compliance-section" aria-labelledby="risques-title">

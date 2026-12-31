@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f9fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B141B" media="(prefers-color-scheme: dark)">
   <title>Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins</title>
-  <meta name="description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux chiffrés et repères Loi 67.">
+  <meta name="description" content="Tableau de bord pharmacie gratuit : 67 protocoles québécois, 176 références, clavardage d’équipe, agenda, OPTiLAB, avis médical et IA optionnelle.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://pharmasoins.ca/professionnel">
   <link rel="alternate" hreflang="fr-CA" href="https://pharmasoins.ca/professionnel">
@@ -19,7 +19,7 @@
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
   <meta property="og:title" content="Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins">
-  <meta property="og:description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux chiffrés et repères Loi 67.">
+  <meta property="og:description" content="Tableau de bord pharmacie gratuit : 67 protocoles québécois, 176 références, clavardage d’équipe, agenda, OPTiLAB, avis médical et IA optionnelle.">
   <meta property="og:url" content="https://pharmasoins.ca/professionnel">
   <meta property="og:image" content="https://pharmasoins.ca/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
   <meta property="og:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins">
-  <meta name="twitter:description" content="Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux chiffrés et repères Loi 67.">
+  <meta name="twitter:description" content="Tableau de bord pharmacie gratuit : 67 protocoles québécois, 176 références, clavardage d’équipe, agenda, OPTiLAB, avis médical et IA optionnelle.">
   <meta name="twitter:image" content="https://pharmasoins.ca/og-image.png">
   <meta name="twitter:image:alt" content="Pharmasoins : la pharmacie, adaptée à vos besoins">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Instructions pour les agents">
@@ -41,7 +41,7 @@
         "url": "https://pharmasoins.ca/professionnel",
         "name": "Espace pharmacien — Tableau de bord Loi 67 | Pharmasoins",
         "inLanguage": "fr-CA",
-        "description": "Tableau de bord gratuit et open source pour pharmacies du Québec : accueil patient QR en 8 langues, vaccination, suivis locaux chiffrés et repères Loi 67.",
+        "description": "Tableau de bord pharmacie gratuit : 67 protocoles québécois, 176 références, clavardage d’équipe, agenda, OPTiLAB, avis médical et IA optionnelle.",
         "isPartOf": {
           "@id": "https://pharmasoins.ca/#website"
         }
@@ -84,10 +84,13 @@
         ],
         "featureList": [
           "Accueil patient par code QR en 8 langues traduit en français",
+          "67 protocoles cliniques québécois et boîte à outils de 176 références (INESSS, OPQ, PIQ, RAMQ)",
           "File active des consultations et dossier clinique en 6 étapes",
-          "Module de vaccination, lots et listes d’attente",
-          "Dossiers locaux chiffrés dans le dossier partagé de la pharmacie avec sauvegardes automatiques",
-          "Repères documentaires Loi 67 (OPQ, INESSS, RAMQ) vérifiables sur place"
+          "Clavardage sécuritaire avec l’équipe et agenda d’équipe",
+          "Vaccination, lots et listes d’attente",
+          "Requêtes de laboratoire OPTiLAB remplies en 1 clic par condition clinique ou par suggestion IA, avis médical et transfert d’ordonnance",
+          "Assistant IA optionnel sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, sans affiliation commerciale) ou IA locale hors ligne (Ollama, LM Studio)",
+          "Dossiers locaux chiffrés dans le dossier partagé de la pharmacie avec sauvegardes automatiques"
         ]
       }
     ]
@@ -110,10 +113,11 @@
         <div class="pro-hero-copy">
           <p class="eyebrow">Pharmacien</p>
           <h1 id="title">Espace pharmacie</h1>
-          <p class="home-lede">Recevez les demandes patients en 8 langues, documentez vos consultations et gérez vos suivis directement dans le dossier de votre pharmacie.</p>
-          <p class="cta-row"><a class="button" id="open-workspace-link" href="/tableau">Ouvrir le dossier de ma pharmacie</a><a class="button secondary" id="pro-remote-signin-link" href="/connexion" hidden>Se connecter à distance</a></p>
+          <p class="home-lede">Recevez les demandes de consultation de vos patients, documentez vos vaccinations, clavardez avec votre équipe et gérez vos suivis directement dans un dossier partagé sur vos postes de travail à la pharmacie.</p>
+          <p class="cta-row"><a class="button" id="open-workspace-link" href="/tableau">Créer ou ouvrir mon dossier pharmacie</a><a class="button secondary" id="pro-remote-signin-link" href="/connexion" hidden>Se connecter à distance</a><a class="button secondary" id="pro-demo-mode-link" href="/tableau?demo=1">Mode démo</a></p>
           <div id="pro-browser-note" class="pro-browser-note" role="status" hidden><p id="pro-browser-note-text"></p><button type="button" id="pro-copy-brave-flag" class="button secondary small-button" hidden>Copier brave://flags/#file-system-access-api</button></div>
-          <p class="fine"><span id="pharmacy-access-summary">Sans compte web, sans installation et sans aucune donnée patient sur nos serveurs.</span></p>
+          <p id="pro-first-timer-hint" class="fine">Première visite ? Créez un nouveau dossier partagé (ex. « Pharmasoins ») sur le serveur de votre pharmacie, sélectionnez-le puis autorisez la modification des fichiers.</p>
+          <p class="fine"><span id="pharmacy-access-summary">Sans frais, sans compte, sans installation et sans aucune donnée patient sur nos serveurs.</span></p>
         </div>
         <figure class="pro-hero-preview">
           <button type="button" class="pro-shot-trigger" data-shot-index="0" aria-label="Agrandir l’aperçu du tableau de bord">
@@ -123,40 +127,11 @@
       </div>
     </section>
     <section class="page-body" aria-label="Comment démarrer à la pharmacie" id="espace">
-      <div id="pro-onboarding-ladder" class="pro-ladder-band" aria-labelledby="pro-ladder-heading">
-        <h2 id="pro-ladder-heading">Démarrer à votre rythme</h2>
-        <div class="pro-ladder-grid">
-          <article id="pro-level-1" class="pro-ladder-level">
-            <p class="pro-level-tag" id="pro-level-1-tag">Niveau 1 : 2 minutes, 0 $, aucune entente</p>
-            <h3 id="pro-level-1-title">Prêt tout de suite, sans IA externe</h3>
-            <p id="pro-level-1-desc">Dossier local protégé, affiche QR en 8 langues, 55 protocoles québécois et copie rapide dans votre logiciel de pharmacie.</p>
-          </article>
-          <article id="pro-level-2" class="pro-ladder-level">
-            <p class="pro-level-tag" id="pro-level-2-tag">Niveau 2 : optionnel, IA sur vrais dossiers</p>
-            <h3 id="pro-level-2-title">Compte CQL Canada direct ou IA locale</h3>
-            <p id="pro-level-2-desc">Ouvrez le propre compte CQL Canada de la pharmacie (assistant d’entente intégré dans Paramètres) ou branchez une IA locale hors ligne (Ollama, LM Studio).</p>
-            <p class="pro-level-link"><a id="pro-owner-sheet-link" class="text-link" href="/fiche-proprietaire">Imprimer la fiche propriétaire (1 page)</a></p>
-          </article>
-        </div>
-      </div>
       <div class="flow-steps">
-        <article class="flow-step"><span class="step-badge">1</span><h2>Démarrez en 10 secondes</h2><p>Choisissez un dossier partagé protégé par mot de passe d’équipe, ou explorez en mode test.</p></article>
-        <article class="flow-step"><span class="step-badge">2</span><h2>Partagez votre lien ou code QR sans configuration</h2><p>Imprimez l’affiche du comptoir ou copiez un lien court dans votre logiciel de pharmacie.</p></article>
-        <article class="flow-step"><span class="step-badge">3</span><h2>Recevez, documentez et planifiez localement</h2><p>Les réponses arrivent structurées en français. Notes, suivis et vaccination restent chez vous (<a href="/documents#confidentialite">confidentialité</a>).</p></article>
+        <article class="flow-step"><span class="step-badge">1</span><h2>Démarrez en 10 secondes</h2><p>Créez un nouveau dossier partagé sur votre serveur de pharmacie, puis autorisez la modification des données dans ce dossier.</p></article>
+        <article class="flow-step"><span class="step-badge">2</span><h2>Partagez le code QR</h2><p>Imprimez l’affiche et affichez-la au comptoir.</p></article>
+        <article class="flow-step"><span class="step-badge">3</span><h2>Recevez, documentez et planifiez</h2><p>Préparez vos interventions cliniques de façon locale, sécuritaire et efficace (<a href="/documents#confidentialite">confidentialité</a>).</p></article>
       </div>
-      <aside id="pro-trust-banner" class="signup-trust-banner pro-trust-banner" aria-labelledby="pro-trust-title">
-        <h2 id="pro-trust-title">Pourquoi créer votre espace pharmacie ?</h2>
-        <ul>
-          <li><strong>Dossiers chez vous :</strong> chiffrés localement avec le mot de passe d’équipe, jamais sur Pharmasoins.ca.</li>
-          <li><strong>Zéro installation :</strong> fonctionne dans Chrome, Edge ou Brave, sans compte web.</li>
-          <li><strong>Gratuit et ouvert :</strong> aucun abonnement; votre compte IA ou SMS demeure optionnel.</li>
-        </ul>
-      </aside>
-      <p id="espace-ramq-note" class="fine">Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif. Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</p>
-      <details id="pro-tech-details" class="pro-tech-details">
-        <summary id="pro-tech-details-summary">Détails techniques (RPRP / TI)</summary>
-        <p id="pro-tech-details-body">Chiffrement local AES-256-GCM dans le navigateur (dérivation PBKDF2-SHA-256 à 600 000 itérations), sauvegardes locales chiffrées, logiciel libre sous licence GNU GPLv3 fourni tel quel (AS-IS), non certifié par Santé Québec. En mode connexion directe, les appels partent directement du poste vers votre fournisseur (zéro transit de dossiers patients par nos serveurs). <a id="pro-tech-art77-link" href="/contrat-art77">Consulter le guide RPRP et le modèle sans intermédiaire</a>.</p>
-      </details>
     </section>
     <section class="page-body" aria-labelledby="apercu-heading" id="apercu-tableau">
       <h2 id="apercu-heading">Aperçu du tableau de bord pharmacie</h2>
@@ -189,22 +164,55 @@
       <h2 id="avantages-heading">Pourquoi utiliser Pharmasoins à votre pharmacie ?</h2>
       <div class="pro-benefit-grid">
         <article class="pro-benefit-card">
-          <h3>Tout est prêt avant de parler au patient</h3>
-          <p>Symptômes, début, allergies et antécédents sont déjà recueillis et traduits en français avant votre intervention.</p>
+          <h3>Boîte à outils (176 références) et 67 protocoles québécois</h3>
+          <p>Repères INESSS, OPQ, PIQ et RAMQ, calculateurs cliniques et recherche instantanée dans une boîte à outils de 176 références, avec 67 protocoles cliniques québécois.</p>
         </article>
         <article class="pro-benefit-card">
-          <h3>Travail simple entre ATP et pharmacien</h3>
-          <p>L’ATP prépare le dossier au comptoir; le pharmacien évalue, décide et rédige sa note dans le même tableau partagé.</p>
+          <h3>Clavardage sécuritaire et Agenda d’équipe</h3>
+          <p>Échangez dans un clavardage chiffré localement sur le serveur de la pharmacie, planifiez l’agenda d’équipe et créez des tâches avec liens directs vers les dossiers et suivis.</p>
         </article>
         <article class="pro-benefit-card">
-          <h3>Vos dossiers restent sur le serveur de votre pharmacie</h3>
-          <p>Consultations, suivis et vaccination restent dans votre dossier local avec sauvegardes automatiques et restauration facile.</p>
+          <h3>Requêtes de laboratoire, Avis médecin et transferts</h3>
+          <p>Remplissez les requêtes OPTiLAB en 1 clic par condition clinique ou par suggestion IA, imprimez ou télécopiez les Avis médecin pair-à-pair et gérez le transfert d’ordonnance.</p>
         </article>
         <article class="pro-benefit-card">
-          <h3>Gratuit, sans compte et sans installation</h3>
-          <p>Aucun abonnement, aucun témoin de suivi et rien à installer : ouvrez simplement le dossier partagé depuis vos postes de travail.</p>
+          <h3>Assistant IA optionnel et dossier local gratuit</h3>
+          <p>Dossier partagé sur le serveur de la pharmacie, sans frais, sans compte ni installation. Assistant IA optionnel sur le graphe clinique Pharmasoins avec CQL Canada (environ 0,002 $ par consultation, aucune affiliation commerciale avec cql.ca) ou IA locale hors ligne (Ollama, LM Studio).</p>
         </article>
       </div>
+    </section>
+    <section class="page-body" aria-labelledby="pro-ladder-heading">
+      <div id="pro-onboarding-ladder" class="pro-ladder-band" aria-labelledby="pro-ladder-heading">
+        <h2 id="pro-ladder-heading">Démarrer à votre rythme</h2>
+        <div class="pro-ladder-grid">
+          <article id="pro-level-1" class="pro-ladder-level">
+            <p class="pro-level-tag" id="pro-level-1-tag">Niveau 1 : 2 minutes, 0 $, aucune entente</p>
+            <h3 id="pro-level-1-title">Prêt tout de suite, sans IA externe</h3>
+            <p id="pro-level-1-desc">Dossier local sécuritaire, affiche QR pour la demande de consultation, boîte à outils avec plus de 150 références, gestion des suivis, des consultations et de la vaccination, clavardage sécuritaire avec l’équipe, agenda, transfert d’ordonnance, avis médical et requête de laboratoire.</p>
+          </article>
+          <article id="pro-level-2" class="pro-ladder-level">
+            <p class="pro-level-tag" id="pro-level-2-tag">Niveau 2 : optionnel, IA sur vrais dossiers</p>
+            <h3 id="pro-level-2-title">Compte IA canadienne ou IA locale</h3>
+            <p id="pro-level-2-desc">Intégrez l’IA dans votre espace pharmacien avec un compte <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">CQL Canada</a> ou branchez une IA locale hors ligne (Ollama, LM Studio). Ajoutez un compte pour l’envoi SMS ou intégrez votre courriel pour l’envoi des liens de consultation à vos patients.</p>
+            <p class="pro-level-link"><a id="pro-owner-sheet-link" class="text-link" href="/fiche-proprietaire">Imprimer la fiche propriétaire (1 page)</a></p>
+          </article>
+        </div>
+      </div>
+      <aside id="pro-trust-banner" class="signup-trust-banner pro-trust-banner" aria-labelledby="pro-trust-title">
+        <h2 id="pro-trust-title">Pourquoi créer votre espace pharmacie ?</h2>
+        <ul>
+          <li><strong>Dossiers chez vous :</strong> chiffrés localement avec le mot de passe d’équipe, jamais sur Pharmasoins.ca.</li>
+          <li><strong>Zéro installation :</strong> fonctionne dans Chrome, Edge ou Brave, sans compte web.</li>
+          <li><strong>Gratuit et ouvert :</strong> aucun abonnement; votre compte IA ou SMS demeure optionnel.</li>
+        </ul>
+      </aside>
+      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif.</span><span>Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</span></p>
+      <details id="pro-tech-details" class="pro-tech-details">
+        <summary id="pro-tech-details-summary">Détails techniques (RPRP / TI)</summary>
+        <p id="pro-tech-details-body">Chiffrement local AES-256-GCM dans le navigateur (dérivation PBKDF2-SHA-256 à 600 000 itérations), sauvegardes locales chiffrées, logiciel libre sous licence GNU GPLv3 fourni tel quel (AS-IS), non certifié par Santé Québec. En mode connexion directe, les appels partent directement du poste vers votre fournisseur (zéro transit de dossiers patients par nos serveurs). <a id="pro-tech-art77-link" href="/contrat-art77">Consulter le guide RPRP et le modèle sans intermédiaire</a>.</p>
+      </details>
+    </section>
+    <section class="page-body" aria-label="Communauté et démarrage">
       <section id="communaute-github" class="pro-community-section" aria-labelledby="communaute-heading">
         <p id="communaute-eyebrow" class="eyebrow">Projet ouvert · Co-conçu avec les pharmaciens</p>
         <h2 id="communaute-heading">Partagez vos retours ou contribuez directement sur GitHub</h2>
@@ -233,10 +241,10 @@
       <div class="pro-cta-band" aria-labelledby="pro-cta-heading">
         <div>
           <h3 id="pro-cta-heading">Prêt à démarrer en 2 minutes ?</h3>
-          <p>Aucun compte web ni installation : ouvrez votre dossier partagé protégé par mot de passe ou explorez le mode test.</p>
+          <p>Sans frais, sans compte ni installation : créez ou ouvrez votre dossier partagé sur le serveur de votre pharmacie.</p>
         </div>
         <div class="pro-cta-actions">
-          <a class="button" id="pro-cta-open-link" href="/tableau">Ouvrir le dossier de ma pharmacie</a>
+          <a class="button" id="pro-cta-open-link" href="/tableau">Créer ou ouvrir mon dossier pharmacie</a>
           <a class="button secondary" id="pro-cta-remote-link" href="/connexion" hidden>Se connecter à distance</a>
         </div>
       </div>

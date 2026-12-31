@@ -58,7 +58,7 @@ export const SITE_PAGE_EN = Object.freeze({
     patientCta: 'Prepare my consultation',
     proTag: 'Dashboard',
     proTitle: 'Pharmacist',
-    proDesc: 'Receive structured symptoms, allergies, and medication history, document interventions, and plan follow-ups locally on your devices.',
+    proDesc: 'Receive patient requests, document your consultations, chat with your team, plan the agenda, fill out your lab requisitions, and browse 67 Quebec protocols and 176 references in your shared local folder.',
     proCta: 'Open pharmacy space',
     trustAria: 'Platform principles',
     trust1: '100% free',
@@ -85,9 +85,9 @@ export const SITE_PAGE_EN = Object.freeze({
     pl67PatientLink: 'Explore patient workflow',
     pl67ProTitle: 'What it improves for your pharmacy',
     pl67ProLead: 'Start every call or consultation with the essentials already gathered while keeping full clinical judgment.',
-    pl67Pro1: 'Structured requests, team notes, and follow-up callbacks together in your dashboard.',
+    pl67Pro1: 'Structured requests, secure chat, team agenda, and a 176-reference toolbox together in your dashboard.',
     pl67Pro2: 'Records and history encrypted locally at the pharmacy, with easy backups and restore.',
-    pl67Pro3: 'Verifiable OPQ, INESSS, and RAMQ references for Bill 67 care with zero per-case fees.',
+    pl67Pro3: '67 Quebec clinical protocols, OPTiLAB lab requisitions, prescriber notices, and prescription transfers, with an optional AI assistant.',
     pl67ProLink: 'Explore pharmacy space',
     aboutEyebrow: 'About',
     aboutTitle: 'Free, open source, and built here',
@@ -145,33 +145,40 @@ export const SITE_PAGE_EN = Object.freeze({
     pageTitle: 'Pharmacy space | Pharmasoins',
     eyebrow: 'Pharmacist',
     title: 'Pharmacy space',
-    lede: 'Receive patient requests in 8 languages, document consultations, and manage follow-ups directly inside your pharmacy folder.',
-    openWorkspace: 'Open my pharmacy folder',
+    lede: 'Receive consultation requests from your patients, document vaccinations, chat with your team, and manage follow-ups directly inside a shared folder on your pharmacy workstations.',
+    openWorkspace: 'Create or open my pharmacy folder',
+    demoMode: 'Demo mode',
+    firstTimerHint: 'First time? Create a new shared folder (e.g., “Pharmasoins”) on your pharmacy server, select it, then allow file editing.',
     remoteSignIn: 'Remote sign-in',
     signIn: 'Unlock workspace',
     register: 'Create a pharmacy workspace',
     teamSpace: 'Team space',
-    accessNote: 'No web account, no installation, and no patient data on our servers.',
+    accessNote: 'Free, no account, no installation, and zero patient data on our servers.',
     step1Title: 'Start in 10 seconds',
-    step1Desc: 'Choose a shared folder protected by your team password, or explore in Test mode.',
+    step1Desc: 'Create a new shared folder on your pharmacy server, then allow editing files in that folder.',
     ladderHeading: 'Start at your own pace',
     ownerSheetLink: 'Print 1-page owner summary',
     level1Tag: 'Level 1 — 2 minutes, $0, no agreement',
     level1Title: 'Ready right away, no external AI',
-    level1Desc: 'Protected local folder, 8-language QR poster, 55 Quebec pharmacy protocols, and quick copy into your pharmacy software.',
+    level1Desc: 'Secure local folder, consultation request QR poster, 150+ reference clinical toolbox, follow-up, consultation and vaccination management, secure team chat, agenda, prescription transfer, prescriber notice, and lab requisition.',
     level2Tag: 'Level 2 — Optional, AI on real files',
-    level2Title: 'Direct CQL Canada account or local AI',
-    level2Desc: 'Open the pharmacy’s own CQL Canada account (guided agreement helper in Settings) or connect offline local AI (Ollama, LM Studio).',
+    level2Title: 'Canadian AI account or local AI',
+    level2Desc: 'Integrate AI into your pharmacist workspace with a CQL Canada account or connect offline local AI (Ollama, LM Studio). Add an SMS account or connect your email to send consultation links to your patients.',
+    level2DescPrefix: 'Integrate AI into your pharmacist workspace with a ',
+    level2DescLinkLabel: 'CQL Canada',
+    level2DescSuffix: ' account or connect offline local AI (Ollama, LM Studio). Add an SMS account or connect your email to send consultation links to your patients.',
     techDetailsSummary: 'Technical details (RPRP / IT)',
     techDetailsPrefix: 'Local AES-256-GCM encryption in the browser (PBKDF2-SHA-256, 600,000 iterations), encrypted local backups, free GNU GPLv3 open-source software provided AS-IS, not certified by Santé Québec. In direct connection mode, requests go straight from the workstation to your provider (zero patient file transit through our servers). ',
     techDetailsLink: 'Read the RPRP & zero-intermediary guide',
-    step2Title: 'Share your link or QR code with zero setup',
-    step2Desc: 'Print the counter poster or copy a short link into your pharmacy software.',
-    step3Title: 'Receive, document, and schedule locally',
-    step3Prefix: 'Patient answers arrive structured in French. Notes, follow-ups, and vaccination stay with you (',
+    step2Title: 'Share the QR code',
+    step2Desc: 'Print the poster and display it at the counter.',
+    step3Title: 'Receive, document, and schedule',
+    step3Prefix: 'Prepare your clinical interventions locally, securely, and efficiently (',
     step3LinkLabel: 'privacy',
     step3Suffix: ').',
     ramqNote: 'The pharmacist separately records clinical judgment, authorized activities to verify, coverage criteria, and administrative follow-up. Pharmasoins calculates no fees and transmits no claims to the Régie de l’assurance maladie du Québec (RAMQ).',
+    ramqNoteLine1: 'The pharmacist separately records clinical judgment, authorized activities to verify, coverage criteria, and administrative follow-up.',
+    ramqNoteLine2: 'Pharmasoins calculates no fees and transmits no claims to the Régie de l’assurance maladie du Québec (RAMQ).',
     previewHeading: 'Inside the pharmacy dashboard',
     previewLede: 'Click a screen to enlarge it to full size.',
     zoomLabel: 'Enlarge ⤢',
@@ -188,14 +195,14 @@ export const SITE_PAGE_EN = Object.freeze({
     shot3Lead: 'Vaccination & group tracking',
     shot3Rest: ' — Manage daily appointments, vaccine lots, and pre-immunization screening at a glance.',
     benefitsHeading: 'Why use Pharmasoins in your pharmacy?',
-    b1Title: 'Everything is ready before you talk to the patient',
-    b1Desc: 'Symptoms, onset, allergies, and history are already collected and translated into French before you step in.',
-    b2Title: 'Simple teamwork between technicians and pharmacists',
-    b2Desc: 'The technician prepares the file at the counter; the pharmacist assesses, decides, and writes the note in the same shared dashboard.',
-    b3Title: 'Your records stay on your pharmacy server',
-    b3Desc: 'Consultations, follow-ups, and vaccination stay in your local folder with automatic backups and easy restore.',
-    b4Title: 'Free, no account, nothing to install',
-    b4Desc: 'No subscription, no tracking cookies, and nothing to install: simply open the shared folder from your workstations.',
+    b1Title: 'Toolbox (176 references) and 67 Quebec protocols',
+    b1Desc: 'INESSS, OPQ, PIQ, and RAMQ benchmarks, clinical calculators, and instant search in a 176-reference toolbox, with 67 Quebec clinical protocols.',
+    b2Title: 'Secure chat and team agenda',
+    b2Desc: 'Chat in a locally encrypted channel on your pharmacy server, plan the team agenda, and create tasks with direct links to files and follow-ups.',
+    b3Title: 'Lab requisitions, prescriber notices, and transfers',
+    b3Desc: 'Fill out OPTiLAB requisitions in 1 click by clinical condition or AI suggestion, print or fax peer-to-peer prescriber notices, and manage prescription transfers.',
+    b4Title: 'Optional AI assistant and free local folder',
+    b4Desc: 'Shared folder on your pharmacy server, free, with no account or installation. Optional AI assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation with cql.ca) or offline local AI (Ollama, LM Studio).',
     commEyebrow: 'Open project · Co-designed with pharmacists',
     commHeading: 'Share your feedback or contribute directly on GitHub',
     commLede: 'Pharmasoins is built with and for community pharmacy teams. Any pharmacist or pharmacy staff member is welcome to share feedback, suggest clinical or UI/UX improvements, or even submit changes directly on the Pharmasoins GitHub repository.',
@@ -211,7 +218,7 @@ export const SITE_PAGE_EN = Object.freeze({
     commEmailPrefix: 'Prefer email? Reach us at',
     commEmailSuffix: '(no patient data).',
     ctaTitle: 'Ready to start in 2 minutes?',
-    ctaDesc: 'No web account or installer: open your password-protected shared folder or try Test mode.',
+    ctaDesc: 'Free, no account or installer: create or open your shared folder on your pharmacy server.',
     proTrustTitle: 'Why create your pharmacy space?',
     proTrust1Title: 'Files stay on site:',
     proTrust1Desc: ' encrypted locally with your team password, never stored on Pharmasoins.ca.',
@@ -382,11 +389,11 @@ export const SITE_PAGE_EN = Object.freeze({
     a4: 'In an emergency, call 911 immediately or go to the nearest emergency department. For non-urgent health needs, you can also call Info-Santé at 811.',
     hPatients: 'Patients',
     q5: 'How do I prepare or show my request with Pharmasoins?',
-    a5: 'Open the Patient space or scan the QR code displayed at your pharmacy and fill out the form step by step on your phone or computer. With your pharmacy’s QR code, your request is encrypted directly in your browser for that pharmacy’s public key and delivered automatically to its dashboard (with a backup offline PSV1: QR if disconnected or in strict offline mode). Without a target pharmacy, the form generates an offline encrypted QR code (PSQ1:) and a 12-character random access code (valid 7 days) to present at the counter — that code is never drawn onto downloaded PNG images. On public pharmasoins.ca, hosted receipt email is disabled; on private self-hosted deployments, reminder emails strictly accept opaque server-relayed links (#case= or #r=), never offline encrypted QR payloads (#q= or #v=).',
+    a5: 'Open the Patient space or scan the QR code displayed at your pharmacy and fill out the form step by step on your phone or computer. With your pharmacy’s QR code, your request is encrypted directly in your browser for that pharmacy’s public key and delivered automatically to its dashboard (with a PSV1: backup QR code if disconnected or in strict offline mode). Without a target pharmacy, the form generates an offline encrypted QR code (PSQ1:) and its hybrid access code (2 words + 5 Base32 characters, valid 7 days) to present at the counter — that code is never drawn onto downloaded PNG images. On public pharmasoins.ca, hosted receipt email is disabled; on private self-hosted deployments, reminder emails strictly accept opaque server-relayed links (#case= or #r=), never offline encrypted QR payloads (#q= or #v=).',
     q6: 'My pharmacy does not use Pharmasoins yet — can I still show them my QR code?',
-    a6: 'Yes. Even if your pharmacy does not yet have a Pharmasoins workspace, they can read your request right on screen by entering your 12-character access code, or create their shared local encrypted folder for free in a few minutes to track follow-ups.',
+    a6: 'Yes. Even if your pharmacy does not yet have a Pharmasoins account, they can read your request right on screen by entering your hybrid access code, or create their shared local encrypted folder for free in a few minutes to track follow-ups.',
     q7: 'Do I need to create an account or remember a password?',
-    a7: 'No. Patients never create an account or password. The form generates an encrypted QR code and a 12-character random access code (valid 7 days) directly in your browser; that code is never drawn onto downloaded PNG images.',
+    a7: 'No. Patients never create an account or password. The form generates an encrypted QR code and a hybrid access code (2 words + 5 Base32 characters, valid 7 days) directly in your browser; that code is never drawn onto downloaded PNG images.',
     q8: 'Where are my answers and drafts stored?',
     a8: 'Your answers stay on your device first (a temporary RAMQ-free draft up to 7 days and your local receipt in “My requests”). When using a pharmacy’s waiting-room QR online, an envelope encrypted in your browser for that pharmacy’s public key passes temporarily through an ephemeral 24-hour zero-knowledge drop box and is deleted as soon as the pharmacy pulls it into its local folder. Zero plaintext clinical data or central patient database is kept on Pharmasoins servers. Demonstration mode writes nothing to browser storage.',
     hPharmacies: 'Pharmacists and pharmacy teams',
@@ -400,9 +407,13 @@ export const SITE_PAGE_EN = Object.freeze({
     a12: 'Yes. In the Settings tab of the pharmacy dashboard, you can update your pharmacy’s contact details and opening hours (shown on posters and transfer forms), choose your preferred email client, and optionally connect your own Canadian AI or direct SMS account.',
     q12b: 'How do I easily back up and restore our pharmacy’s history?',
     a12b: 'Under Settings → Shared folder & backups, you can enable automatic backups to a folder of your choice (local drive, OneDrive, NAS, Google Drive) on your preferred schedule, or manually download a .psbackup.enc file. Restore lets you preview the encrypted file contents and then merge or replace records — including directly from the lock screen on a new computer.',
+    q12c: 'Which clinical and team tools are included free in the dashboard?',
+    a12c: 'The dashboard brings together free of charge 67 Quebec clinical protocols, a 176-reference clinical toolbox, secure team chat, the team agenda, OPTiLAB lab requisitions (filled in 1 click by clinical condition or AI suggestion, print or PDF), prescriber notices ready to fax or save as PDF, prescription transfers, the vaccination clinic, and patient follow-ups.',
+    q12d: 'Is Pharmasoins affiliated with CQL Canada (cql.ca), and how much does the optional AI cost?',
+    a12d: 'No. Pharmasoins has no commercial affiliation, partnership, sponsorship, or commission with CQL Canada (cql.ca / Canada Quant Labs Inc.). CQL is offered only as a very affordable sovereign Canadian provider (about $0.002 per consultation, pay-as-you-go; current rates and offers at https://cql.ca), with zero data retention, British Columbia hardware pinning, and a direct path for the Law 25 / LRSSS s. 77 agreement suited to real patient files. Offline local AI (Ollama, LM Studio) or working without external AI remains available at all times.',
     hVaccination: 'Vaccination and clinical follow-ups',
     q13: 'How is vaccination organized in the pharmacy dashboard?',
-    a13: 'Vaccination has its own dedicated tab in the pharmacy dashboard alongside Schedule, Consultations, and Add a request, keeping vaccination distinct from general clinical follow-ups.',
+    a13: 'Vaccination has its own dedicated tab in the pharmacy dashboard alongside Schedule, Consultations, Patients, History, the team agenda, Other tools (OPTiLAB lab requisitions, prescriber notices, prescription transfers), secure chat, the optional AI assistant, and the 176-reference toolbox, keeping vaccination clearly separate from other clinical follow-ups.',
     q14: 'Do displayed coverage criteria guarantee reimbursement?',
     a14: 'No. Actual coverage for a service, vaccine, or prescription always depends on the pharmacist’s complete clinical review at the counter and verification with RAMQ or your private insurer.',
     hPrivacy: 'Privacy, security, and cookies',
@@ -490,6 +501,25 @@ function makeStrongLead(strongText, restText) {
   const strong = document.createElement('strong');
   strong.textContent = strongText;
   return [strong, document.createTextNode(restText)];
+}
+
+function makeExtLink(href, label) {
+  const a = makeLink(href, label);
+  a.setAttribute('target', '_blank');
+  a.setAttribute('rel', 'noopener noreferrer');
+  return a;
+}
+
+function makeCode(text) {
+  return Object.assign(document.createElement('code'), { textContent: text });
+}
+
+function makeStrong(text) {
+  return Object.assign(document.createElement('strong'), { textContent: text });
+}
+
+function makeEm(text) {
+  return Object.assign(document.createElement('em'), { textContent: text });
 }
 
 function setDocTitle(enTitle, lang) {
@@ -631,6 +661,8 @@ function applyProfessionnelPage(lang) {
     setText(document.getElementById('pro-cta-open-link'), c.openWorkspace, lang);
     setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
   }
+  setText(document.getElementById('pro-demo-mode-link'), c.demoMode, lang);
+  setText(document.getElementById('pro-first-timer-hint'), c.firstTimerHint, lang);
   setText(document.getElementById('pro-remote-signin-link'), c.remoteSignIn, lang);
   setText(document.getElementById('pro-cta-remote-link'), c.remoteSignIn, lang);
   setText(document.getElementById('pro-ladder-heading'), c.ladderHeading, lang);
@@ -640,7 +672,17 @@ function applyProfessionnelPage(lang) {
   setText(document.getElementById('pro-level-1-desc'), c.level1Desc, lang);
   setText(document.getElementById('pro-level-2-tag'), c.level2Tag, lang);
   setText(document.getElementById('pro-level-2-title'), c.level2Title, lang);
-  setText(document.getElementById('pro-level-2-desc'), c.level2Desc, lang);
+  setRichNodes(document.getElementById('pro-level-2-desc'), () => {
+    const cqlLink = Object.assign(makeLink('https://cql.ca', c.level2DescLinkLabel), {
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    });
+    return [
+      document.createTextNode(c.level2DescPrefix),
+      cqlLink,
+      document.createTextNode(c.level2DescSuffix),
+    ];
+  }, lang);
   setText(document.getElementById('pro-tech-details-summary'), c.techDetailsSummary, lang);
   setRichNodes(document.getElementById('pro-tech-details-body'), () => [
     document.createTextNode(c.techDetailsPrefix),
@@ -660,11 +702,13 @@ function applyProfessionnelPage(lang) {
     setText(cards[2].querySelector('h2'), c.step3Title, lang);
     setRichNodes(cards[2].querySelector('p'), () => [
       document.createTextNode(c.step3Prefix),
-      makeLink('/documents.html#confidentialite', c.step3LinkLabel),
+      makeLink('/documents#confidentialite', c.step3LinkLabel),
       document.createTextNode(c.step3Suffix),
     ], lang);
   }
-  setText(document.getElementById('espace-ramq-note'), c.ramqNote, lang);
+  const ramqSpans = document.querySelectorAll('#espace-ramq-note > span');
+  setText(ramqSpans[0], c.ramqNoteLine1, lang);
+  setText(ramqSpans[1], c.ramqNoteLine2, lang);
   setText(document.getElementById('apercu-heading'), c.previewHeading, lang);
   setText(document.querySelector('#apercu-tableau .pro-section-lede'), c.previewLede, lang);
   for (const zoom of document.querySelectorAll('#apercu-tableau .pro-shot-zoom')) {
@@ -926,7 +970,6 @@ function applyTableauPage(lang) {
   for (const [id, val] of [
     ['staff-menu-switch-user', c.switchUser],
     ['signout', c.signOut],
-    ['vault-pick-dir', 'Open my pharmacy folder'],
     ['vault-reconnect-dir', 'Reopen my shared local folder'],
     ['vault-copy-brave-flag', 'Copy brave://flags/#file-system-access-api'],
     ['vault-gate-remote-link', 'Sign in remotely'],
@@ -1255,8 +1298,9 @@ function applyTableauPage(lang) {
   for (const [sel, val] of [
     ...(isLocalGate ? [
       ['#vault-gate-header .eyebrow', 'Pharmacy space · No web account'],
-      ['#vault-gate-title', 'Open your pharmacy folder'],
-      ['#vault-gate-header .vault-gate-lead', 'Choose a folder (new or existing) on your pharmacy shared server: every workstation that opens this folder stays automatically synced.'],
+      ['#vault-gate-title', 'Create or open your pharmacy folder'],
+      ['#vault-gate-header .vault-gate-lead', 'Create a new shared folder (or choose an existing folder) on your pharmacy server, then allow file editing: every workstation opening this folder stays automatically synced.'],
+      ['#vault-gate-demo-btn', 'Demo mode (in this browser)'],
     ] : []),
     ['.vault-mode-card-primary .vault-mode-badge', 'Recommended'],
     ['.vault-mode-card-primary .vault-mode-card-head strong', 'Pharmacy workstations'],
@@ -1517,14 +1561,14 @@ function applyTableauPage(lang) {
     ];
   }, lang);
   setRichNodes(byId('vault-create-art77-label'), () => {
-    const ext = Object.assign(makeLink('/contrat-art77.html', 'No-intermediary compliance guide (v. 2026-12-24-v2)'), {
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    });
+    const ext = makeExtLink('/contrat-art77', 'Bilateral compliance agreement (Law 25 / LRSSS s. 77, v. 2026-12-29-v3)');
+    const terms = makeExtLink('/conditions', 'Participation terms');
     return [
-      document.createTextNode('Record acknowledgement of the '),
+      document.createTextNode('Sign now the '),
       ext,
-      document.createTextNode(' — no s. 77 mandate is signed with pharmasoins.ca; privacy agreements are signed directly with your providers (CQL Canada or your chosen SMS service). Optional — you can also record or print it later in Settings.'),
+      document.createTextNode(' and the '),
+      terms,
+      document.createTextNode(' (Pharmacy + Pharmasoins). Optional — demo mode with fictional patients remains usable without signature; the signature will be requested before switching to pharmacy mode (real patients), enabling remote access, or connecting external AI / SMS.'),
     ];
   }, lang);
   setText(qs('label[for="vault-create-rprp-name"]'), 'Signing RPRP / pharmacist name and title *', lang);
@@ -2052,6 +2096,40 @@ function applyTableauPage(lang) {
     setText(qs('label[for="tools-transfer-pharmacist-select"]'), 'Saved pharmacist', lang);
     setText(qs('label[for="tools-transfer-pharmacist"]'), 'Duty pharmacist', lang);
   }
+
+  if (isLocalGate) {
+    const pickDirBtn = byId('vault-pick-dir');
+    if (pickDirBtn) {
+      const FR_DEFAULT = 'Créer ou choisir le dossier de ma pharmacie';
+      const EN_DEFAULT = 'Create or choose my pharmacy folder';
+      const currentLabel = pickDirBtn.textContent.trim();
+      if (currentLabel === FR_DEFAULT || currentLabel === EN_DEFAULT) {
+        setText(pickDirBtn, EN_DEFAULT, lang);
+      }
+    }
+  }
+
+  const cqlIndependenceLink = () => Object.assign(makeLink('https://cql.ca', 'cql.ca'), {
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  });
+  setRichNodes(byId('compliance-sign-cql-independence'), () => [
+    Object.assign(document.createElement('strong'), { textContent: 'Independence (CQL Canada):' }),
+    document.createTextNode(' Pharmasoins has no commercial affiliation or commission with '),
+    cqlIndependenceLink(),
+    document.createTextNode('. CQL is offered only as an affordable Canadian provider (~$0.002/consultation), with zero data retention and a direct Law 25 / LRSSS agreement pathway suited to health records; you can use offline local AI (Ollama / LM Studio) or work without AI at any time.'),
+  ], lang);
+  setRichNodes(byId('vault-art77-cql-independence'), () => [
+    Object.assign(document.createElement('strong'), { textContent: 'Independence (CQL Canada):' }),
+    document.createTextNode(' no commercial affiliation or commission with '),
+    cqlIndependenceLink(),
+    document.createTextNode(' (~$0.002/consultation, zero data retention in Canada, direct Law 25 / LRSSS agreement; local AI or no-AI mode always available).'),
+  ], lang);
+  setRichNodes(byId('byok-cql-independence-note'), () => [
+    document.createTextNode('Pharmasoins has no commercial affiliation or commission with '),
+    cqlIndependenceLink(),
+    document.createTextNode(' (suggested for its Canadian zero-retention hosting, direct Law 25 / LRSSS agreement, and cost of about $0.002/consultation).'),
+  ], lang);
 }
 
 function applyDocumentsPage(lang) {
@@ -2161,16 +2239,16 @@ function applyDocumentsPage(lang) {
   const privEnParagraphs = [
     () => [document.createTextNode('Pharmasoins is an independent, free, donation-supported project. The lead pharmacist acts as '), ...makeStrongLead('Privacy Officer (RPRP) — Pharmacist', '. For general or privacy inquiries: '), makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'), document.createTextNode('. Never email patient health information, personal data, or clinical attachments.')],
     () => [document.createTextNode('On pharmasoins.ca, no central patient database is enabled. In offline standalone mode, answers stay in your browser until the QR code is scanned at the counter. When scanning a pharmacy poster QR code (#mode=qr&patient=1), your browser encrypts the file locally for that pharmacy’s ECDH P-256 public key (AES-256-GCM) and posts only unreadable ciphertext into an ephemeral zero-knowledge queue (max 24 h), deleted as soon as the pharmacy dashboard retrieves it (unless strict offline QR-only mode or a local LAN server is enabled). Received records, follow-ups, and vaccinations remain solely in the pharmacy’s local encrypted shared folder.')],
-    () => [document.createTextNode('Depending on fields filled in: name, phone or email, RAMQ health insurance number, date of birth, reason, and clinical answers. On completion, data is compressed and encrypted in your browser with AES-256-GCM (PSQ1: protected by your random 12-character 7-day access code, or PSV1: sealed via ECDH P-256 + HKDF-SHA256 + AES-256-GCM to the chosen pharmacy’s public key, with offline backup QR). Neither the access code nor any secret appears in the QR URL or downloaded PNG images.')],
+    () => [document.createTextNode('Depending on fields filled in: name, phone or email, RAMQ health insurance number, date of birth, reason, and clinical answers. On completion, data is compressed and encrypted in your browser with AES-256-GCM (PSQ1: protected by your hybrid 2-word + 5-character Base32 access code, ~47 bits, PBKDF2 600,000 iterations, valid 7 days, or PSV1: sealed via ECDH P-256 + HKDF-SHA256 + AES-256-GCM to the chosen pharmacy’s public key, with offline backup QR). Neither the access code nor any secret appears in the QR URL or downloaded PNG images.')],
     () => [document.createTextNode('On your device, a temporary draft (ps_consultation_draft_v1) stores answers for up to 7 days without saving your RAMQ number or access code, and local receipts stay available (pharmasoins.handoffs.v1) until cleared. On public pharmasoins.ca, hosted receipt email (/api/email-receipt) is disabled by default (self-hosted private deployments with SELF_HOSTED_MODE=true only); when enabled on a private server for a relayed request (#case= or #r= link), it receives only the destination address, generic reference code, and opaque link — never offline QR payloads (#q=/#v=), access codes, or plaintext answers.')],
     () => [document.createTextNode('The pharmacy creates its shared folder locally with a team password (PBKDF2-SHA256, 600,000 iterations) and an offline recovery key (PS-…). Records, assessments, follow-ups, and vaccinations are encrypted with AES-256-GCM in the pharmacy’s chosen local storage (network/cloud shared folder such as OneDrive or NAS, or LAN server, with optional zero-knowledge remote mirror) and auto-lock after inactivity. Browser-only storage (IndexedDB) is for testing only and is unsuitable for real patient records. Pharmacies manage their own automatic or manual backups (.psbackup.enc) and restores.')],
     () => [document.createTextNode('Sign-up and sign-in on pharmasoins.ca create or unlock your pharmacy’s local encrypted shared folder: your passphrase and encryption keys never leave your workstation. The dashboard keeps contact details and opening hours locally to display schedules and generate waiting-room QR posters. No automated calls or texts are sent in local mode.')],
     () => [document.createTextNode('The static site and public services are hosted directly in Montreal, Quebec (ca-montreal-1, TLS 1.3) with no ad tracking or central clinical database. The ephemeral poster relay queue (max 24 h TTL, deleted on receipt) and optional zero-knowledge remote mirror (off by default) stored locally in Montreal hold only browser-encrypted ciphertext with zero decryption keys. On public pharmasoins.ca, shared hosted transactional email and SMS are disabled (SELF_HOSTED_MODE=false): pharmacies use zero-setup sharing (short message copied into pharmacy software or draft in their own email client), their own direct browser SMS account (receiving only the recipient phone, pharmacy name, and generic form URL — zero clinical details), or a self-hosted private server (SELF_HOSTED_MODE=true). Each pharmacy remains responsible for incidents involving its local records; infrastructure incidents are assessed and communicated promptly.')],
     () => [document.createTextNode('Pharmasoins uses no advertising cookies, third-party trackers, or commercial analytics, so no consent banner is shown. Only essential browser storage is kept (language, theme, RAMQ-free draft, local receipts, and encrypted pharmacy folder data — plus strictly necessary HttpOnly; Secure; SameSite=Strict session cookies when optional remote access or private self-hosted relay is used). Anonymous one-way-hashed aggregate usage counters without patient data or personal identifiers may run unless strict offline mode or opt-out in Settings is enabled. You can clear site data anytime in your browser.')],
     () => [document.createTextNode('Exercise access, rectification, or deletion rights directly in your browser (patient) or with the pharmacy holding your local record, or contact the Privacy Officer above regarding the public site, request an EFVP, or lodge a complaint with the Commission d’accès à l’information du Québec. Each pharmacy acts independently for its patient files. LRSSS applicability rests with the using healthcare organization; PIPEDA, HIPAA, or GDPR confer no automatic certification.')],
-    () => [document.createTextNode('Optional AI assistance supports two drafting steps: preparing targeted questions from the patient form reason (scrubbed client-side before calling api.pharmasoins.ca/api/ai/questions), and translating or structuring general clinical points into French for the pharmacist. Browser voice dictation is disabled. Two technical minimization layers run before inference: (1) local identifier separation (name, RAMQ, DOB converted to a 5-year band, contact details, and address stay on-device); and (2) an outbound firewall filtering structured identifiers and heuristic names. Technical minimization is not legal anonymization under Law 25 or LRSSS: pharmacists must review free text before sending. In Mode 1 (public reference), a client-side PII filter blocks direct identifiers and inference runs via Montreal, QC (ca-montreal-1, api.pharmasoins.ca) to CQL Canada direct (direct.api.cql.ca/v1, British Columbia, Digby-Dart-1 / DeepSeek-V4.1-Flash-1214 — zero retention, zero content logging, no web tools, zero training). For real patient files (Mode 2 — direct connection), the pharmacy contracts directly with CQL Canada (privacy@cql.ca) and uses its own key directly from the browser to direct.api.cql.ca/v1 (asserting X-CQL-Serving-Region: CA-BC and X-CQL-Capacity-Class: cql-hardware), or runs a local model on its own computer (Ollama or LM Studio with OLLAMA_ORIGINS=https://pharmasoins.ca). Local clinical protocols remain usable offline. CQL processing in BC requires a documented Law 25 s. 17 / LRSSS s. 78 EFVP and direct CQL agreement before real-patient use. Screenshots are not automatically scrubbed (EXIF stripped client-side; vision disabled by default). AI is strictly a drafting aid — no automated triage, treatment plans, dosing calculations, or diagnoses. Emergency: 911 · Info-Santé: 811.')],
+    () => [document.createTextNode('Optional AI assistance supports two drafting steps: preparing targeted questions from the patient form reason (scrubbed client-side before calling api.pharmasoins.ca/api/ai/questions), and translating or structuring general clinical points into French for the pharmacist. Browser voice dictation is disabled. Optional AI can also query the Pharmasoins clinical context graph and help with clinical documentation (SOAP notes, lab requisition suggestions, prescriber notices), while remaining strictly a drafting aid. Pharmasoins has no affiliation, partnership, or commission with CQL Canada (cql.ca), suggested only for its Canadian zero-data-retention infrastructure, its direct health data agreement pathway (DPA), and its low pay-as-you-go cost (~$0.002/consultation; current rates at cql.ca). Two technical minimization layers run before inference: (1) local identifier separation (name, RAMQ, DOB converted to a 5-year band, contact details, and address stay on-device); and (2) an outbound firewall filtering structured identifiers and heuristic names. Technical minimization is not legal anonymization under Law 25 or LRSSS: pharmacists must review free text before sending. In Mode 1 (public reference), a client-side PII filter blocks direct identifiers and inference runs via Montreal, QC (ca-montreal-1, api.pharmasoins.ca) to CQL Canada direct (direct.api.cql.ca/v1, British Columbia, Digby-Dart-1 / DeepSeek-V4.1-Flash-1214 — zero retention, zero content logging, no web tools, zero training). For real patient files (Mode 2 — direct connection), the pharmacy contracts directly with CQL Canada (privacy@cql.ca) and uses its own key directly from the browser to direct.api.cql.ca/v1 (asserting X-CQL-Serving-Region: CA-BC and X-CQL-Capacity-Class: cql-hardware), or runs a local model on its own computer (Ollama or LM Studio with OLLAMA_ORIGINS=https://pharmasoins.ca). Local clinical protocols remain usable offline. CQL processing in BC requires a documented Law 25 s. 17 / LRSSS s. 78 EFVP and direct CQL agreement before real-patient use. Screenshots are not automatically scrubbed (EXIF stripped client-side; vision disabled by default). AI is strictly a drafting aid — no automated triage, treatment plans, dosing calculations, or diagnoses. Emergency: 911 · Info-Santé: 811.')],
     () => [document.createTextNode('Pharmasoins is free open-source software (GNU GPLv3) provided “as is” without warranty. It does not claim Law 25, LRSSS, or Santé Québec PST/TGV certification, Quebec-only hosting, or immunity on compromised devices, and the volunteer maintainer is neither a clinical custodian nor an LRSSS s. 77 intermediary. TLS and encryption at rest do not replace workstation security. No real patient records are stored on pharmasoins.ca servers: only an ephemeral zero-knowledge relay drop box (deleted on receipt, max 24 h, optional) serves pharmacy posters, and active pharmacies keep records strictly in their own local folder. Built-in examples are synthetic, and the site gives no personalized clinical advice. Last updated: December 2026.')],
-    () => [document.createTextNode('Scanning a pharmacy QR poster encrypts the request directly to that pharmacy’s ECDH P-256 public key and delivers it via the ephemeral zero-knowledge box (deleted upon pickup, with offline PSV1: backup QR). Standalone mode without a target pharmacy (PSQ1:) stays encrypted offline with its 12-character access code, or uses local kiosk mode (shared folder or LAN server). No readable plaintext copy transits pharmasoins.ca.')],
+    () => [document.createTextNode('Scanning a pharmacy QR poster encrypts the request directly to that pharmacy’s ECDH P-256 public key and delivers it via the ephemeral zero-knowledge box (deleted upon pickup, with offline PSV1: backup QR). Standalone mode without a target pharmacy (PSQ1:) stays encrypted offline with its hybrid 2-word + 5-character Base32 access code, or uses local kiosk mode (shared folder or LAN server). No readable plaintext copy transits pharmasoins.ca.')],
     () => [document.createTextNode('The '), makeLink('/don.html', 'Donate'), document.createTextNode(' page redirects to Stripe Hosted Checkout without loading advertising or third-party Stripe scripts on this site. Voluntary payments are never linked to patient files or clinical accounts.')],
   ];
   privEnParagraphs.forEach((builder, i) => {
@@ -2182,7 +2260,7 @@ function applyDocumentsPage(lang) {
     ['/conformite-loi25', 'Law 25 / LRSSS pharmacy adoption checklist (printable)'],
     ['/conformite-efvp', 'Vendor & EFVP checklist (outside-Quebec analysis)'],
     ['/conformite-incidents', 'Privacy incident response & 30-day rights guide'],
-    ['/contrat-art77', 'RPRP guide — No-intermediary model (direct account & self-hosting — no s. 77 mandate signed with pharmasoins.ca)'],
+    ['/contrat-art77', 'Bilateral compliance agreement (s. 77 LRSSS / Law 25 / LCCJTI) and direct provider contracts'],
     ['/fiche-proprietaire', '1-page pharmacy owner summary (printable)'],
   ].forEach(([href, label], i) => {
     if (privLinks[i]) setRichNodes(privLinks[i], () => [makeLink(href, label)], lang);
@@ -2194,144 +2272,489 @@ function applyDocumentsPage(lang) {
 
 function applyConditionsPage(lang) {
   const c = SITE_PAGE_EN.conditions;
+  const s = SITE_PAGE_EN.shared;
   setDocTitle(c.pageTitle, lang);
-  setText(document.querySelector('header nav a[href="/inscription"]'), c.navRegister, lang);
-  const consultLink = document.querySelector('header nav a[href^="/formulaire"]');
-  setText(consultLink, c.navConsult, lang);
-  setAttr(consultLink, 'href', '/formulaire?lang=en', lang);
+  for (const el of document.querySelectorAll('.compliance-subnav [data-i18n], .compliance-actions [data-i18n], .compliance-toc [data-i18n]')) {
+    const key = el.dataset.i18n;
+    if (key && Object.hasOwn(s, key)) setText(el, s[key], lang);
+  }
   setText(document.getElementById('terms-title'), c.title, lang);
-  setRichNodes(document.querySelector('main > p.note'), () => [
-    ...makeStrongLead('Effective version: 2026-12-04-v1 · Status: Active · Contact: ', ''),
-    makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
-  ], lang);
-  const secHeads = document.querySelectorAll('main section h2');
+  setText(document.querySelector('.compliance-lede'), 'Transparent framework for Quebec community pharmacies: technical nature of the free software, limits of encryption, clinical autonomy, and mandatory rules of the Civil Code of Quebec.', lang);
+  const metaItems = document.querySelectorAll('.compliance-meta .compliance-meta-item');
+  if (metaItems[0]) {
+    setRichNodes(metaItems[0], () => [
+      document.createTextNode('Effective version: '),
+      makeCode('2026-12-04-v1'),
+    ], lang);
+  }
+  if (metaItems[1]) setText(metaItems[1], 'Status: Active', lang);
+  if (metaItems[2]) {
+    setRichNodes(metaItems[2], () => [
+      document.createTextNode('Contact: '),
+      makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
+    ], lang);
+  }
+  const tocLinks = document.querySelectorAll('.compliance-toc ol li a');
   [
-    '1. Nature and limits of the service',
-    '2. Local receipt and clinical review',
+    'In short',
+    '1. Nature and limits',
+    '2. Receipt and review',
     '3. Encryption and trust',
     '4. Privacy and roles',
-    '5. Pharmacy responsibilities',
+    '5. Responsibilities',
     '6. Mandatory law',
     '7. Acceptance',
-  ].forEach((t, i) => setText(secHeads[i], t, lang));
-  const secTexts = {
-    nature: [
-      'Pharmasoins is a technical discovery and delivery tool. It does not provide care, diagnose conditions, or replace a pharmacist’s clinical judgment or professional obligations. The service is complementary and non-urgent, with no guaranteed transmission, response, or availability SLA.',
-      'The pharmacy maintains a phone line or independent channel for patients who cannot or choose not to use the service.',
-      'Pharmasoins is free, non-profit, open-source Quebec software licensed under GNU GPLv3, provided “as is” without warranty. The volunteer maintainer of pharmasoins.ca operates no central patient database, holds no pharmacy decryption keys, and acts neither as a clinical custodian nor as a mandated LRSSS s. 77 / Law 25 s. 18.3 processor. No data is collected for commercial purposes or sold.',
-    ],
-    receipt: [
-      'A patient-generated QR code or a “sent” notice on a counter tablet does not prove a pharmacist has opened or read the request. Receipt, technical checks, assignment, and clinical decision remain distinct steps.',
-      'No central patient database is kept on pharmasoins.ca: answers stay in the patient’s browser (AES-256-GCM encrypted PSQ1: or PSV1: QR). Once received at the counter, the file belongs solely to the pharmacy’s local encrypted shared folder under its retention policy.',
-      'If a technical issue occurs, patients are invited to call the pharmacy directly.',
-    ],
-    encryption: [
-      'Encrypted QR forms, counter tablets, and the pharmacy’s local shared folder use AES-256-GCM with keys (600,000-iteration PBKDF2 passphrase, recovery key, or 6-digit PIN) held by the patient or pharmacy.',
-      'In a self-hosted relay deployment, request and response envelopes are encrypted between the browser and the pharmacy connector, yet the platform distributes the public JavaScript code and does not guarantee end-to-end encryption of the whole service: a compromised central host could technically substitute a public key or alter served code. Encryption also does not protect against a compromised pharmacy workstation, compromised browser, or human routing error.',
-    ],
-    privacy: [
-      'The pharmacy remains responsible for its local patient records, backups (automatic or manual), and clinical decisions. The platform hosts no central database of patient files, passwords, or local sessions.',
-      'Optional AI assistance supports targeted form questions (after local client-side filtering) and pharmacist clinical drafting/translation. Browser voice dictation is disabled. Technical filters strip direct identifiers before sending, yet technical minimization is not legal anonymization under Law 25 or LRSSS — pharmacists must verify free text before external inference. Public de-identified inference routes via Montreal (ca-montreal-1, api.pharmasoins.ca) to CQL Canada direct (direct.api.cql.ca/v1, British Columbia, Digby-Dart-1 / DeepSeek-V4.1-Flash-1214 — zero data retention, zero content logging, no external web tools, zero training). In real pharmacy workflows, pharmacies connect their own CQL Canada account or a local server; out-of-Quebec processing requires an EFVP under Law 25 s. 17 / LRSSS s. 78 and a direct agreement with the provider (CQL: privacy@cql.ca). Local clinical protocols remain usable offline. AI is strictly a drafting aid (no triage, treatment plans, dosing calculators, or diagnosis). Emergency: 911 · Info-Santé: 811.',
-      'The pharmacy’s local encrypted shared folder stores no patient health data on central platform servers.',
-      'Registration details and operational metadata are processed by hosting providers. Privacy questions go to confidentialite@pharmasoins.ca — never email patient health information (PHI).',
-      'Pharmasoins is no-intermediary open-source software: the volunteer maintainer of pharmasoins.ca does not sign a supplier mandate under LRSSS s. 77 / Law 25 s. 18.3, and shared hosted SMS is disabled on the public site. For real patient records, pharmacies contract directly with their chosen providers (CQL Canada, SMS service, or local server) and maintain their own EFVP and registers — see the No-intermediary RPRP guide (v. 2026-12-24-v2).',
-    ],
-    responsibilities: [
-      'The pharmacy confirms the accepting person is authorized to bind it and that submitted details are accurate. It maintains professional obligations, retention rules, identity verification, incident procedures, and fallback channels.',
-      'The service must not be used for emergencies. Emergencies belong to 911; non-urgent advice may use Info-Santé 811 or the pharmacy.',
-      'The pharmacist retains full clinical autonomy and may decline any request outside scope, presenting clinical risk, or lacking sufficient information.',
-    ],
-    mandatory: [
-      'No clause excludes or limits liability that applicable law forbids excluding or limiting, including bodily or moral injury, intentional fault, or gross negligence, or removes mandatory rights under Civil Code of Quebec articles 1437, 1474, 1475, and 1476.',
-    ],
-    acceptance: [
-      'In a private self-hosted relay deployment, acceptance must be an explicit, unchecked-by-default action tied to the exact version and fingerprint presented and timestamped by the server. Prior acceptances are never inferred, reconstructed, or silently replaced by a new version; an existing pharmacy without acceptance remains without acceptance. On the default local-first public instance of pharmasoins.ca, no central web account is stored on the server: the pharmacy confirms activation and archives its acknowledgements directly in its own local folder.',
-    ],
-  };
-  for (const [secId, paras] of Object.entries(secTexts)) {
-    // B1-01: direct child `> p` only so `<details class="tech-appendix"><p>` never shifts paragraph indices.
-    const pEls = document.querySelectorAll(`section[aria-labelledby="${secId}"] > p`);
-    paras.forEach((txt, i) => setText(pEls[i], txt, lang));
+  ].forEach((t, i) => setText(tocLinks[i], t, lang));
+
+  setText(document.getElementById('terms-brief-title'), 'In short — plain-language summary', lang);
+  const briefItems = document.querySelectorAll('#en-bref li');
+  if (briefItems[0]) {
+    setRichNodes(briefItems[0], () => [
+      makeStrong('Free, non-urgent technical tool:'),
+      document.createTextNode(' Pharmasoins helps prepare and document consultations, but makes no diagnosis, guarantees no delay, and replaces neither the pharmacist’s judgment nor '),
+      makeStrong('911 / Info-Santé 811'),
+      document.createTextNode('.'),
+    ], lang);
   }
-  const techSum = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > summary');
-  const techP = document.querySelector('section[aria-labelledby="privacy"] details.tech-appendix > p');
-  setText(techSum, 'Technical appendix — relay and pinned models', lang);
-  setText(techP, 'Montreal public relay: ca-montreal-1 (api.pharmasoins.ca) to direct.api.cql.ca/v1 (Digby-Dart-1 / Deep mode DeepSeek-V4.1-Flash-1214, zero data retention).', lang);
+  if (briefItems[1]) {
+    setRichNodes(briefItems[1], () => [
+      makeStrong('Local records and no-intermediary model:'),
+      document.createTextNode(' no central patient database exists on '),
+      makeCode('pharmasoins.ca'),
+      document.createTextNode('; the pharmacy keeps control of its local records and contracts directly with its external providers (see the '),
+      makeLink('/contrat-art77', 'Bilateral compliance agreement (v. 2026-12-29-v3)'),
+      document.createTextNode(').'),
+    ], lang);
+  }
+  if (briefItems[2]) {
+    setRichNodes(briefItems[2], () => [
+      makeStrong('Compliance with mandatory Quebec law:'),
+      document.createTextNode(' no clause limits liability that the Civil Code of Quebec prohibits excluding (including bodily injury or gross negligence).'),
+    ], lang);
+  }
+
+  const sectionHeads = {
+    'nature-heading': '1. Nature and limits of the service',
+    'receipt-heading': '2. Local receipt and clinical review',
+    'encryption-heading': '3. Encryption and trust',
+    'privacy-heading': '4. Privacy and roles',
+    'responsibilities-heading': '5. Pharmacy responsibilities',
+    'mandatory-heading': '6. Mandatory law',
+    'acceptance-heading': '7. Acceptance',
+  };
+  for (const [id, text] of Object.entries(sectionHeads)) setText(document.getElementById(id), text, lang);
+
+  const setDirectParagraphs = (selector, texts) => {
+    const pEls = document.querySelectorAll(selector);
+    texts.forEach((txt, i) => setText(pEls[i], txt, lang));
+  };
+
+  setDirectParagraphs('#nature > p', [
+    'Pharmasoins is a technical locating and transmission service. It does not provide care, does not make a diagnosis, and replaces neither a pharmacist’s judgment nor the pharmacy’s professional obligations. The service is complementary and non-urgent. It offers no guaranteed transmission, response, or intake delay, and no continuous availability is promised (no SLA).',
+    'The pharmacy maintains a phone process or another independent channel for patients who cannot or do not want to use the service.',
+    'Pharmasoins is free, non-profit, open-source Quebec software licensed under GNU GPLv3, provided “as is” (AS-IS) without warranty. The volunteer maintainer of pharmasoins.ca operates no central patient-record database, holds no pharmacy decryption keys, and acts neither as a clinical record custodian nor as a mandated service provider under LRSSS s. 77 or Law 25 s. 18.3. The platform collects no data for commercial purposes and sells or resells no data.',
+  ]);
+  setDirectParagraphs('#receipt > p', [
+    'A patient-generated QR code or a “sent” notice on a counter tablet does not on its own prove that a pharmacist has already opened or read the request. Receipt at the counter, technical verification, assignment to a pharmacist, and clinical decision remain distinct steps.',
+    'No central patient database is kept on pharmasoins.ca: patient answers stay in their browser (AES-256-GCM encryption in a PSQ1: or PSV1: QR code). Once added at the counter, the consultation belongs solely to the pharmacy’s local encrypted shared folder, under its responsibility and retention policy.',
+    'If a technical difficulty or outage occurs, the patient is invited to call the pharmacy directly.',
+  ]);
+  setDirectParagraphs('#encryption > p', [
+    'Encrypted QR forms, counter tablets, and the pharmacy’s local shared folder use AES-256-GCM encryption whose keys (600,000-iteration PBKDF2 passphrase, offline recovery key, or hybrid 2-word + 5-character Base32 access code) remain on the patient’s or pharmacy’s side.',
+    'In a self-hosted relay deployment, request and response envelopes are encrypted between the browser and the pharmacy connector, yet the platform distributes the public JavaScript code and does not guarantee end-to-end encryption of the whole service: a compromised central host could technically substitute a public key or alter served code. Encryption also does not protect against a compromised pharmacy workstation, compromised browser, or human routing error.',
+  ]);
+
+  const privacyPs = document.querySelectorAll('#privacy > p');
+  if (privacyPs[0]) setText(privacyPs[0], 'The pharmacy remains responsible for its local patient records, its backups (automatic or manual), and its clinical decisions. The platform hosts no central database of patient records, passwords, or local sessions for the pharmacy’s shared folder.', lang);
+  if (privacyPs[1]) setText(privacyPs[1], 'AI assistance can support some steps of the journey: for patients, by generating targeted clinical questions while filling out the form (after local client-side filtering); for pharmacy teams, by helping document, structure, and translate clinical summaries into the dashboard language. Browser voice dictation is disabled. Technical filters strip direct identifiers (full name, RAMQ number, date of birth replaced by a 5-year band, phone, email, address) before sending; however, this technical minimization is not legal anonymization under Law 25 or LRSSS, and pharmacists must verify free text before any external inference. Public de-identified inference routes through a direct Quebec relay in Montreal to CQL Canada (British Columbia, zero data retention, no content logging to disk, no external web tools, and no training). In real pharmacy mode, the pharmacy connects its own CQL Canada account directly or a self-hosted local server; this out-of-Quebec processing requires an EFVP compliant with Law 25 s. 17 / LRSSS s. 78 and a direct agreement with the provider (CQL: privacy@cql.ca). When external AI is disabled or unavailable, local clinical protocols remain usable offline. AI acts only as a documentation aid — no automated triage, treatment plan, dosing calculation, or diagnosis is produced, and the pharmacist retains full clinical responsibility. Emergency: 911 · Info-Santé: 811.', lang);
+  if (privacyPs[2]) setText(privacyPs[2], 'The pharmacy’s local encrypted shared folder — encrypted, simple to set up, and controlled by the pharmacy — stores no patient health data on the platform’s central servers.', lang);
+  if (privacyPs[3]) {
+    setRichNodes(privacyPs[3], () => [
+      document.createTextNode('Registration details and operational metadata are processed by the platform and its hosting providers. Privacy questions must be addressed to '),
+      makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
+      document.createTextNode('; never send personal health information or personal information about a patient by email.'),
+    ], lang);
+  }
+  if (privacyPs[4]) {
+    setRichNodes(privacyPs[4], () => [
+      makeStrong('Pharmasoins is no-intermediary open-source software:'),
+      document.createTextNode(' the volunteer maintainer of pharmasoins.ca does not sign a supplier mandate under LRSSS s. 77 / Law 25 s. 18.3, and shared hosted SMS is disabled on the public site. For real patient records, the pharmacy contracts directly with its own providers (sovereign CQL Canada AI, chosen SMS service, or local server) and documents its privacy impact assessment (EFVP) and internal registers — see the '),
+      makeLink('/contrat-art77', 'Bilateral compliance agreement (v. 2026-12-29-v3)'),
+      document.createTextNode('.'),
+    ], lang);
+  }
+  if (privacyPs[5]) {
+    setRichNodes(privacyPs[5], () => [
+      makeStrong('Independence and no commission:'),
+      document.createTextNode(' Pharmasoins has no commercial affiliation and receives no commission from CQL Canada ('),
+      makeExtLink('https://cql.ca', 'cql.ca'),
+      document.createTextNode(') or from any external SMS provider. CQL is suggested only as an affordable sovereign Canadian option (zero data retention) (~$0.002/consultation) offering direct Law 25 / LRSSS s. 77 agreements; offline local AI or no-AI mode remains always available.'),
+    ], lang);
+  }
+
+  setDirectParagraphs('#responsibilities > p', [
+    'The pharmacy confirms that the person accepting is authorized to bind it and that the information provided is accurate. It maintains its professional obligations, retention rules, identity verification, incident procedures, and fallback channels.',
+    'The pharmacy must not use the service for emergency situations. Emergencies belong to 911; non-urgent advice may use Info-Santé 811 or the pharmacy.',
+    'The pharmacist retains full clinical autonomy. They may decline a consultation, particularly when it falls outside their scope of practice, raises a clinical risk, or the information provided is insufficient. When a request is declined, the patient is informed and invited to consult another pharmacy.',
+  ]);
+  setDirectParagraphs('#mandatory > p', [
+    'No clause aims to exclude or limit liability that applicable law prohibits excluding or limiting, particularly in cases of bodily or moral injury, intentional fault, or gross negligence, nor to deprive a person of a mandatory right. Articles 1437, 1474, 1475, and 1476 of the Civil Code of Quebec, and any other applicable rule, govern these terms.',
+  ]);
+  setDirectParagraphs('#acceptance > p', [
+    'In a private self-hosted relay deployment, acceptance must be an explicit, unchecked-by-default action tied to the exact version and fingerprint presented, and timestamped by the server. Prior acceptances are never inferred, reconstructed, or replaced by a new version. An existing pharmacy without acceptance remains without acceptance. On the default local public instance of pharmasoins.ca, no central web account is stored on the server: the pharmacy confirms activation and archives its acknowledgements directly in its own local folder.',
+  ]);
+
+  const techDetails = document.querySelector('#privacy details.tech-appendix');
+  if (techDetails) {
+    setText(techDetails.querySelector('summary'), 'Technical appendix — relay and pinned models', lang);
+    setRichNodes(techDetails.querySelector('p'), () => [
+      document.createTextNode('Montreal public relay: '),
+      makeCode('ca-montreal-1'),
+      document.createTextNode(' ('),
+      makeCode('api.pharmasoins.ca'),
+      document.createTextNode(') to '),
+      makeCode('direct.api.cql.ca/v1'),
+      document.createTextNode(' ('),
+      makeCode('Digby-Dart-1'),
+      document.createTextNode(' / '),
+      makeEm('Deep'),
+      document.createTextNode(' mode '),
+      makeCode('DeepSeek-V4.1-Flash-1214'),
+      document.createTextNode(', zero data retention).'),
+    ], lang);
+  }
+
+  const pagerDirs = document.querySelectorAll('.compliance-pager .compliance-pager-dir');
+  const pagerTitles = document.querySelectorAll('.compliance-pager .compliance-pager-title');
+  setText(pagerDirs[0], '← Previous step', lang);
+  setText(pagerTitles[0], 'No-intermediary guide (s. 77)', lang);
+  setText(pagerDirs[1], 'Ready to try →', lang);
+  setText(pagerTitles[1], 'Open the dashboard', lang);
 }
 
 function applyArt77Page(lang) {
-  setDocTitle('RPRP Guide — No-intermediary model (direct account & self-hosting) — Pharmasoins', lang);
-  setText(document.querySelector('header nav a[href="/tableau"]'), 'Dashboard', lang);
-  setText(document.getElementById('art77-title'), 'RPRP Guide — No-intermediary model (direct account & self-hosting)', lang);
-  setRichNodes(document.querySelector('main > p.note'), () => [
-    ...makeStrongLead('Canonical version: 2026-12-24-v2 · Status: No-intermediary governance model (no s. 77 mandate signed with pharmasoins.ca)', ''),
-    document.createElement('br'),
-    ...makeStrongLead('SHA-256 fingerprint: ', '5f9e5926c6b59b58b11f71ca5d4356daacbf9d338384221c4d5c56af80411d6d'),
-    document.createElement('br'),
-    ...makeStrongLead('Project nature: ', 'Free open-source software (GNU GPLv3) provided AS-IS without warranty · '),
-    makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
-  ], lang);
-  setText(document.querySelector('main > .actions a[href="/tableau"]'), 'Configure your own keys in Settings', lang);
-  setText(document.querySelector('main > .actions a[href*="contrat-art77-modele.md"]'), 'View Markdown guide (GitHub)', lang);
-  const heads = [
-    ['art77-scope', '1. No intermediary and AS-IS open-source software'],
-    ['art77-direct-contracts', '2. Direct two-party contracts (Pharmacy ↔ Provider)'],
-    ['art77-rprp', '3. Pharmacy Privacy Officer (RPRP) responsibilities'],
-    ['art77-security', '4. Local security and encrypted key storage'],
-    ['art77-warnings', '5. Regulatory and clinical notices (PST/TGV & emergencies)'],
-  ];
-  heads.forEach(([id, t]) => setText(document.getElementById(id), t, lang));
-  const s1Ps = document.querySelectorAll('section[aria-labelledby="art77-scope"] > p');
-  setText(s1Ps[0], 'Pharmasoins is free, open-source software (GNU GPLv3) provided AS-IS without warranty.', lang);
-  setText(s1Ps[1], 'The volunteer maintainer of pharmasoins.ca hosts, stores, and relays zero personal health information (PHI) from partner pharmacies and signs no written service-provider mandate under LRSSS s. 77 or Law 25 s. 18.3.', lang);
-  const s1Lis = document.querySelectorAll('section[aria-labelledby="art77-scope"] li');
-  if (s1Lis[0]) setRichNodes(s1Lis[0], () => makeStrongLead('Mode 1 — Public reference (default on pharmasoins.ca): ', 'strictly for de-identified clinical queries and synthetic tests. A client-side filter blocks direct identifiers (RAMQ, phone, email, postal code, name, full DOB). Shared hosted SMS is disabled.'), lang);
-  if (s1Lis[1]) setRichNodes(s1Lis[1], () => makeStrongLead('Mode 2 — Direct pharmacy account: ', 'for real patient records, the pharmacy contracts directly with its own providers and saves keys locally (encrypted inside its local folder). Requests go directly from browser to provider — never through api.pharmasoins.ca.'), lang);
-  if (s1Lis[2]) setRichNodes(s1Lis[2], () => makeStrongLead('Mode 3 — Full self-hosting: ', 'the pharmacy deploys the open-source codebase on its own infrastructure (LAN server, Docker, or private VPS), including its own SMS relay (SELF_HOSTED_MODE=true) and local AI server.'), lang);
-
-  setText(document.querySelector('section[aria-labelledby="art77-direct-contracts"] > p'), 'In direct-account or self-hosted mode, the pharmacy signs data processing agreements (DPA / LRSSS s. 77 and Law 25 s. 18.3) directly with each chosen provider:', lang);
-  const s2Lis = document.querySelectorAll('section[aria-labelledby="art77-direct-contracts"] li');
-  if (s2Lis[0]) setRichNodes(s2Lis[0], () => [
-    ...makeStrongLead('Sovereign Canadian AI — Canada Quant Labs Inc. (CQL): ', 'portal '),
-    makeLink('https://app.cql.ca', 'app.cql.ca'),
-    document.createTextNode(' · privacy policy '),
-    makeLink('https://cql.ca/privacy.html', 'cql.ca/privacy.html'),
-    document.createTextNode(' · request the Law 25 EFVP/DPA pack & BC hardware pinning via '),
-    makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'),
-    document.createTextNode(' / '),
-    makeLink('mailto:paul@cql.ca', 'paul@cql.ca'),
-    document.createTextNode('. Inference runs directly on direct.api.cql.ca/v1 (Digby-Dart-1 and DeepSeek-V4.1-Flash-1214, zero data retention, CA-BC / cql-hardware headers verified).'),
-  ], lang);
-  if (s2Lis[1]) setRichNodes(s2Lis[1], () => [
-    ...makeStrongLead('Local AI (optional, 100% offline): ', 'run Ollama or LM Studio on the pharmacy’s own computer or internal server — zero data leaves the local network and no external vendor DPA is required.'),
-  ], lang);
-  if (s2Lis[2]) setRichNodes(s2Lis[2], () => [
-    ...makeStrongLead('Optional SMS messaging (generic links with zero health info only): ', 'choose Canadian providers (e.g., Pingram Canada in Montreal, VoIP.ms) or ClickSend / Telnyx directly under your pharmacy account ('),
-    makeLink('https://telnyx.com/legal/data-processing-addendum', 'Telnyx DPA'),
-    document.createTextNode(' · '),
-    makeLink('https://telnyx.com/data-privacy', 'Canada data locality'),
-    document.createTextNode('). Never send diagnoses, medications, or RAMQ numbers by SMS — generic links only.'),
-  ], lang);
-
-  setText(document.querySelector('section[aria-labelledby="art77-rprp"] > p'), 'The using pharmacy remains solely responsible for:', lang);
-  const s3Lis = document.querySelectorAll('section[aria-labelledby="art77-rprp"] li');
+  const s = SITE_PAGE_EN.shared;
+  const addNodes = (parent, nodes) => {
+    for (const node of nodes) {
+      parent.appendChild(typeof node === 'string' ? document.createTextNode(node) : node);
+    }
+    return parent;
+  };
+  setDocTitle('Bilateral compliance agreement (s. 77 LRSSS / Law 25 / LCCJTI) — Pharmasoins', lang);
+  for (const el of document.querySelectorAll('.compliance-subnav [data-i18n], .compliance-actions [data-i18n], .compliance-toc [data-i18n]')) {
+    const key = el.dataset.i18n;
+    if (key && Object.hasOwn(s, key)) setText(el, s[key], lang);
+  }
+  setText(document.querySelector('.compliance-actions a[href="/tableau"]'), 'Set up your keys in Settings', lang);
+  setText(document.getElementById('art77-title'), 'Bilateral compliance agreement (s. 77 LRSSS / Law 25 / LCCJTI)', lang);
+  setText(document.querySelector('.compliance-lede'), 'Bilateral electronic signature required between the owner pharmacist / RPRP and Pharmasoins before enabling zero-knowledge hosted services on pharmasoins.ca (Montreal · ca-montreal-1) or direct external connections (CQL Canada / SMS), with a strict offline local mode available with no server transit.', lang);
+  const metaItems = document.querySelectorAll('.compliance-meta .compliance-meta-item');
+  if (metaItems[0]) {
+    setRichNodes(metaItems[0], () => [
+      document.createTextNode('Canonical version: '),
+      Object.assign(makeCode('2026-12-29-v3'), { id: 'art77-version' }),
+    ], lang);
+  }
+  if (metaItems[1]) setText(metaItems[1], 'Status: Bilateral signature mandatory before activation (LCCJTI ss. 39–40)', lang);
+  if (metaItems[2]) {
+    setRichNodes(metaItems[2], () => [
+      document.createTextNode('SHA-256: '),
+      Object.assign(makeCode('ecfe9710d85c7c10624bd7c13542f519bdae31312de444e4ad9d7740df51d11a'), { id: 'art77-sha256' }),
+    ], lang);
+  }
+  const tocLinks = document.querySelectorAll('.compliance-toc ol li a');
   [
-    'Signing and archiving its own DPA / s. 77 mandates directly with providers (CQL, SMS provider, or local host);',
-    'Documenting its EFVP (LRSSS s. 106 and 78 / Law 25 s. 17), including British Columbia inference (outside Quebec) or any cross-border SMS provider;',
-    'Maintaining its PST governance register (LRSSS s. 107), external disclosures register (LRSSS s. 265), and privacy incident register (exportable templates remain built into the dashboard);',
-    'Reviewing free text and keeping full clinical responsibility for every note, assessment, and follow-up.',
-  ].forEach((t, i) => setText(s3Lis[i], t, lang));
+    '1. No-intermediary model',
+    '2. Direct two-party contracts',
+    '3. RPRP responsibilities',
+    '4. Local key security',
+    '5. PST notices and emergencies',
+  ].forEach((t, i) => setText(tocLinks[i], t, lang));
 
-  const s4Lis = document.querySelectorAll('section[aria-labelledby="art77-security"] li');
-  [
-    'Client-side encryption (AES-256-GCM + PBKDF2-SHA-256, 600,000 iterations) protects clinical records and locally stored provider keys inside the pharmacy folder.',
-    'CQL prefix-cache isolation uses a random 128-bit clinic tag — never derived from pharmacy name, phone number, or patient data.',
-    'No provider keys are ever sent to api.pharmasoins.ca; a “Clear all local keys” button stays available anytime in Settings.',
-  ].forEach((t, i) => setText(s4Lis[i], t, lang));
+  setText(document.getElementById('art77-scope-heading'), '1. Mandatory prior acceptance and zero-knowledge services in Quebec', lang);
+  const s1Ps = document.querySelectorAll('#art77-scope > p');
+  if (s1Ps[0]) {
+    setRichNodes(s1Ps[0], () => [
+      makeStrong('Pharmasoins is free open-source software (GNU GPLv3) provided “as is” (AS-IS) without warranty.'),
+      document.createTextNode(' RPRP contact: '),
+      makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
+      document.createTextNode('.'),
+    ], lang);
+  }
+  if (s1Ps[1]) {
+    setRichNodes(s1Ps[1], () => [
+      document.createTextNode('To comply with the Quebec framework ('),
+      makeStrong('Law 25 s. 18.3'),
+      document.createTextNode(', '),
+      makeStrong('LRSSS s. 77'),
+      document.createTextNode(', '),
+      makeStrong('LCCJTI ss. 39–40'),
+      document.createTextNode(', and '),
+      makeStrong('C.c.Q. art. 2827'),
+      document.createTextNode('), '),
+      makeStrong('all services that transmit encrypted envelopes through pharmasoins.ca as well as external provider accounts remain locked'),
+      document.createTextNode(' until the owner pharmacist / RPRP and Pharmasoins have electronically signed this agreement in '),
+      makeEm('Settings'),
+      document.createTextNode(':'),
+    ], lang);
+  }
+  const s1Lis = document.querySelectorAll('#art77-scope > ul > li');
+  if (s1Lis[0]) {
+    setRichNodes(s1Lis[0], () => [
+      makeStrong('Strict offline local mode (always available without signature):'),
+      document.createTextNode(' encrypted local pharmacy folder, offline QR code ('),
+      makeCode('PSV1:'),
+      document.createTextNode(' scanned at the counter, zero server transit), local protocols, clinical follow-up, local AI (Ollama / LM Studio), and sharing by copy-paste or computer messaging.'),
+    ], lang);
+  }
+  if (s1Lis[1]) {
+    setRichNodes(s1Lis[1], () => [
+      addNodes(document.createElement('strong'), [
+        'Zero-knowledge services hosted in Quebec (',
+        makeCode('pharmasoins.ca'),
+        ' · Montreal ',
+        makeCode('ca-montreal-1'),
+        ' — unlocked after bilateral signature):',
+      ]),
+      document.createTextNode(' ephemeral online QR relay ('),
+      makeCode('public-inbox'),
+      document.createTextNode(', encrypted client-side via ECDH P-256 / AES-256-GCM, deleted on receipt or at latest after 24 h) and optional encrypted remote access ('),
+      makeCode('Remote sign-in'),
+      document.createTextNode('). Pharmasoins undertakes to keep hosting in Quebec, hold no decryption keys, log no personal health information, and promptly notify any privacy incident via '),
+      makeLink('mailto:confidentialite@pharmasoins.ca', 'confidentialite@pharmasoins.ca'),
+      document.createTextNode('. On signature, the Montreal server issues and archives a '),
+      makeStrong('timestamped bilateral countersignature receipt sealed with HMAC-SHA256'),
+      document.createTextNode('.'),
+    ], lang);
+  }
+  if (s1Lis[2]) {
+    setRichNodes(s1Lis[2], () => [
+      makeStrong('Public Reference mode (de-identified demo):'),
+      document.createTextNode(' strictly for synthetic tests with no direct identifiers (client firewall blocking RAMQ/NAM, phone, email, postal code, name, date of birth).'),
+    ], lang);
+  }
+  if (s1Lis[3]) {
+    setRichNodes(s1Lis[3], () => [
+      makeStrong('Direct connection mode (Bring Your Own Key) & full self-hosting:'),
+      document.createTextNode(' for sovereign AI (CQL Canada) or external SMS (no PHI), the pharmacy contracts directly with its own providers after signature, or deploys the GNU GPLv3 source code on its own infrastructure.'),
+    ], lang);
+  }
 
-  const s5Ps = document.querySelectorAll('section[aria-labelledby="art77-warnings"] p');
-  setText(s5Ps[0], 'Pharmasoins is not PST/TGV certified by Santé Québec (realPatientReady: false). AI assistance produces drafting support only — no diagnosis, automated triage, treatment plan, or dosing calculation — and the pharmacist retains full clinical responsibility.', lang);
-  setText(s5Ps[1], 'In a medical emergency, call 911. For non-urgent situations, Info-Santé 811 is available at all times.', lang);
+  setText(document.getElementById('art77-direct-heading'), '2. Direct two-party contracts (Pharmacy ↔ Provider)', lang);
+  const s2Ps = document.querySelectorAll('#art77-direct-contracts > p');
+  if (s2Ps[0]) setText(s2Ps[0], 'In direct-connection or self-hosted mode, the pharmacy enters into its data processing agreements (DPA / LRSSS s. 77 mandate and Law 25 s. 18.3) directly with each provider it chooses:', lang);
+  const s2Lis = document.querySelectorAll('#art77-direct-contracts > ul > li');
+  if (s2Lis[0]) {
+    setRichNodes(s2Lis[0], () => {
+      const steps = document.createElement('ol');
+      const addStep = (nodes) => steps.appendChild(addNodes(document.createElement('li'), nodes));
+      addStep([
+        'Open the pharmacy’s CQL account at ',
+        makeExtLink('https://app.cql.ca/account/keys#bc-pinning', 'app.cql.ca/account/keys#bc-pinning'),
+        ', enable in one click ',
+        makeStrong('Pin all models to CQL-owned BC hardware (fail-closed)'),
+        ' and disable server-side web tools (',
+        makeCode('web_search'),
+        ', ',
+        makeCode('web_fetch'),
+        ', ',
+        makeCode('web_research'),
+        ') on the pharmacy API key.',
+      ]);
+      addStep([
+        'Write to ',
+        makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'),
+        ' (exact subject: ',
+        makeCode('Law 25 / LRSSS art. 77 DPA — [Pharmacy legal name]'),
+        ') or use the local helper in ',
+        makeEm('Settings → Clinical AI'),
+        ' with the 4 Section 04 items (exact REQ legal name, official address, authorized signatory with title, RPRP with name and email) and the CQL account email to receive the pre-filled PDF ready to sign and have the BC pinning confirmed (',
+        makeCode('sovereign_models'),
+        ').',
+      ]);
+      addStep([
+        'In a single reply, CQL sends the PDF ready to sign (no third-party portal): the owner pharmacist reviews and signs page 5, returns the PDF by email to ',
+        makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'),
+        ' for countersignature, then archives the countersigned copy and the EFVP pack in their private RPRP binder (never on Pharmasoins).',
+      ]);
+      addStep([
+        'Paste your key in ',
+        makeEm('Settings → Clinical AI'),
+        ' then click on ',
+        makeStrong('Verify connection'),
+        ' to validate ',
+        makeCode('GET /v1/auth/key'),
+        ' (',
+        makeCode('sovereign_models'),
+        ', 0 token) and the ',
+        makeCode('CA-BC'),
+        ' / ',
+        makeCode('cql-hardware'),
+        ' headers.',
+      ]);
+      return [
+        makeStrong('Sovereign Canadian AI — Canada Quant Labs Inc. (CQL):'),
+        document.createTextNode(' portal '),
+        makeExtLink('https://app.cql.ca/account/keys#bc-pinning', 'app.cql.ca/account/keys#bc-pinning'),
+        document.createTextNode(' · privacy policy '),
+        makeExtLink('https://cql.ca/privacy.html', 'cql.ca/privacy.html'),
+        document.createTextNode(' · Law 25 EFVP/DPA pack via '),
+        makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'),
+        document.createTextNode(' / '),
+        makeLink('mailto:paul@cql.ca', 'paul@cql.ca'),
+        document.createTextNode('. Standalone two-party contract between the pharmacy and CQL (British Columbia law with a mandatory-law saving clause preserving Law 25, LRSSS, and LCCJTI electronic signature, with no Pharmasoins involvement).'),
+        steps,
+      ];
+    }, lang);
+  }
+  if (s2Lis[1]) {
+    setRichNodes(s2Lis[1], () => [
+      makeStrong('Local AI (optional, 100% offline):'),
+      document.createTextNode(' Ollama or LM Studio on the pharmacy’s computer or internal server — no external transmission and no processing outside Quebec.'),
+    ], lang);
+  }
+  if (s2Lis[2]) {
+    setRichNodes(s2Lis[2], () => [
+      makeStrong('Optional SMS messaging (generic links with zero health information only):'),
+      document.createTextNode(' copy-paste with no account, or direct browser connection to the provider chosen by the pharmacy: '),
+      makeStrong('Pingram Canada'),
+      document.createTextNode(' ('),
+      makeExtLink('https://www.pingram.io/privacy', 'privacy'),
+      document.createTextNode('), '),
+      makeStrong('ClickSend'),
+      document.createTextNode(' ('),
+      makeExtLink('https://www.clicksend.com/ca/legal/privacy-policy/', 'privacy'),
+      document.createTextNode('), '),
+      makeStrong('VoIP.ms Canada'),
+      document.createTextNode(' ('),
+      makeExtLink('https://voip.ms/privacy-policy', 'privacy'),
+      document.createTextNode('), or '),
+      makeStrong('Telnyx LLC'),
+      document.createTextNode(' ('),
+      makeExtLink('https://telnyx.com/legal/data-processing-addendum', 'Telnyx DPA'),
+      document.createTextNode(' · '),
+      makeExtLink('https://telnyx.com/data-privacy', 'Privacy & Canada data location'),
+      document.createTextNode(' · '),
+      makeExtLink('https://telnyx.com/legal/technical-organizational-security-practices', 'Security measures'),
+      document.createTextNode('). Choose a Canadian provider or the '),
+      makeStrong('Canada'),
+      document.createTextNode(' location and '),
+      makeStrong('never'),
+      document.createTextNode(' send a diagnosis, medication, or RAMQ number by SMS (generic links only).'),
+    ], lang);
+  }
+  const cqlCalloutBox = document.getElementById('art77-cql-independence');
+  if (cqlCalloutBox) setAttr(cqlCalloutBox, 'aria-label', 'Independence and no affiliation with CQL Canada', lang);
+  const cqlCallout = document.querySelector('#art77-cql-independence p');
+  if (cqlCallout) {
+    setRichNodes(cqlCallout, () => [
+      makeStrong('Independence and no affiliation with CQL Canada (cql.ca):'),
+      document.createTextNode(' Pharmasoins has no commercial affiliation, partnership, or sponsorship and receives no commission from Canada Quant Labs Inc. ('),
+      makeCode('cql.ca'),
+      document.createTextNode('). CQL is suggested only as a practical option because it offers sovereign hosting in Canada (British Columbia, hardware pinning with fail-closed), zero data retention, a Law 25 / LRSSS s. 77 direct agreement pathway suited to health settings handling real patient records, and very low pay-as-you-go cost (about $0.002 per consultation; current rates and offers at '),
+      makeExtLink('https://cql.ca', 'cql.ca'),
+      document.createTextNode('). Every pharmacy remains entirely free to use offline local AI (Ollama, LM Studio) or to work without external AI.'),
+    ], lang);
+  }
+
+  setText(document.getElementById('art77-rprp-heading'), '3. Pharmacy RPRP responsibilities (EFVP, registers, and validation)', lang);
+  const s3Ps = document.querySelectorAll('#art77-rprp > p');
+  if (s3Ps[0]) setText(s3Ps[0], 'The using pharmacy remains solely responsible for:', lang);
+  const s3Lis = document.querySelectorAll('#art77-rprp > ul > li');
+  if (s3Lis[0]) setText(s3Lis[0], 'Entering into and archiving its own DPA agreements / s. 77 mandates directly with its providers (CQL, Telnyx, local host);', lang);
+  if (s3Lis[1]) {
+    setRichNodes(s3Lis[1], () => [
+      document.createTextNode('Documenting its '),
+      makeStrong('EFVP (LRSSS ss. 106 and 78 / Law 25 s. 17)'),
+      document.createTextNode(' on '),
+      makeLink('/conformite-efvp', '/conformite-efvp'),
+      document.createTextNode(', particularly for any inference performed in British Columbia (outside Quebec) or any SMS sent through a US provider;'),
+    ], lang);
+  }
+  if (s3Lis[2]) {
+    setRichNodes(s3Lis[2], () => [
+      document.createTextNode('Maintaining its '),
+      makeStrong('PST governance register (LRSSS s. 107)'),
+      document.createTextNode(', its '),
+      makeStrong('external communications register (LRSSS s. 265)'),
+      document.createTextNode(' and its privacy incident register ('),
+      makeLink('/conformite-incidents', '/conformite-incidents'),
+      document.createTextNode(');'),
+    ], lang);
+  }
+  if (s3Lis[3]) setText(s3Lis[3], 'Reviewing free text and retaining full clinical responsibility for every note, assessment, or follow-up.', lang);
+
+  setText(document.getElementById('art77-security-heading'), '4. Local security and direct-connection key encryption', lang);
+  const s4Lis = document.querySelectorAll('#art77-security > ul > li');
+  if (s4Lis[0]) {
+    setRichNodes(s4Lis[0], () => [
+      document.createTextNode('Client-side encryption (AES-256-GCM + PBKDF2-SHA-256, 600,000 iterations) in '),
+      makeCode('PharmacyVault'),
+      document.createTextNode(' for clinical records and direct-connection keys stored locally.'),
+    ], lang);
+  }
+  if (s4Lis[1]) {
+    setRichNodes(s4Lis[1], () => [
+      document.createTextNode('CQL prefix-cache isolation via a random 128-bit cryptographic salt ('),
+      makeCode('prompt_cache_key'),
+      document.createTextNode(') unique to each pharmacy — never derived from name, phone number, or patient data.'),
+    ], lang);
+  }
+  if (s4Lis[2]) {
+    setRichNodes(s4Lis[2], () => [
+      document.createTextNode('No '),
+      makeCode('cqlApiKey'),
+      document.createTextNode(' or '),
+      makeCode('telnyxApiKey'),
+      document.createTextNode(' keys are ever sent to '),
+      makeCode('api.pharmasoins.ca'),
+      document.createTextNode('; a '),
+      makeStrong('Clear local keys'),
+      document.createTextNode(' button is available anytime in Settings.'),
+    ], lang);
+  }
+
+  setText(document.getElementById('art77-warnings-heading'), '5. Regulatory and clinical warnings (PST/TGV and emergencies)', lang);
+  const s5Ps = document.querySelectorAll('#art77-warnings > p');
+  if (s5Ps[0]) {
+    setRichNodes(s5Ps[0], () => [
+      makeStrong('Pharmasoins is not PST/TGV certified by Santé Québec'),
+      document.createTextNode(' and is not approved as a validated clinical tool. AI assistance produces only a documentary summary for the pharmacist: no diagnosis, no automated clinical triage, no treatment plan, and no dosing calculation is issued, and the pharmacist retains full clinical responsibility.'),
+    ], lang);
+  }
+  if (s5Ps[1]) {
+    setRichNodes(s5Ps[1], () => [
+      makeStrong('In a medical emergency: call 911. For any non-urgent situation, Info-Santé 811 remains available at all times.'),
+    ], lang);
+  }
+  const techDetails = document.querySelector('#art77-warnings details.tech-appendix');
+  if (techDetails) {
+    setText(techDetails.querySelector('summary'), 'Technical appendix — CQL verification settings and product status', lang);
+    setRichNodes(techDetails.querySelector('p'), () => [
+      document.createTextNode('Direct CQL endpoint: '),
+      makeCode('https://direct.api.cql.ca/v1'),
+      document.createTextNode(' ('),
+      makeCode('sovereign_models'),
+      document.createTextNode(', pinned models '),
+      makeCode('Digby-Dart-1'),
+      document.createTextNode(' and '),
+      makeCode('DeepSeek-V4.1-Flash-1214'),
+      document.createTextNode(', 0-day zero data retention, verified headers '),
+      makeCode('X-CQL-Serving-Region: CA-BC'),
+      document.createTextNode(' and '),
+      makeCode('X-CQL-Capacity-Class: cql-hardware'),
+      document.createTextNode('). Technical approval flag: '),
+      makeCode('realPatientReady: false'),
+      document.createTextNode('.'),
+    ], lang);
+  }
+
+  const pagerDirs = document.querySelectorAll('.compliance-pager .compliance-pager-dir');
+  const pagerTitles = document.querySelectorAll('.compliance-pager .compliance-pager-title');
+  setText(pagerDirs[0], '← Previous step', lang);
+  setText(pagerTitles[0], 'Privacy incidents and rights', lang);
+  setText(pagerDirs[1], 'Next step (5 / 5) →', lang);
+  setText(pagerTitles[1], 'Participation terms', lang);
 }
 
 function applyNotFoundPage(lang) {
@@ -2360,28 +2783,28 @@ function applyOwnerSheetPage(lang) {
   setText(document.getElementById('owner-sheet-print-btn'), 'Print or save as PDF (1 page)', lang);
   setText(document.getElementById('owner-sheet-kicker'), 'Owner summary · 1 page', lang);
   setText(document.getElementById('owner-sheet-title'), 'Pharmasoins in your pharmacy: 5 key questions', lang);
-  setText(document.getElementById('owner-sheet-subtitle'), 'Free open-source tool for patient intake (8-language QR questionnaire, 55 Quebec pharmacy protocols, quick copy into your pharmacy software) and optional drafting assistance.', lang);
+  setText(document.getElementById('owner-sheet-subtitle'), 'Free, open tool for patient intake (8-language QR code): 67 Quebec clinical protocols, 176-reference toolbox, team chat, agenda, lab requisitions, prescriber notices, prescription transfer, vaccination, and follow-ups.', lang);
   setText(document.getElementById('owner-q1-title'), '1. Where do patient files go?', lang);
   setText(document.getElementById('owner-q1-body'), 'Strictly inside a local folder on your pharmacy workstations or internal network, protected by your team password. No patient file is ever hosted or stored on Pharmasoins servers.', lang);
   setText(document.getElementById('owner-q2-title'), '2. How much does it cost?', lang);
   setRichNodes(document.getElementById('owner-q2-body'), () => [
     Object.assign(document.createElement('strong'), { textContent: '$0 for Pharmasoins' }),
-    document.createTextNode(': free open-source software, no subscription, no credit card, and no contract. If you later choose to enable optional Canadian AI drafting ('),
+    document.createTextNode(': free open-source software, no subscription, no credit card, and no contract. The optional Canadian AI ('),
     Object.assign(document.createElement('strong'), { textContent: 'CQL Canada' }),
-    document.createTextNode('), the pharmacy pays its own account directly on a pay-as-you-go basis with no mandatory monthly subscription (see current rates and welcome credits at '),
-    makeLink('https://cql.ca', 'cql.ca', { external: true }),
-    document.createTextNode(').'),
+    document.createTextNode(') is added on a pay-as-you-go basis, at about $0.002 per consultation, paid directly by the pharmacy (current rates and offers at '),
+    Object.assign(makeLink('https://cql.ca', 'cql.ca'), { target: '_blank', rel: 'noopener noreferrer' }),
+    document.createTextNode('). Pharmasoins has no commercial affiliation or commission with cql.ca (Canada Quant Labs Inc.): CQL is suggested only as a sovereign, affordable Canadian health option (zero data retention, British Columbia hardware pinning, direct Law 25 / LRSSS s. 77 agreement).'),
   ], lang);
   setText(document.getElementById('owner-q3-title'), '3. Who do we sign an agreement with?', lang);
   setRichNodes(document.getElementById('owner-q3-body'), () => [
     Object.assign(document.createElement('strong'), { textContent: 'Level 1 (no external AI): no agreement required.' }),
     document.createTextNode(' Everything works locally right away. '),
     Object.assign(document.createElement('strong'), { textContent: 'Level 2 (optional, AI on real files):' }),
-    document.createTextNode(' the pharmacy signs a direct two-party Law 25 / LRSSS art. 77 agreement with '),
+    document.createTextNode(' the pharmacy signs a direct two-party Law 25 / LRSSS s. 77 agreement with '),
     Object.assign(document.createElement('strong'), { textContent: 'Canada Quant Labs Inc. (CQL)' }),
     document.createTextNode(' via '),
     makeLink('mailto:privacy@cql.ca', 'privacy@cql.ca'),
-    document.createTextNode(' for direct Canadian processing (British Columbia, zero data retained), with zero Pharmasoins intermediary. A 100% local offline AI option on your own workstation is also available.'),
+    document.createTextNode(' for direct Canadian processing (British Columbia, no data retained), with no Pharmasoins intermediary. A 100% local offline AI option on your own workstation is also available.'),
   ], lang);
   setText(document.getElementById('owner-q4-title'), '4. What is needed to get started?', lang);
   setRichNodes(document.getElementById('owner-q4-body'), () => [

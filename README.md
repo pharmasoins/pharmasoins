@@ -36,7 +36,7 @@ Pharmasoins est un logiciel libre (**GNU GPLv3**) fourni « tel quel » (*AS-IS*
 
 | Palier | Usage recommandé | Transit des données | Entente requise |
 | :--- | :--- | :--- | :--- |
-| **1. Local hors ligne (défaut)** | Accueil QR, 55 protocoles québécois, dossiers locaux chiffrés, vaccination, suivis | 100 % sur le poste ou le dossier partagé de la pharmacie (AES-256-GCM) | **Aucune** |
+| **1. Local hors ligne (défaut)** | Accueil QR, 67 protocoles québécois, boîte à outils (176 références), clavardage sécuritaire et agenda d’équipe, requêtes de laboratoire (OPTiLAB), avis médical, transfert d’ordonnance, dossiers locaux chiffrés, vaccination, suivis | 100 % sur le poste ou le dossier partagé de la pharmacie (AES-256-GCM) | **Aucune** |
 | **2. Connexion directe pharmacie (BYOK)** | IA documentaire directe avec vrais dossiers (CQL Canada C.-B. ou Ollama / LM Studio) | Directement du navigateur vers le compte CQL de la pharmacie (`direct.api.cql.ca/v1`, épinglage C.-B. libre-service) ou IA locale | Entente directe à 2 parties (`Pharmacie ↔ CQL`) |
 | **3. Auto-hébergement complet** | Déploiement interne LAN, Docker ou VPS privé avec relais SMS/courriel dédié | 100 % infrastructure de la pharmacie (`SELF_HOSTED_MODE=true`) | Gouvernance interne de la pharmacie |
 
@@ -52,6 +52,7 @@ Pharmasoins est un logiciel libre (**GNU GPLv3**) fourni « tel quel » (*AS-IS*
 - **IA souveraine canadienne & locale :**
   - *Mode 1 démo publique (dénominalisé uniquement) :* proxy Montréal (`ca-montreal-1`, `api.pharmasoins.ca`) → CQL Canada direct (`direct.api.cql.ca/v1`, Colombie-Britannique, ZDR, zéro journalisation, aucun outil Web, aucun entraînement).
   - *Mode 2 pharmacie (dossiers réels) :* connexion directe du navigateur vers le compte CQL propre à la pharmacie (épinglage matériel C.-B. en 1 clic sur `app.cql.ca/account/keys#bc-pinning`, entente directe PDF via `privacy@cql.ca`) ou IA 100 % locale (Ollama / LM Studio).
+- **Indépendance — CQL Canada (`cql.ca`) :** Pharmasoins n’a **aucune affiliation commerciale, aucun partenariat, aucun parrainage et aucune commission** avec Canada Quant Labs Inc. (`cql.ca`). CQL est suggéré uniquement comme fournisseur d’IA souverain canadien pratique et très économique (environ 0,002 $ par consultation, paiement à l’usage ; tarifs et offres en vigueur sur `https://cql.ca`), avec épinglage matériel en Colombie-Britannique, ZDR et démarche directe de DPA Loi 25 / LRSSS art. 77 adaptée aux milieux de santé. L’IA locale hors ligne (Ollama, LM Studio) ou l’absence d’IA externe demeurent toujours disponibles.
 - **MCP clinique sur invitation (`/mcp`) & sources vérifiables sur GitHub :** interrogation structurée sur invitation (OAuth 2.1 + code à usage unique ou jeton Bearer) des protocoles PL 67, guides INESSS/OPQ/RAMQ et données ouvertes Santé Canada DPD — aucune donnée patient n’y transite, et les fichiers JSON sources demeurent publiquement vérifiables dans [`protocols/`](protocols/).
 
 ### 🗺️ Parcours principaux sur `pharmasoins.ca`
@@ -59,7 +60,7 @@ Pharmasoins est un logiciel libre (**GNU GPLv3**) fourni « tel quel » (*AS-IS*
 | Route | Description |
 | :--- | :--- |
 | `/patient` & `/formulaire` | Parcours patient en 8 langues avec questions cliniques adaptatives et remise QR chiffrée |
-| `/professionnel` & `/tableau` | Espace pharmacien : horaire, consultations, vaccination, patients, documents cliniques (avis médecin, requête labo OPTiLAB, plan patient) et paramètres |
+| `/professionnel` & `/tableau` | Espace pharmacien : horaire, consultations, vaccination, patients, historique, Clavardage, Agenda, Boîte à outils (176 réf.), Assistant IA, Transfert, Avis médecin, Requête labo OPTiLAB, plan d’action patient et paramètres |
 | `/fiche-proprietaire` | Résumé imprimable (1 page) pour pharmaciens propriétaires et RPRP |
 | `/contrat-art77` | Guide RPRP, modèle sans intermédiaire et étapes d’entente directe Loi 25 / LRSSS |
 | `/soins` & `/documents` | Guides de soins bilingues, politique de confidentialité et documentation publique |
@@ -77,8 +78,9 @@ Built in Quebec by a community pharmacist, **Pharmasoins** streamlines patient i
 
 Pharmasoins is free open-source software (**GNU GPLv3**) provided **AS-IS**, without warranty. The volunteer maintainer of `pharmasoins.ca` operates no central patient database, holds zero pharmacy decryption keys, and does not sign LRSSS s. 77 / Quebec Law 25 s. 18.3 service-provider mandates.
 
-1. **Tier 1 — Local-First Offline (Default):** Client-side encrypted `PharmacyVault` (AES-256-GCM + PBKDF2-SHA-256, 600,000 iterations) stored in a local shared folder (File System Access API), browser IndexedDB, or optional LAN server (`scripts/pharmacy-vault-server.mjs`). Includes 55 Quebec clinical protocols, vaccination clinic scheduler, follow-ups, and encrypted `.psbackup.enc` backups. **No external agreement required.**
+1. **Tier 1 — Local-First Offline (Default):** Client-side encrypted `PharmacyVault` (AES-256-GCM + PBKDF2-SHA-256, 600,000 iterations) stored in a local shared folder (File System Access API), browser IndexedDB, or optional LAN server (`scripts/pharmacy-vault-server.mjs`). Includes 67 Quebec clinical protocols, a 176-reference clinical toolbox, secure local team chat and agenda, OPTiLAB lab requisitions (condition auto-fill or AI suggestions), prescriber notices, prescription transfers, vaccination clinic scheduler, follow-ups, and encrypted `.psbackup.enc` backups. **No external agreement required.**
 2. **Tier 2 — Direct Pharmacy Connections (BYOK):** For optional AI clinical drafting on real dossiers, the pharmacy connects directly from its browser to its own **CQL Canada** account (`https://direct.api.cql.ca/v1`, self-serve fail-closed BC hardware pinning at `app.cql.ca/account/keys#bc-pinning`, direct two-party Law 25 / LRSSS PDF DPA via `privacy@cql.ca`) or runs **100% local offline AI** (Ollama / LM Studio) — zero intermediary transit through `api.pharmasoins.ca`.
+   - **CQL independence (`cql.ca`):** Pharmasoins has **zero commercial affiliation, partnership, sponsorship, or commission** with Canada Quant Labs Inc. (`cql.ca`). CQL is suggested solely as a practical, very cost-efficient sovereign Canadian AI provider (about $0.002 per consultation, pay-as-you-go; current rates and offers on `https://cql.ca`), with British Columbia hardware pinning, ZDR, and a direct Law 25 / LRSSS art. 77 DPA workflow suitable for healthcare settings. Local offline AI (Ollama, LM Studio) or no external AI remains always available.
 3. **Tier 3 — Full Self-Hosting (LAN / Docker / Private VPS):** Run the full stack, optional encrypted sync, and private SMS/email relay (`SELF_HOSTED_MODE=true`) on pharmacy-controlled infrastructure. See [`SELF-HOSTING.md`](SELF-HOSTING.md).
 
 > **Regulatory Notice:** Pharmasoins is **not** PST/TGV certified by Santé Québec (`realPatientReady: false`). Public demo mode on `pharmasoins.ca` is strictly for de-identified reference queries with a client-side PII firewall.

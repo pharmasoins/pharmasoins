@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const SITE_ORIGIN = 'https://pharmasoins.ca';
-export const SEO_LASTMOD = '2026-12-24';
+export const SEO_LASTMOD = '2026-12-30';
 
 const STYLES_URL = '/styles.css?v=20261228-w6';
 const THEME_URL = '/theme.js?v=20261225-audit1';
@@ -743,7 +743,7 @@ ${renderFooter('en')}
 `;
 
   const proTitle = 'Pharmacist Space — Bill 67 Local Dashboard | Pharmasoins';
-  const proDesc = 'Free open-source dashboard for Quebec community pharmacies: 8-language QR pre-intake, AES-256-GCM encrypted local folder, vaccination, and Bill 67 references.';
+  const proDesc = 'Free open-source dashboard for Quebec pharmacies: 67 clinical protocols, 176 references, secure team chat, OPTiLAB lab requisitions, and optional AI.';
   const enPharmacist = `<!doctype html>
 <html lang="en-CA">
 ${renderHead({
@@ -786,31 +786,79 @@ ${renderHead({
             `${SITE_ORIGIN}/img/dashboard-dossier.png`,
             `${SITE_ORIGIN}/img/dashboard-vaccination.png`,
           ],
+          featureList: [
+            '8-language patient consultation requests translated into French',
+            '67 Quebec clinical protocols and a 176-reference clinical toolbox (INESSS, OPQ, PIQ, RAMQ)',
+            'Secure team chat and team agenda',
+            'OPTiLAB lab requisitions filled in 1 click by clinical condition or AI suggestion, prescriber notices, and prescription transfers',
+            'Vaccination clinic, follow-ups, and local encrypted shared folder',
+            'Optional AI Assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation) or offline local AI (Ollama, LM Studio)',
+          ],
         },
       ],
     },
   })}
 <body class="home">
 ${renderHeader({ lang: 'en', currentNav: 'pharmacist', alternateHref: '/professionnel' })}
-  <main id="main" class="home-main" tabindex="-1">
-    <section class="home-hero" aria-labelledby="title">
-      <div class="home-intro">
-        <div>
+  <main id="main" class="home-main pro-page-main" tabindex="-1">
+    <section class="home-hero pro-hero" aria-labelledby="title">
+      <div class="home-intro pro-hero-split">
+        <div class="pro-hero-copy">
           <p class="eyebrow">Pharmacist</p>
           <h1 id="title">Pharmacy space</h1>
-          <p class="home-lede">Open your pharmacy’s AES-256-GCM encrypted local folder, receive 8-language patient QR requests translated into French, and copy clean notes into your existing pharmacy software with zero connectors.</p>
-          <p class="cta-row"><a class="button" href="/tableau">Open my pharmacy folder</a> <a class="button secondary" href="/en/care">Browse Bill 67 care guides</a></p>
-          <p class="fine">No web account, no desktop installer, and zero patient clinical database on Pharmasoins servers.</p>
+          <p class="home-lede">Receive consultation requests from your patients, document vaccinations, chat with your team, and manage follow-ups directly in a shared folder on your pharmacy workstations.</p>
+          <p class="cta-row"><a class="button" href="/tableau">Create or open my pharmacy folder</a> <a class="button secondary" href="/tableau?demo=1">Demo mode</a></p>
+          <p id="pro-first-timer-hint" class="fine">First visit? Create a new shared folder (e.g. “Pharmasoins”) on your pharmacy server, select it, then allow file editing.</p>
+          <p class="fine">Free, no account, no installation, and zero patient data on our servers.</p>
         </div>
       </div>
     </section>
-    <section class="page-body" aria-label="How to start at the pharmacy">
+    <section class="page-body" aria-label="How to start at the pharmacy" id="espace">
       <div class="flow-steps">
-        <article class="flow-step"><span class="step-badge">1</span><h2>Open an encrypted local folder</h2><p>Create an AES-256-GCM encrypted folder on your pharmacy network protected by a team password by default (PBKDF2-SHA-256, 600,000 iterations), or explore safely in Test mode first.</p></article>
-        <article class="flow-step"><span class="step-badge">2</span><h2>Share your waiting-room QR or short link</h2><p>Print a counter poster or copy a short invite into Ubik, PrioRx, Assyst Rx, RxPro, or Kroll — zero PMS connectors or vendor integrations required.</p></article>
-        <article class="flow-step"><span class="step-badge">3</span><h2>Review, copy &amp; follow up locally</h2><p>Structured patient answers arrive in French. Copy formatted SOAP notes straight into your certified pharmacy software and manage local follow-ups and vaccination queues.</p></article>
+        <article class="flow-step"><span class="step-badge">1</span><h2>Start in 10 seconds</h2><p>Create a new shared folder on your pharmacy server, then allow data editing in that folder.</p></article>
+        <article class="flow-step"><span class="step-badge">2</span><h2>Share the QR code</h2><p>Print the poster and display it at the counter.</p></article>
+        <article class="flow-step"><span class="step-badge">3</span><h2>Receive, document, and schedule</h2><p>Prepare your clinical interventions locally, securely, and efficiently (<a href="/en/documents#privacy">privacy</a>).</p></article>
       </div>
-      <p class="fine">The pharmacist separately documents clinical judgment, professional activities, coverage criteria, and administrative follow-up. Pharmasoins calculates no fees and transmits no RAMQ claims.</p>
+    </section>
+    <section class="page-body" aria-labelledby="avantages-heading" id="avantages-pharmacie">
+      <h2 id="avantages-heading">Why use Pharmasoins in your pharmacy?</h2>
+      <div class="pro-benefit-grid">
+        <article class="pro-benefit-card">
+          <h3>Clinical toolbox (176 references) and 67 Quebec protocols</h3>
+          <p>INESSS, OPQ, PIQ and RAMQ references, clinical calculators and instant search in a 176-reference toolbox, with 67 Quebec clinical protocols.</p>
+        </article>
+        <article class="pro-benefit-card">
+          <h3>Secure team chat and team agenda</h3>
+          <p>Chat encrypted locally on your pharmacy server, schedule shared team tasks, and link directly to records and follow-ups.</p>
+        </article>
+        <article class="pro-benefit-card">
+          <h3>Lab requisitions, prescriber notices and transfers</h3>
+          <p>Fill OPTiLAB lab requisitions in 1 click from a clinical condition or an AI suggestion, print or fax prescriber notices (avis médical), and manage prescription transfers.</p>
+        </article>
+        <article class="pro-benefit-card">
+          <h3>Optional AI Assistant and free local folder</h3>
+          <p>Shared folder on your pharmacy server, free, with no account or installation. Optional AI Assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation with cql.ca) or offline local AI (Ollama, LM Studio).</p>
+        </article>
+      </div>
+    </section>
+    <section class="page-body" aria-labelledby="pro-ladder-heading">
+      <div class="pro-ladder-band" aria-labelledby="pro-ladder-heading">
+        <h2 id="pro-ladder-heading">Start at your own pace</h2>
+        <div class="pro-ladder-grid">
+          <article class="pro-ladder-level">
+            <p class="pro-level-tag">Level 1: 2 minutes, $0, no agreement</p>
+            <h3>Ready right away, no external AI</h3>
+            <p>Secure local folder, QR poster for consultation requests, clinical toolbox with more than 150 references, follow-ups, consultations and vaccination, secure team chat, agenda, prescription transfer, prescriber notices and lab requisitions.</p>
+          </article>
+          <article class="pro-ladder-level">
+            <p class="pro-level-tag">Level 2: optional, AI on real records</p>
+            <h3>Canadian AI account or local AI</h3>
+            <p>Add AI to your pharmacist workspace with a <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">CQL Canada</a> account or connect an offline local AI (Ollama, LM Studio). Add an SMS account or connect your email to send consultation links to your patients.</p>
+            <p class="pro-level-link"><a class="text-link" href="/fiche-proprietaire">Print the 1-page owner summary</a></p>
+          </article>
+        </div>
+      </div>
+      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>The pharmacist separately records clinical judgment, professional activities to verify, coverage criteria, and administrative follow-up.</span><span>Pharmasoins calculates no fees and transmits no request to the Régie de l’assurance maladie du Québec (RAMQ).</span></p>
     </section>
   </main>
 ${renderFooter('en')}
@@ -890,8 +938,10 @@ ${renderFooter('en')}
     ['Does Pharmasoins replace my pharmacist’s assessment or medical care?', 'No. Pharmasoins only organizes your answers to support the conversation with your pharmacist. Clinical assessment, authorized services, coverage verification, and billing always remain with the pharmacist and the pharmacy’s certified software.'],
     ['Which languages are supported?', 'Public pages and the pharmacy dashboard support French and English. The patient intake form works in 8 languages (French, English, Vietnamese, Simplified and Traditional Chinese, Spanish, Greek, and Italian) and translates answers into French for your pharmacist.'],
     ['What should I do in a medical emergency?', 'In an emergency, call 911 immediately or go to the nearest emergency department. For non-urgent health needs in Quebec, call Info-Santé at 811.'],
-    ['Do patients need to create an account or password?', 'No. Patients never create an account. Your form generates an encrypted QR code directly in your browser (valid 7 days offline with a 12-character random access code, or delivered via an ephemeral 24-hour encrypted drop box when scanning a pharmacy waiting-room poster).'],
-    ['How does a Quebec pharmacy start using Pharmasoins?', 'Open the Pharmacy space in Chrome, Edge, or Brave and choose a local shared folder on your pharmacy network protected by an AES-256-GCM team password by default (no web sign-up or desktop installer required). You can try Test mode first, print your QR poster, and copy clean SOAP notes into Ubik, RxPro, PrioRx, Assyst Rx, or Kroll with zero PMS connectors.'],
+    ['Do patients need to create an account or password?', 'No. Patients never create an account. Your form generates an encrypted QR code directly in your browser, valid 7 days offline with a hybrid access code (2 words + 5 Base32 characters), or delivered via an ephemeral 24-hour encrypted drop box when scanning a pharmacy waiting-room poster.'],
+    ['How does a Quebec pharmacy start using Pharmasoins?', 'Open the Pharmacy space in Chrome, Edge, or Brave and choose a local shared folder on your pharmacy network protected by an AES-256-GCM team password by default (no web sign-up or desktop installer required). You can try Demo mode first, print your QR poster, and copy clean SOAP notes into Ubik, RxPro, PrioRx, Assyst Rx, or Kroll with zero PMS connectors.'],
+    ['Which clinical and team tools are included free in the dashboard?', 'The dashboard includes 67 Quebec clinical protocols, a 176-reference clinical toolbox, secure local team chat (Clavardage) and team agenda, OPTiLAB lab requisitions (1-click condition auto-fill or AI suggestion, print/PDF), prescriber notices (Avis médical ready to fax/PDF), prescription transfers, vaccination clinic, and patient follow-ups.'],
+    ['Is Pharmasoins affiliated with CQL Canada (cql.ca), and how much does the optional AI cost?', 'No. Pharmasoins has zero commercial affiliation, partnership, sponsorship, or commission with CQL Canada (cql.ca / Canada Quant Labs Inc.). CQL is suggested solely as a very cost-efficient sovereign Canadian provider (about $0.002 per consultation, pay-as-you-go; current tariffs and offers on https://cql.ca), with zero data retention, BC hardware pinning, and a direct Law 25 / LRSSS art. 77 DPA workflow suitable for real patient records. Local offline AI (Ollama, LM Studio) or using the dashboard without external AI always remains available.'],
     ['How is information protected under Quebec’s Law 25?', 'Pharmasoins keeps zero central patient database on its servers. Clinical records, follow-ups, and vaccination logs stay encrypted locally inside the pharmacy’s own shared folder. For real patient files, each pharmacy remains responsible for its Law 25 / LRSSS assessment and uses either offline mode, local AI (Ollama/LM Studio), or its own direct Canadian AI provider agreement.'],
     ['Do you use advertising or tracking cookies?', 'No. Pharmasoins uses zero advertising cookies and zero commercial third-party trackers.'],
   ];
@@ -953,7 +1003,7 @@ ${renderHeader({ lang: 'en', currentNav: 'faq', alternateHref: '/faq' })}
           <div class="faq-answer"><p>${escHtml(a)}</p></div>
         </details>`).join('\n        ')}
       </div>
-      <p class="care-all-link"><a class="text-link" href="/faq">View full 18-question FAQ in French →</a></p>
+      <p class="care-all-link"><a class="text-link" href="/faq">View full 20-question FAQ in French →</a></p>
     </section>
   </main>
 ${renderFooter('en')}

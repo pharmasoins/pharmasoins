@@ -3858,6 +3858,12 @@ details.faq-item summary:hover {
 .pro-ladder-level .pro-level-link {
   margin-top: 10px;
 }
+.pro-ramq-note {
+  max-width: none;
+}
+.pro-ramq-note > span {
+  display: block;
+}
 .pro-trust-banner {
   max-width: none;
   margin: 4px 0 18px;

@@ -236,6 +236,34 @@ test('fiche-proprietaire.html answers all 5 owner questions cleanly with strict 
   assert.match(html, /\/fiche-proprietaire\.js/);
 });
 
+test('Wave 1 professionnel layout, CQL is not mislabelled as 55 protocols, and non-affiliation notices are present', () => {
+  const professionnel = read('site/professionnel.html');
+  const flowPos = professionnel.indexOf('class="flow-steps"');
+  const ladderPos = professionnel.indexOf('id="pro-onboarding-ladder"');
+  assert.ok(flowPos > 0 && ladderPos > flowPos, 'flow-steps must appear before #pro-onboarding-ladder');
+
+  assert.match(professionnel, /id="pro-demo-mode-link" href="\/tableau\?demo=1"/);
+  const level2 = professionnel.match(/<article id="pro-level-2"[\s\S]*?<\/article>/);
+  assert.ok(level2, 'missing #pro-level-2');
+  assert.match(level2[0], /href="https:\/\/cql\.ca"/);
+
+  for (const [rel, text] of [
+    ['site/professionnel.html', professionnel],
+    ['site/fiche-proprietaire.html', read('site/fiche-proprietaire.html')],
+    ['clinical/shared/byok-client.mjs', read('clinical/shared/byok-client.mjs')],
+  ]) {
+    assert.doesNotMatch(text, /55\s+(?:protocoles|protocols)/i, `${rel} must not reference 55 protocols`);
+  }
+
+  for (const rel of ['site/contrat-art77.html', 'site/fiche-proprietaire.html', 'site/faq.html']) {
+    assert.match(read(rel), /aucune affiliation/i, `${rel} must include the CQL non-affiliation notice`);
+  }
+  const tableau = read('site/tableau.html');
+  const complianceDialog = tableau.match(/<dialog id="compliance-sign-dialog"[\s\S]*?<\/dialog>/);
+  assert.ok(complianceDialog, 'missing #compliance-sign-dialog');
+  assert.match(complianceDialog[0], /aucune affiliation/i, '#compliance-sign-dialog must include the CQL non-affiliation notice');
+});
+
 test('adoption-loi25-pharmacie.md and contrat-art77.html sync Paul Cozzolino exact 4-step CQL workflow', () => {
   const md = read('docs/adoption-loi25-pharmacie.md');
   const art77 = read('site/contrat-art77.html');

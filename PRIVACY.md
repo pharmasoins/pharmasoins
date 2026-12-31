@@ -41,6 +41,8 @@ Pharmasoins fonctionne selon une **architecture sans intermédiaire à deux mode
 
 Le mainteneur de `pharmasoins.ca` n'agit pas comme intermédiaire LRSSS art. 77 pour les dossiers patients de pharmacies partenaires (voir [`docs/contrat-art77-modele.md`](docs/contrat-art77-modele.md)). Comme l'inférence CQL s'exécute en **Colombie-Britannique (hors Québec)**, chaque pharmacie conclut directement son EFVP (art. 17 Loi 25 / art. 78 LRSSS) et son DPA auprès de `privacy@cql.ca` (voir [`docs/vendor-efvp-checklist.md`](docs/vendor-efvp-checklist.md) et [`docs/oracle-vps-cql-runbook.md`](docs/oracle-vps-cql-runbook.md)). Une pharmacie qui choisit l'hébergement local (`Ollama`/`vLLM`/`llama.cpp`) ou désactive l'IA externe évite tout traitement hors Québec.
 
+**Indépendance et absence d’affiliation (CQL Canada) :** Pharmasoins n’a **aucune affiliation commerciale, aucun partenariat, aucun parrainage et aucune commission** avec Canada Quant Labs Inc. (`cql.ca`). CQL est suggéré uniquement pour son infrastructure canadienne souveraine épinglée en Colombie-Britannique, sa conservation zéro (ZDR), sa démarche directe de DPA Loi 25 / LRSSS art. 77 adaptée aux milieux de santé et son coût très bas d’environ 0,002 $ par consultation (paiement à l’usage ; tarifs et offres en vigueur sur `https://cql.ca`). L’IA locale (Ollama / LM Studio) ou le mode hors ligne sans IA externe demeurent toujours disponibles.
+
 ### 2.2 Clés BYOK strictement locales et fonctionnement sans IA
 
 En **Mode 2 (BYOK)**, les clés API de la pharmacie (`cqlApiKey`, `telnyxApiKey`) sont stockées exclusivement côté client (chiffrées dans `PharmacyVault` en AES-256-GCM ou en session navigateur) et **ne sont jamais envoyées vers `api.pharmasoins.ca`** ni acceptées par `/api/ai/*`. Un bouton **Effacer les clés locales** réinitialise immédiatement le poste. Toutes les fonctions cliniques de base, la saisie structurée, les suivis, la vaccination et les protocoles locaux demeurent pleinement utilisables **sans IA**.
@@ -168,6 +170,11 @@ mandates.
   protocols — **zero real patient payloads transit `api.pharmasoins.ca`**.
 - **Mode 3 (Full Self-Hosted):** pharmacies can self-host the entire GNU GPLv3 stack on their own
   LAN/VPS (`scripts/pharmacy-vault-server.mjs`, optional `SELF_HOSTED_MODE=true`).
+- **CQL independence (`cql.ca`):** Pharmasoins has **zero commercial affiliation, partnership, sponsorship,
+  or commission** with Canada Quant Labs Inc. (`cql.ca`). CQL is suggested solely for its sovereign
+  Canadian BC-pinned ZDR infrastructure, direct Law 25 / LRSSS art. 77 DPA workflow suited to healthcare
+  settings, and low ~$0.002 per consultation cost (pay-as-you-go; current rates on `https://cql.ca`).
+  Local offline AI (Ollama, LM Studio) or no external AI remains always available.
 
 Browser voice dictation (`SpeechRecognition`), automated clinical triage, AI treatment plans
 (`planRapide`), and dosing calculators are disabled so AI stays strictly limited to documentation

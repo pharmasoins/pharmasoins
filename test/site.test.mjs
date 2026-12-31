@@ -274,7 +274,7 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
   assert.doesNotMatch(demoHtml, /<(?:form|input)\b|contenteditable/i);
   assert.doesNotMatch(demoJs, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|sendBeacon)\b/);
   // The professional entry point opens the local-first pharmacy vault workspace without an account.
-  assert.match(professionnel, /id="open-workspace-link" href="\/tableau">Ouvrir le dossier de ma pharmacie</);
+  assert.match(professionnel, /id="open-workspace-link" href="\/tableau">Créer ou ouvrir mon dossier pharmacie</);
   assert.doesNotMatch(professionnel, /href="\/equipe"/);
   assert.match(professionnel, /Démarrez en 10 secondes/);
   assert.doesNotMatch(professionnel, /L’inscription en ligne n’est pas disponible/);
@@ -293,9 +293,9 @@ test('home offers patient and pharmacist choices on the same lane and keeps the 
   assert.doesNotMatch(professionnel, /id="references"/);
   assert.doesNotMatch(professionnel, /href="\/collecte\/"/);
   assert.match(professionnel, /Démarrez en 10 secondes/);
-  assert.match(professionnel, /Partagez votre lien ou code QR sans configuration/);
-  assert.match(professionnel, /structurées en français/);
-  assert.match(professionnel, /Recevez, documentez et planifiez localement/);
+  assert.match(professionnel, /Partagez le code QR/);
+  assert.match(professionnel, /Recevez, documentez et planifiez/);
+  assert.match(professionnel, /id="pro-demo-mode-link" href="\/tableau\?demo=1"/);
   assert.match(professionnel, /id="espace-ramq-note"/);
   assert.match(professionnel, /id="apercu-tableau"/);
   assert.match(professionnel, /id="avantages-pharmacie"/);

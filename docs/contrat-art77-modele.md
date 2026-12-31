@@ -24,6 +24,8 @@ Conformément à la **LCCJTI (RLRQ, c. C-1.1, art. 39–40)**, au **C.c.Q. (art.
 | **IA locale auto-hébergée (optionnelle)** — Ollama / LM Studio / vLLM / llama.cpp | Infrastructure interne de la pharmacie (`http://localhost:11434/v1`) | 100 % hors ligne, aucun transfert hors Québec ; sécurité du poste et du modèle sous responsabilité de la pharmacie. |
 | **Messagerie SMS optionnelle** — Pingram Canada / ClickSend / VoIP.ms Canada / Telnyx LLC | Pingram : https://www.pingram.io/privacy · ClickSend : https://www.clicksend.com/ca/legal/privacy-policy/ · VoIP.ms : https://voip.ms/privacy-policy · Telnyx DPA : https://telnyx.com/legal/data-processing-addendum | Aucun SMS hébergé partagé sur `pharmasoins.ca`. Copier-coller sans compte ou contrat direct 2 parties `Pharmacie ↔ fournisseur SMS` ; case de confirmation DPA + signature RPRP obligatoires avant activation ; n’envoyer **jamais** de diagnostic, médicament, NAM ni nom complet du patient par SMS (lien générique uniquement). |
 
+**Indépendance et absence d’affiliation (CQL Canada) :** Pharmasoins n’a **aucune affiliation commerciale, aucun partenariat, aucun parrainage et aucune commission** avec Canada Quant Labs Inc. (`cql.ca`). CQL est suggéré uniquement comme fournisseur d’IA souverain canadien pratique et très économique (environ 0,002 $ par consultation, paiement à l’usage ; tarifs et offres en vigueur sur https://cql.ca), avec épinglage matériel en Colombie-Britannique, conservation zéro (ZDR) et démarche directe de DPA Loi 25 / LRSSS art. 77 adaptée aux milieux de santé. L’IA locale hors ligne (Ollama, LM Studio) ou l’absence d’IA externe demeurent toujours disponibles.
+
 ---
 
 ## 3. Obligations bilatérales et responsabilités du RPRP

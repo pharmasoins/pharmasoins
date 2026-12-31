@@ -80,6 +80,13 @@ exemplaire par pharmacie et le conserver dans le cartable de gouvernance privé 
       Québec choisit **IA sur cet ordinateur** (Ollama / LM Studio) ou **Sans IA externe** (urgence : **911** ·
       Info-Santé : **811**).
 
+> **Indépendance — CQL Canada (`cql.ca`) :** Pharmasoins n’a **aucune affiliation commerciale, aucun
+> partenariat, aucun parrainage et aucune commission** avec Canada Quant Labs Inc. (`cql.ca`). CQL est
+> suggéré uniquement pour son épinglage matériel souverain en Colombie-Britannique, sa conservation zéro
+> (ZDR), sa démarche directe de DPA adaptée aux milieux de santé et son coût très bas d’environ 0,002 $ par
+> consultation (paiement à l’usage ; tarifs et offres en vigueur sur `https://cql.ca`). L’IA locale
+> (Ollama / LM Studio) ou le mode hors ligne sans IA externe demeurent toujours disponibles.
+
 ## 4. Validation des documents et des ententes
 
 - [ ] **Ententes DPA directes (entre 2 parties)** obtenues et archivées directement par la pharmacie auprès de
