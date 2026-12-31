@@ -412,6 +412,8 @@ function mountTools(server, {
         practicalTakeaway: localizedInput,
         officialCrossCheck: localizedInput.optional(),
         caveats: z.array(localizedInput).max(10).optional(),
+        intakeQuestionsToEnsure: z.array(localizedInput).max(8).optional(),
+        documentationChecklist: z.array(localizedInput).max(8).optional(),
         billingRules: z.array(z.string().max(60)).max(15).optional(),
         relatedBillingActIds: z.array(z.string().max(100)).max(15).optional(),
         relatedProtocolIds: z.array(z.string().max(100)).max(15).optional(),

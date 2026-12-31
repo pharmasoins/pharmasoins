@@ -279,14 +279,21 @@ export function collectHybridSearchDocuments(root = ROOT) {
   // 8. Practice notes (explicitly tagged as anecdotal-peer-note)
   for (const pack of readFrom('protocols/practice-notes')) {
     for (const n of pack.notes || []) {
+      const hintText = (arr) => (Array.isArray(arr) ? arr.map((item) => bilingual(item)).filter(Boolean).join(' ') : '');
       docs.push({
         docId: `practice-note:${n.id}`,
         kind: 'practice-note',
         entityId: n.id,
         titleFr: loc(n.title, 'fr'),
         titleEn: loc(n.title, 'en'),
-        body: [bilingual(n.scenario), bilingual(n.practicalTakeaway), bilingual(n.officialCrossCheck)].filter(Boolean).join(' '),
-        keywords: [n.id, n.topic, ...(n.billingRules || []), ...(n.conditions || []), ...(n.medications || [])].filter(Boolean).join(' '),
+        body: [
+          bilingual(n.scenario),
+          bilingual(n.practicalTakeaway),
+          bilingual(n.officialCrossCheck),
+          hintText(n.intakeQuestionsToEnsure),
+          hintText(n.documentationChecklist),
+        ].filter(Boolean).join(' '),
+        keywords: [n.id, n.topic, ...(n.billingRules || []), ...(n.conditions || []), ...(n.medications || []), ...(n.keywords || [])].filter(Boolean).join(' '),
         updatedAt: n.observedDate || pack.effectiveDate || '',
       });
     }

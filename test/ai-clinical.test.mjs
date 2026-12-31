@@ -262,6 +262,55 @@ test('generateAdaptiveQuestions returns tailored local protocols for consultatio
   assert.ok(vaccine.questions.length >= 4);
 });
 
+test('generateAdaptiveQuestions injects mal-de-gorge practice-note clinical checks without billing leaks and preserves deterministic Centor questions', async () => {
+  resetAll();
+  const fetchImpl = cqlFetch(async () => cqlJson({ topicLabel: 'Mal de gorge', questions: [] }));
+  await generateAdaptiveQuestions(
+    { locale: 'fr', category: 'consultation', motif: 'Mal de gorge et fièvre depuis 2 jours' },
+    { env: cqlEnv(), fetchImpl },
+  );
+  assert.equal(fetchImpl.calls.length, 1, 'practice-note hints must not add any extra network call');
+  const sent = fetchImpl.calls[0].body;
+  const systemPrompt = sent.messages[0].content;
+  const userPrompt = JSON.parse(sent.messages[1].content);
+  assert.match(systemPrompt, /requiredClinicalChecks/);
+  assert.ok(Array.isArray(userPrompt.requiredClinicalChecks));
+  assert.ok(userPrompt.requiredClinicalChecks.length >= 3);
+  const checksJoined = JSON.stringify(userPrompt.requiredClinicalChecks);
+  assert.doesNotMatch(checksJoined, /\b(RAMQ|Règle 30|Rule 30|facturation|billing|Annexe I)\b/i);
+  assert.equal('documentationChecklist' in userPrompt, false);
+  assert.equal(systemPrompt.includes('Avez-vous eu de la fièvre'), false, 'system prompt stays static (no per-case hints)');
+
+  resetAll();
+  const enFetch = cqlFetch(async () => cqlJson({ topicLabel: 'Sore throat', questions: [] }));
+  await generateAdaptiveQuestions(
+    { locale: 'en', category: 'consultation', motif: 'sore throat with fever' },
+    { env: cqlEnv(), fetchImpl: enFetch },
+  );
+  const enUser = JSON.parse(enFetch.calls[0].body.messages[1].content);
+  assert.ok(enUser.requiredClinicalChecks.some((line) => /Have you had a fever/i.test(line)));
+
+  resetAll();
+  const travelFetch = cqlFetch(async () => cqlJson({ topicLabel: 'Voyage', questions: [] }));
+  await generateAdaptiveQuestions(
+    { locale: 'fr', category: 'voyage', motif: 'Voyage au Costa Rica' },
+    { env: cqlEnv(), fetchImpl: travelFetch },
+  );
+  const travelUser = JSON.parse(travelFetch.calls[0].body.messages[1].content);
+  assert.equal('requiredClinicalChecks' in travelUser, false);
+
+  const local = await generateAdaptiveQuestions({
+    locale: 'fr',
+    category: 'consultation',
+    motif: 'Mal de gorge et fièvre depuis 2 jours',
+  });
+  assert.equal(local.source, 'protocol-local');
+  const localIds = new Set(local.questions.map((q) => q.id));
+  for (const id of ['throat_fever', 'throat_cough', 'throat_nodes', 'throat_exudate']) {
+    assert.ok(localIds.has(id), `deterministic Centor question ${id} must remain intact`);
+  }
+});
+
 test('generateAdaptiveQuestions bounds a stalled CQL call and falls back to protocol-local', async () => {
   const slowFetch = (_url, init) => new Promise((_resolve, reject) => {
     const onAbort = () => reject(init?.signal?.reason || new DOMException('Aborted', 'TimeoutError'));

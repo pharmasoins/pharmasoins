@@ -3,7 +3,7 @@
   "id": "quebec-billing-and-pl67-field-notes",
   "subGraphName": "practice-notes",
   "jurisdiction": "QC",
-  "effectiveDate": "2026-12-11",
+  "effectiveDate": "2026-12-31",
   "evidenceTier": "anecdotal-peer-discussion",
   "verificationStatus": "unverified-anecdote",
   "title": {
@@ -23,7 +23,7 @@
     "humanCurated": true,
     "deidentifiedConfirmed": true,
     "noVerbatimThirdPartyPosts": true,
-    "lastReviewedAt": "2026-12-11"
+    "lastReviewedAt": "2026-12-31"
   },
   "notes": [
     {
@@ -503,6 +503,132 @@
         "kl",
         "km",
         "w2"
+      ]
+    },
+    {
+      "id": "mal-de-gorge-centor-r30-benzydamine-naproxen-atb",
+      "topic": "clinical-triage",
+      "observedDate": "2026-12-31",
+      "consensusLevel": "consensus",
+      "claimabilitySignal": "context-dependent",
+      "officialRuleAlignment": "nuanced-verify",
+      "title": {
+        "fr": "Mal de gorge aigu : Centor modifié, options d'annexe I (benzydamine, naproxène, antibiotique) et Règle 30",
+        "en": "Acute sore throat: Modified Centor, Schedule I options (benzydamine, naproxen, antibiotic) and Rule 30"
+      },
+      "scenario": {
+        "fr": "Patient se présentant pour un mal de gorge aigu (pharyngite). L'évaluation du score de Centor modifié / McIsaac et l'exclusion des drapeaux rouges permettent de déterminer si une option d'annexe I est pertinente : rince-bouche / gargarisme à la benzydamine (Tantum), naproxène sur ordonnance (ou autre AINS analgésique approprié), ou antibiothérapie guidée par test de détection rapide du streptocoque A (RADT+ selon INESSS PMN #888054) — même lorsque des soins de soutien sans ordonnance ou l'absence d'ordonnance sont finalement choisis.",
+        "en": "Patient presenting with acute sore throat (pharyngitis). Modified Centor / McIsaac scoring and red-flag exclusion determine whether a Schedule I option is warranted: topical benzydamine oral rinse (Tantum), prescription naproxen (or another appropriate NSAID analgesic), or antibiotic therapy guided by a rapid group A strep test (RADT+ per INESSS PMN #888054) — even when supportive OTC care or no prescription is ultimately chosen."
+      },
+      "practicalTakeaway": {
+        "fr": "Devant un mal de gorge aigu, évaluer et consigner le score de Centor modifié / McIsaac (avec exclusion des drapeaux rouges) ainsi que l'évaluation clinique des options thérapeutiques d'annexe I — benzydamine en rince-bouche/gargarisme, naproxène sur ordonnance ou antibiotique si RADT positif — constitue une pratique clinique clé et peut soutenir l'évaluation de la facturabilité sous la Règle 30 lorsque le dossier est bien documenté. Sous la Règle 30, l'évaluation d'un médicament d'annexe I pour une condition mineure admissible est rémunérée qu'une ordonnance soit délivrée ou non, à condition que la documentation démontre pourquoi une option d'annexe I a été légitimement évaluée plutôt qu'une simple demande de produit en vente libre. Cette note est un repère de pratique entre pharmaciens et non une garantie officielle de facturation RAMQ.",
+        "en": "For acute sore throat, assessing and documenting the Modified Centor / McIsaac score (with red-flag exclusion) and the clinical evaluation of Schedule I therapeutic options — topical benzydamine rinse, prescription naproxen, or antibiotics if RADT+ — is key clinical practice and can support Rule 30 claimability when documented. Under Rule 30, evaluating a Schedule I medication for an eligible minor ailment is payable whether or not a prescription is issued, provided the file documents why a Schedule I option was legitimately assessed rather than a simple OTC-only request. This is a pharmacist field pearl, not an official RAMQ billing guarantee."
+      },
+      "officialCrossCheck": {
+        "fr": "Recoupement avec la Règle 30 (Loi 67 / RAMQ : l'évaluation d'un médicament d'annexe I est requise et payable avec ou sans ordonnance; les soins exclusivement en vente libre hors des 17 exceptions nommées sont tarifés à 0 $), avec l'INESSS PMN #888054 (Centor modifié ≥ 3 → RADT; examen amygdalien et ganglionnaire en personne requis lorsque le sous-total anamnestique est ≥ 1) et avec les normes de documentation de l'OPQ.",
+        "en": "Cross-check against Rule 30 (Bill 67 / RAMQ: assessment of a Schedule I drug is required and payable with or without a prescription; OTC-only care outside the 17 named exceptions is $0), INESSS PMN #888054 (Modified Centor ≥ 3 → RADT; in-person tonsillar and lymph-node exam required when the history subtotal is ≥ 1), and OPQ documentation standards."
+      },
+      "caveats": [
+        {
+          "fr": "Tout signe de détresse respiratoire, trismus, incapacité à avaler la salive, voix étouffée ou raideur de la nuque impose une orientation immédiate vers le 911.",
+          "en": "Any sign of respiratory distress, trismus, inability to swallow saliva, muffled voice, or neck stiffness requires immediate routing to 911."
+        },
+        {
+          "fr": "Respecter les exclusions de l'INESSS PMN #888054 : âge < 3 ans, grossesse, immunosuppression, scarlatine ou antécédent de rhumatisme articulaire aigu; orienter vers une évaluation médicale au besoin.",
+          "en": "Follow INESSS PMN #888054 exclusions: age < 3 years, pregnancy, immunosuppression, scarlet fever, or prior rheumatic fever; refer for medical evaluation as needed."
+        },
+        {
+          "fr": "Avant d'envisager le naproxène, dépister les contre-indications aux AINS : ulcère ou saignement gastro-intestinal, maladie rénale chronique, HTA non maîtrisée, grossesse, allergie à l'AAS ou aux AINS.",
+          "en": "Before considering naproxen, screen for NSAID contraindications: GI ulcer or bleeding, chronic kidney disease, uncontrolled hypertension, pregnancy, or ASA/NSAID allergy."
+        },
+        {
+          "fr": "L'adjudication par la RAMQ exige une documentation clinique vérifiable au dossier patient (score, exclusion des drapeaux rouges, options évaluées et justification); diriger vers Info-Santé 811 pour un triage non urgent.",
+          "en": "RAMQ adjudication requires verifiable clinical documentation in the patient file (score, red-flag exclusion, options assessed, and rationale); direct to Info-Santé 811 for non-urgent triage."
+        }
+      ],
+      "intakeQuestionsToEnsure": [
+        {
+          "fr": "Avez-vous eu de la fièvre (≥ 38,0 °C) ou des frissons depuis le début du mal de gorge ?",
+          "en": "Have you had a fever (≥ 38.0 °C) or chills since the sore throat started?"
+        },
+        {
+          "fr": "Avez-vous de la toux, des ganglions sensibles ou gonflés au cou, ou des plaques blanches sur les amygdales (à confirmer par un examen en personne) ?",
+          "en": "Do you have a cough, tender or swollen neck lymph nodes, or white patches on your tonsils (to be confirmed by an in-person exam)?"
+        },
+        {
+          "fr": "Avez-vous de la difficulté à respirer, à ouvrir la bouche ou à avaler votre salive, une voix étouffée ou une raideur de la nuque ?",
+          "en": "Do you have difficulty breathing, opening your mouth, or swallowing saliva, a muffled voice, or neck stiffness?"
+        },
+        {
+          "fr": "Qu'avez-vous déjà essayé pour vous soulager (acétaminophène, ibuprofène ou naproxène, rince-bouche à la benzydamine, pastilles) et avez-vous un ulcère gastrique, une maladie rénale, de l'asthme ou une intolérance aux AINS ?",
+          "en": "What have you already tried for relief (acetaminophen, ibuprofen or naproxen, benzydamine rinse, lozenges), and do you have a stomach ulcer, kidney disease, asthma, or NSAID intolerance?"
+        },
+        {
+          "fr": "Depuis combien de jours dure le mal de gorge (≤ 9 jours ou plus) et avez-vous été en contact étroit avec une pharyngite streptococcique confirmée ou une éruption de scarlatine ?",
+          "en": "How many days has the sore throat lasted (≤ 9 days or longer), and have you had close contact with confirmed strep throat or a scarlet-fever rash?"
+        }
+      ],
+      "documentationChecklist": [
+        {
+          "fr": "Consigner le score de Centor modifié / McIsaac et préciser si l'examen des amygdales et des ganglions en personne a été réalisé ou demeure requis.",
+          "en": "Document the Modified Centor / McIsaac score and state whether the in-person tonsillar and lymph-node exam was performed or is still required."
+        },
+        {
+          "fr": "Consigner l'exclusion des drapeaux rouges des voies respiratoires (911) et des exclusions de l'INESSS PMN #888054 (âge < 3 ans, grossesse, immunosuppression, scarlatine).",
+          "en": "Document exclusion of airway red flags (911) and INESSS PMN #888054 exclusions (age < 3, pregnancy, immunosuppression, scarlet fever)."
+        },
+        {
+          "fr": "Consigner les options d'annexe I évaluées (rince-bouche à la benzydamine, naproxène sur ordonnance ou antibiothérapie si RADT positif) et la justification clinique si aucune ordonnance n'est délivrée (soutient la justification au dossier sous la Règle 30).",
+          "en": "Document the Schedule I options assessed (benzydamine rinse, prescription naproxen, or antibiotics if RADT+) and clinical rationale if no prescription is issued (supports Rule 30 file justification)."
+        },
+        {
+          "fr": "Si un RADT est effectué : consigner lot, péremption, contrôle qualité, résultat, culture obligatoire en cas de RADT négatif chez l'enfant < 15 ans, et consignes de retour 811/911.",
+          "en": "If RADT is performed: document lot/expiry/QC, result, mandatory culture referral for a negative RADT in ages < 15 years, and 811/911 return precautions."
+        }
+      ],
+      "billingRules": [
+        "Règle 30"
+      ],
+      "relatedBillingActIds": [
+        "probleme-sante-courant-evaluation"
+      ],
+      "relatedActivityIds": [
+        "prescription-probleme-sante-courant",
+        "evaluation-clinique"
+      ],
+      "relatedDecisionTreeIds": [
+        "regle-30"
+      ],
+      "relatedProtocolIds": [
+        "pl67-pharyngite-streptocoque",
+        "pl31-strep-test-prelevement"
+      ],
+      "relatedGuidelineIds": [],
+      "conditions": [
+        "pharyngite",
+        "mal de gorge",
+        "pharyngite streptococcique",
+        "scarlatine"
+      ],
+      "medications": [
+        "benzydamine",
+        "naproxen",
+        "amoxicilline",
+        "penicilline"
+      ],
+      "keywords": [
+        "mal de gorge",
+        "gorge",
+        "sore throat",
+        "pharyngite",
+        "centor",
+        "mcisaac",
+        "tantum",
+        "benzydamine",
+        "naproxen",
+        "radt",
+        "strep",
+        "regle 30"
       ]
     }
   ]

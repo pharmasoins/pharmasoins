@@ -219,6 +219,12 @@ export function validatePracticeNotesPack(doc) {
       if (note.caveats !== undefined) {
         validateLocalizedArray(note.caveats, `${p}.caveats`, errors, { minItems: 0, maxItems: 10, minLen: 2, maxLen: 400 });
       }
+      if (note.intakeQuestionsToEnsure !== undefined) {
+        validateLocalizedArray(note.intakeQuestionsToEnsure, `${p}.intakeQuestionsToEnsure`, errors, { minItems: 0, maxItems: 8, minLen: 4, maxLen: 260 });
+      }
+      if (note.documentationChecklist !== undefined) {
+        validateLocalizedArray(note.documentationChecklist, `${p}.documentationChecklist`, errors, { minItems: 0, maxItems: 8, minLen: 4, maxLen: 260 });
+      }
       if (note.billingRules !== undefined) {
         validateStringArray(note.billingRules, `${p}.billingRules`, errors, { minItems: 0, maxItems: 15, minLen: 2, maxLen: 60 });
       }
@@ -284,6 +290,8 @@ export function createPracticeNoteTemplate(observedDate = new Date().toISOString
       en: 'Cross-check against current official RAMQ / OPQ / INESSS guidance.',
     },
     caveats: [],
+    intakeQuestionsToEnsure: [],
+    documentationChecklist: [],
     billingRules: [],
     relatedBillingActIds: [],
     relatedActivityIds: [],
@@ -293,6 +301,165 @@ export function createPracticeNoteTemplate(observedDate = new Date().toISOString
     conditions: [],
     medications: [],
     keywords: [],
+  };
+}
+
+const HINT_STOPWORDS = new Set([
+  'les', 'des', 'une', 'pour', 'avec', 'dans', 'depuis', 'sans', 'sur', 'par', 'aux', 'est', 'sont',
+  'mais', 'oui', 'non', 'que', 'qui', 'quoi', 'mon', 'mes', 'son', 'ses', 'chez', 'patient', 'patiente',
+  'consultation', 'consult', 'the', 'and', 'for', 'with', 'from', 'that', 'this', 'have', 'has', 'been',
+  'were', 'was', 'are', 'you', 'your', 'about', 'into', 'after', 'before', 'since', 'days', 'day', 'week',
+  'weeks', 'jour', 'jours', 'semaine', 'semaines', 'quand', 'comment', 'au', 'de', 'du', 'en', 'et', 'ou',
+  'le', 'la', 'un', 'il', 'elle', 'je', 'ai', 'suis', 'avez', 'vous', 'nous',
+]);
+
+const PRACTICE_NOTE_TOPIC_ALIASES = Object.freeze({
+  pharyngitis: Object.freeze([
+    'pharyngitis', 'pharyngite', 'mal de gorge', 'sore throat', 'gorge', 'throat', 'angine',
+    'amygdalite', 'amygdal', 'centor', 'mcisaac', 'strep', 'streptocoque', 'radt',
+  ]),
+  uti: Object.freeze(['uti', 'urinary', 'infection urinaire', 'cystite', 'urinaire']),
+  eye: Object.freeze(['conjunctivitis', 'conjonctivite', 'red eye', 'oeil rouge', 'oeil']),
+  skin: Object.freeze(['skin', 'peau', 'rash', 'eruption', 'dermatite']),
+  respiratory: Object.freeze(['respiratory', 'toux', 'cough', 'rhume', 'cold', 'sinusite', 'asthme']),
+  gi: Object.freeze(['gi', 'diarrhea', 'diarrhee', 'reflux', 'nausee', 'estomac']),
+});
+
+const INTAKE_BILLING_LEAK_RE = /\b(?:ramq|regle\s*\d+|rule\s*\d+|factur\w*|billing|claimab\w*|adjudic\w*|honoraire|loi\s*67|bill\s*67|annexe\s*i\b)\b/i;
+
+function foldHintText(value) {
+  return String(value ?? '')
+    .replace(/[đð]/gi, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function hintTokens(text) {
+  return (String(text ?? '').match(/[a-z0-9]+/g) || []).filter((t) => t.length >= 4 && !HINT_STOPWORDS.has(t));
+}
+
+function localizedHintTextList(note, field, lang, altLang) {
+  const raw = Array.isArray(note?.[field]) ? note[field] : [];
+  const out = [];
+  for (const item of raw) {
+    let text = '';
+    if (typeof item === 'string') text = item;
+    else if (isObj(item)) text = String(item[lang] ?? item[altLang] ?? '').trim();
+    const clean = text.replace(/\s+/g, ' ').trim();
+    if (clean.length >= 4) out.push(clean);
+  }
+  return out;
+}
+
+/**
+ * Deterministically match human-curated practice notes for a patient motif/topic and return
+ * compact, strictly non-identifying intake/documentation hints in the requested locale.
+ * Pure and zero-import so it runs identically in Node.js, Cloudflare Workers, and browsers.
+ */
+export function matchPracticeNoteIntakeHints(
+  notes,
+  { motif = '', topic = '', category = '', locale = 'fr', maxNotes = 2, maxItems = 6 } = {},
+) {
+  const list = Array.isArray(notes) ? notes : (Array.isArray(notes?.notes) ? notes.notes : []);
+  const safeMaxNotes = Math.max(0, Math.min(Number.isFinite(Number(maxNotes)) ? Math.trunc(Number(maxNotes)) : 2, 10));
+  const safeMaxItems = Math.max(1, Math.min(Number.isFinite(Number(maxItems)) ? Math.trunc(Number(maxItems)) : 6, 12));
+  const lang = String(locale ?? '').trim().toLowerCase().startsWith('en') ? 'en' : 'fr';
+  const altLang = lang === 'en' ? 'fr' : 'en';
+  if (!list.length || safeMaxNotes === 0) {
+    return { matchedNoteIds: [], intakeQuestionsToEnsure: [], documentationChecklist: [] };
+  }
+
+  const topicFolded = foldHintText(topic).trim();
+  const categoryFolded = foldHintText(category).trim();
+  const motifFolded = foldHintText(motif).trim();
+  const aliases = topicFolded && PRACTICE_NOTE_TOPIC_ALIASES[topicFolded]
+    ? [...PRACTICE_NOTE_TOPIC_ALIASES[topicFolded]]
+    : [];
+  if (categoryFolded && categoryFolded !== 'consultation' && PRACTICE_NOTE_TOPIC_ALIASES[categoryFolded]) {
+    aliases.push(...PRACTICE_NOTE_TOPIC_ALIASES[categoryFolded]);
+  }
+  const phraseQueries = [...new Set([motifFolded, topicFolded, ...aliases].map((p) => p.trim()).filter((p) => p.length >= 3))];
+  const tokenQueries = [...new Set([
+    ...hintTokens(motifFolded),
+    ...aliases.flatMap((a) => hintTokens(a)),
+    ...hintTokens(topicFolded),
+  ])];
+
+  const scored = [];
+  for (const note of list) {
+    if (!isObj(note)) continue;
+    const noteTitle = foldHintText([
+      typeof note.title === 'string' ? note.title : (note.title?.fr ?? ''),
+      typeof note.title === 'string' ? '' : (note.title?.en ?? ''),
+    ].filter(Boolean).join(' '));
+    const noteId = foldHintText(note.id ?? '');
+    const noteTopic = foldHintText(note.topic ?? '');
+    const keywords = (Array.isArray(note.keywords) ? note.keywords : []).map(foldHintText);
+    const conditions = (Array.isArray(note.conditions) ? note.conditions : []).map(foldHintText);
+    const medications = (Array.isArray(note.medications) ? note.medications : []).map(foldHintText);
+    const extraText = foldHintText([
+      ...localizedHintTextList(note, 'intakeQuestionsToEnsure', lang, altLang),
+      ...localizedHintTextList(note, 'documentationChecklist', lang, altLang),
+    ].join(' '));
+    const fullText = [noteId, noteTopic, noteTitle, ...keywords, ...conditions, ...medications, extraText].filter(Boolean).join(' ');
+
+    let score = 0;
+    if (topicFolded && noteTopic === topicFolded) score += 3;
+    for (const phrase of phraseQueries) {
+      if (phrase === topicFolded && phrase !== motifFolded && !aliases.includes(phrase)) continue;
+      const hitKeyword = keywords.some((k) => k === phrase || k.includes(phrase) || (k.length >= 4 && phrase.includes(k)));
+      if (hitKeyword) { score += 6; continue; }
+      const hitCondition = conditions.some((c) => c === phrase || c.includes(phrase) || (c.length >= 4 && phrase.includes(c)));
+      if (hitCondition) { score += 4; continue; }
+      const hitMed = medications.some((m) => m === phrase || m.includes(phrase) || (m.length >= 4 && phrase.includes(m)));
+      if (hitMed) { score += 4; continue; }
+      if (noteTitle.includes(phrase) || noteId.includes(phrase)) { score += 3; continue; }
+      if (extraText.includes(phrase)) { score += 1; continue; }
+      if (fullText.includes(phrase)) score += 1;
+    }
+    for (const token of tokenQueries) {
+      if (token.length < 4) continue;
+      if (keywords.some((k) => k === token || k.split(/\s+/).includes(token))) { score += 3; continue; }
+      if ([...conditions, ...medications].some((v) => v === token || v.split(/\s+/).includes(token))) { score += 2; continue; }
+      if (noteTitle.split(/\s+/).includes(token) || noteId.split(/-/).includes(token)) { score += 1; continue; }
+      if (fullText.split(/\s+/).includes(token)) score += 0.5;
+    }
+    if (score >= 4) scored.push({ note, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || String(a.note.id ?? '').localeCompare(String(b.note.id ?? '')));
+  const matched = scored.slice(0, safeMaxNotes).map((entry) => entry.note);
+  const matchedNoteIds = matched.map((n) => String(n.id ?? '')).filter(Boolean);
+
+  const cleanString = (raw) => {
+    const text = String(raw ?? '').replace(/\s+/g, ' ').trim();
+    if (text.length < 4) return '';
+    if (RAMQ_PII_RE.test(text) || EMAIL_RE.test(text) || PHONE_RE.test(text) || SOCIAL_URL_RE.test(text) || PRIVATE_HEADER_RE.test(text)) return '';
+    return text.length > 260 ? `${text.slice(0, 257).trimEnd()}...` : text;
+  };
+  const collect = (field, { rejectBillingLeak = false } = {}) => {
+    const seen = new Set();
+    const out = [];
+    for (const note of matched) {
+      for (const raw of localizedHintTextList(note, field, lang, altLang)) {
+        const text = cleanString(raw);
+        if (!text) continue;
+        if (rejectBillingLeak && INTAKE_BILLING_LEAK_RE.test(foldHintText(text))) continue;
+        const key = foldHintText(text);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(text);
+        if (out.length >= safeMaxItems) return out;
+      }
+    }
+    return out;
+  };
+
+  return {
+    matchedNoteIds,
+    intakeQuestionsToEnsure: collect('intakeQuestionsToEnsure', { rejectBillingLeak: true }),
+    documentationChecklist: collect('documentationChecklist'),
   };
 }
 

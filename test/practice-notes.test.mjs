@@ -13,7 +13,10 @@ import {
   validatePracticeNotesPack,
   createPracticeNoteTemplate,
   summarizePracticeNotesPack,
+  matchPracticeNoteIntakeHints,
 } from '../clinical/shared/practice-notes.mjs';
+import { PRACTICE_NOTES_DATA } from '../clinical/shared/practice-notes-data.mjs';
+import { syncPracticeNotesData } from '../scripts/sync-practice-notes-data.mjs';
 import { compilePracticeNotesToTriples, compileAll } from '../scripts/compile-protocols-to-dkg.mjs';
 import { upsertPracticeNotes } from '../scripts/add-practice-note.mjs';
 import {
@@ -37,13 +40,13 @@ test('committed practice-notes seed pack passes validation and resolves all cros
   const pack = loadSeedPack();
   const res = validatePracticeNotesPack(pack);
   assert.equal(res.ok, true, res.errors.join('; '));
-  assert.equal(pack.notes.length, 7);
+  assert.equal(pack.notes.length, 8);
   assert.equal(pack.subGraphName, PRACTICE_NOTES_SUBGRAPH_NAME);
   assert.equal(pack.evidenceTier, PRACTICE_NOTE_EVIDENCE_TIER);
   assert.equal(pack.verificationStatus, PRACTICE_NOTE_VERIFICATION_STATUS);
 
   const summary = summarizePracticeNotesPack(pack);
-  assert.equal(summary.totalNotes, 7);
+  assert.equal(summary.totalNotes, 8);
   assert.equal(summary.subGraphName, 'practice-notes');
 
   const billingDoc = JSON.parse(fs.readFileSync(path.join(ROOT, 'protocols', 'billing', 'quebec-pharmacy-fee-schedule.json'), 'utf8'));
@@ -83,6 +86,21 @@ test('committed practice-notes seed pack passes validation and resolves all cros
       assert.ok(validGuidelineIds.has(id), `${note.id}: unknown guidelineId "${id}"`);
     }
   }
+
+  const throat = pack.notes.find((n) => n.id === 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
+  assert.ok(throat, 'mal de gorge practice note must exist');
+  assert.equal(throat.topic, 'clinical-triage');
+  assert.equal(throat.claimabilitySignal, 'context-dependent');
+  assert.equal(throat.officialRuleAlignment, 'nuanced-verify');
+  assert.equal(throat.intakeQuestionsToEnsure.length, 5);
+  assert.equal(throat.documentationChecklist.length, 4);
+  for (const hint of throat.intakeQuestionsToEnsure) {
+    assert.doesNotMatch(`${hint.fr} ${hint.en}`, /\b(RAMQ|Règle 30|Rule 30|facturation|billing)\b/i);
+  }
+  assert.match(`${throat.practicalTakeaway.fr}`, /Centor/);
+  assert.match(`${throat.practicalTakeaway.fr}`, /Règle 30/);
+  assert.match(`${throat.officialCrossCheck.fr}`, /888054/);
+  assert.match(`${throat.officialCrossCheck.en}`, /Rule 30/);
 });
 
 test('validatePracticeNotesPack enforces schema, disclaimers, and zero-PII/social-leakage guards', () => {
@@ -127,6 +145,99 @@ test('validatePracticeNotesPack enforces schema, disclaimers, and zero-PII/socia
     assert.equal(res.ok, false, `Expected failure for ${label}`);
     assert.match(res.errors.join(' '), rx, `Expected ${label} error message`);
   }
+
+  // Optional intakeQuestionsToEnsure / documentationChecklist schema bounds
+  const tooManyIntake = structuredClone(valid);
+  tooManyIntake.notes[0].intakeQuestionsToEnsure = Array.from({ length: 9 }, (_, i) => ({
+    fr: `Question clinique numéro ${i} suffisamment longue`,
+    en: `Clinical question number ${i} long enough`,
+  }));
+  const rTooManyIntake = validatePracticeNotesPack(tooManyIntake);
+  assert.equal(rTooManyIntake.ok, false);
+  assert.match(rTooManyIntake.errors.join(' '), /intakeQuestionsToEnsure: must be an array of 0\.\.8 localized strings/);
+
+  const tooLongDoc = structuredClone(valid);
+  tooLongDoc.notes[0].documentationChecklist = [{ fr: 'x'.repeat(261), en: 'x'.repeat(261) }];
+  const rTooLongDoc = validatePracticeNotesPack(tooLongDoc);
+  assert.equal(rTooLongDoc.ok, false);
+  assert.match(rTooLongDoc.errors.join(' '), /documentationChecklist\[0\]\.fr/);
+
+  const piiInIntake = structuredClone(valid);
+  piiInIntake.notes[0].intakeQuestionsToEnsure = [{
+    fr: 'Avez-vous un antécédent lié à ABCD12345678 ?',
+    en: 'Do you have a history linked to ABCD12345678?',
+  }];
+  const rPiiIntake = validatePracticeNotesPack(piiInIntake);
+  assert.equal(rPiiIntake.ok, false);
+  assert.match(rPiiIntake.errors.join(' '), /intakeQuestionsToEnsure\[0\].*RAMQ identifier/i);
+
+  const piiInDoc = structuredClone(valid);
+  piiInDoc.notes[0].documentationChecklist = [{
+    fr: 'Consigner le suivi par courriel test@exemple.test au dossier.',
+    en: 'Document follow-up by email test@exemple.test in the chart.',
+  }];
+  const rPiiDoc = validatePracticeNotesPack(piiInDoc);
+  assert.equal(rPiiDoc.ok, false);
+  assert.match(rPiiDoc.errors.join(' '), /documentationChecklist\[0\].*email address/i);
+});
+
+test('createPracticeNoteTemplate includes empty intake/documentation arrays and matchPracticeNoteIntakeHints matches FR/EN deterministically', () => {
+  const template = createPracticeNoteTemplate('2026-12-31');
+  assert.deepEqual(template.intakeQuestionsToEnsure, []);
+  assert.deepEqual(template.documentationChecklist, []);
+
+  const pack = loadSeedPack();
+  const fr = matchPracticeNoteIntakeHints(pack.notes, {
+    motif: 'Mal de gorge avec fièvre depuis 2 jours',
+    topic: 'pharyngitis',
+    category: 'consultation',
+    locale: 'fr',
+  });
+  assert.ok(fr.matchedNoteIds.includes('mal-de-gorge-centor-r30-benzydamine-naproxen-atb'));
+  assert.equal(fr.intakeQuestionsToEnsure.length, 5);
+  assert.equal(fr.documentationChecklist.length, 4);
+  assert.match(fr.intakeQuestionsToEnsure[0], /fièvre/);
+  assert.match(fr.documentationChecklist[0], /Centor/);
+  for (const hint of fr.intakeQuestionsToEnsure) {
+    assert.ok(hint.length >= 4 && hint.length <= 260);
+    assert.doesNotMatch(hint, /\b(RAMQ|Règle|Rule|facturation|billing)\b/i);
+  }
+
+  const en = matchPracticeNoteIntakeHints(pack.notes, {
+    motif: 'sore throat with fever',
+    topic: 'pharyngitis',
+    locale: 'en',
+  });
+  assert.ok(en.matchedNoteIds.includes('mal-de-gorge-centor-r30-benzydamine-naproxen-atb'));
+  assert.match(en.intakeQuestionsToEnsure[0], /Have you had a fever/);
+  assert.match(en.documentationChecklist[0], /Centor/);
+
+  const capped = matchPracticeNoteIntakeHints(pack.notes, {
+    motif: 'mal de gorge',
+    topic: 'pharyngitis',
+    locale: 'fr',
+    maxNotes: 1,
+    maxItems: 2,
+  });
+  assert.equal(capped.matchedNoteIds.length, 1);
+  assert.equal(capped.intakeQuestionsToEnsure.length, 2);
+  assert.equal(capped.documentationChecklist.length, 2);
+
+  const unrelated = matchPracticeNoteIntakeHints(pack.notes, {
+    motif: 'Voyage au Costa Rica',
+    topic: 'voyage',
+    category: 'voyage',
+    locale: 'fr',
+  });
+  assert.deepEqual(unrelated, { matchedNoteIds: [], intakeQuestionsToEnsure: [], documentationChecklist: [] });
+
+  // Static bundle freshness + content mirror committed packs.
+  const data = PRACTICE_NOTES_DATA.find((n) => n.id === 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
+  assert.ok(data, 'practice-notes-data bundle must include new note');
+  assert.equal(data.intakeQuestionsToEnsure.length, 5);
+  assert.equal(data.documentationChecklist.length, 4);
+  const fresh = syncPracticeNotesData({ check: true });
+  assert.equal(fresh.ok, true, 'clinical/shared/practice-notes-data.mjs must be in sync with protocols/practice-notes');
 });
 
 test('compilePracticeNotesToTriples and compileAll emit deterministic sub-graph N-Triples', () => {
@@ -141,6 +252,9 @@ test('compilePracticeNotesToTriples and compileAll emit deterministic sub-graph 
   assert.match(nt, /verificationStatus> "unverified-anecdote"/);
   assert.match(nt, /practiceNotesSha256> "[a-f0-9]{64}"/);
   assert.match(nt, /#note\/r30-conjonctivite-virale-refus-prescrire>/);
+  assert.match(nt, /#note\/mal-de-gorge-centor-r30-benzydamine-naproxen-atb>/);
+  assert.match(nt, /ontology#intakeQuestionHint> ".*"@fr \./);
+  assert.match(nt, /ontology#documentationChecklistItem> ".*"@en \./);
 
   const tmp = fs.mkdtempSync(path.join(ROOT, '.tmp-pn-compile-'));
   try {
@@ -216,6 +330,14 @@ test('pharmasoins-graph, server (/api/practice-notes & /mcp), and dkg-rag enforc
           addProp(uri, 'caveat', c.fr, 'fr');
           addProp(uri, 'caveat', c.en, 'en');
         }
+        for (const hint of note.intakeQuestionsToEnsure ?? []) {
+          addProp(uri, 'intakeQuestionHint', hint.fr, 'fr');
+          addProp(uri, 'intakeQuestionHint', hint.en, 'en');
+        }
+        for (const item of note.documentationChecklist ?? []) {
+          addProp(uri, 'documentationChecklistItem', item.fr, 'fr');
+          addProp(uri, 'documentationChecklistItem', item.en, 'en');
+        }
         for (const v of note.billingRules ?? []) addProp(uri, 'billingRule', v);
         for (const v of note.relatedBillingActIds ?? []) addProp(uri, 'relatedBillingActId', v);
         for (const v of note.relatedActivityIds ?? []) addProp(uri, 'relatedActivityId', v);
@@ -259,11 +381,24 @@ test('pharmasoins-graph, server (/api/practice-notes & /mcp), and dkg-rag enforc
   await assert.rejects(() => lookupPracticeNotes({ claimabilitySignal: 'invalid-signal', request: mockRequest }), /Invalid claimabilitySignal/i);
 
   const allNotes = await lookupPracticeNotes({ request: mockRequest });
-  assert.equal(allNotes.total, 7);
+  assert.equal(allNotes.total, 8);
   assert.equal(allNotes.subGraphName, 'practice-notes');
   assert.equal(allNotes.evidenceTier, 'anecdotal-peer-discussion');
   assert.equal(allNotes.verificationStatus, 'unverified-anecdote');
   assert.match(allNotes.warning, /unverified-anecdote/);
+  const throatNote = allNotes.items.find((n) => n.id === 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
+  assert.ok(throatNote);
+  assert.equal(throatNote.intakeQuestionsToEnsure.length, 5);
+  assert.equal(throatNote.documentationChecklist.length, 4);
+  assert.match(throatNote.intakeQuestionsToEnsure.join(' '), /fièvre/i);
+  assert.match(throatNote.documentationChecklist.join(' '), /Centor/);
+
+  const throatRes = await lookupPracticeNotes({
+    query: 'mal de gorge Centor benzydamine naproxen',
+    billingRule: 'Règle 30',
+    request: mockRequest,
+  });
+  assert.equal(throatRes.items[0].id, 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
 
   const conjRes = await lookupPracticeNotes({
     query: 'conjonctivite virale refus prescrire',
@@ -302,6 +437,15 @@ test('pharmasoins-graph, server (/api/practice-notes & /mcp), and dkg-rag enforc
   assert.ok(semConj.matchedPracticeNotes.length >= 1);
   assert.equal(semConj.matchedPracticeNotes[0].id, 'r30-conjonctivite-virale-refus-prescrire');
 
+  const semThroat = await searchClinicalKnowledge({
+    query: 'mal de gorge Centor benzydamine naproxen',
+    includeCatalog: false,
+    request: mockRequest,
+  });
+  assert.ok(semThroat.matchedPracticeNotes.length >= 1);
+  assert.equal(semThroat.matchedPracticeNotes[0].id, 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
+  assert.ok(semThroat.matchedPracticeNotes[0].documentationChecklist.length >= 1);
+
   const pnCalls = queryCalls.filter((c) => c.sparql.includes('ps:PracticeNote'));
   const rootCalls = queryCalls.filter((c) => !c.sparql.includes('ps:PracticeNote'));
   assert.ok(pnCalls.length >= 2);
@@ -310,7 +454,7 @@ test('pharmasoins-graph, server (/api/practice-notes & /mcp), and dkg-rag enforc
   assert.ok(rootCalls.every((c) => c.subGraphName === undefined));
 
   const topics = await listPharmasoinsTopics({ request: mockRequest });
-  assert.equal(topics.totalPracticeNotes, 7);
+  assert.equal(topics.totalPracticeNotes, 8);
   assert.deepEqual(topics.subGraphs, ['practice-notes']);
 
   // Live local server + RAG check
@@ -369,6 +513,21 @@ test('pharmasoins-graph, server (/api/practice-notes & /mcp), and dkg-rag enforc
     assert.equal(ragRes.promptBlock.practiceNotes[0].evidenceTier, 'anecdotal-peer-discussion');
     assert.equal(ragRes.citations.some((c) => /practice-notes/i.test(c.id || '')), false);
     assert.ok(JSON.stringify(ragRes.promptBlock).length <= 4000);
+
+    const throatRag = await fetchClinicalKnowledgeContext({
+      env: { PHARMASOINS_MCP_ORIGIN: 'https://mcp.pharmasoins.test' },
+      scrubbed: { locale: 'fr', category: 'consultation', motif: 'Mal de gorge Centor benzydamine naproxen' },
+      fetchImpl: (u, init) => origFetch(String(u).replace('https://mcp.pharmasoins.test', origin), init),
+    });
+    assert.ok(throatRag);
+    assert.ok(throatRag.knowledgeMeta.practiceNotesCount >= 1);
+    const throatRagNote = throatRag.promptBlock.practiceNotes[0];
+    assert.equal(throatRagNote.id, 'mal-de-gorge-centor-r30-benzydamine-naproxen-atb');
+    assert.equal(throatRagNote.evidenceTier, 'anecdotal-peer-discussion');
+    assert.ok(throatRagNote.intakeQuestionsToEnsure.length >= 1);
+    assert.ok(throatRagNote.documentationChecklist.length >= 1);
+    assert.match(throatRag.promptBlock.anecdotalPracticeNotesQuarantine, /ANECDOTAL PEER NOTES ONLY/i);
+    assert.ok(JSON.stringify(throatRag.promptBlock).length <= 4000);
 
     // Budget pressure trims practiceNotes before sacrificing official protocols
     const heavyRes = await fetchClinicalKnowledgeContext({
@@ -467,7 +626,7 @@ test('scripts/add-practice-note.mjs upserts valid notes and fails closed on PHI'
       today: '2026-12-11',
     });
     assert.equal(res.ok, true);
-    assert.equal(res.totalNotes, 8);
+    assert.equal(res.totalNotes, 9);
     assert.deepEqual(res.addedIds, ['r38-ajustement-posologie-documentation-test']);
 
     const afterAddRaw = fs.readFileSync(tmpPack, 'utf8');

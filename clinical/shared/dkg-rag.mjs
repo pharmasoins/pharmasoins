@@ -1122,7 +1122,24 @@ function compactSafetyAlertForPrompt(sa) {
   };
 }
 
-function compactPracticeNoteForPrompt(note) {
+function localizedPracticeNoteList(raw, language = 'fr', maxItems = 4, maxLen = 220) {
+  if (!Array.isArray(raw)) return [];
+  const pref = language === 'en' ? 'en' : 'fr';
+  const alt = pref === 'en' ? 'fr' : 'en';
+  return raw
+    .map((item) => {
+      if (typeof item === 'string') return item;
+      if (item && typeof item === 'object' && !Array.isArray(item)) return String(item[pref] ?? item[alt] ?? '');
+      return '';
+    })
+    .map((item) => scrubString(item, maxLen))
+    .filter(Boolean)
+    .slice(0, maxItems);
+}
+
+function compactPracticeNoteForPrompt(note, language = 'fr') {
+  const intakeQuestions = localizedPracticeNoteList(note.intakeQuestionsToEnsure, language, 4, 220);
+  const documentationChecklist = localizedPracticeNoteList(note.documentationChecklist, language, 4, 220);
   return {
     id: scrubString(note.id || '', 90),
     title: scrubString(note.title || note.id || '', 160),
@@ -1135,6 +1152,8 @@ function compactPracticeNoteForPrompt(note) {
     } : {}),
     practicalTakeaway: scrubString(note.practicalTakeaway || '', 320),
     officialCrossCheck: scrubString(note.officialCrossCheck || '', 260),
+    ...(intakeQuestions.length ? { intakeQuestionsToEnsure: intakeQuestions } : {}),
+    ...(documentationChecklist.length ? { documentationChecklist } : {}),
     ...(note.observedDate ? { observedDate: scrubString(note.observedDate, 20) } : {}),
   };
 }
@@ -1659,7 +1678,7 @@ function finalizeKnowledgeResult(data, { transport, graphId, language, allergySc
   let detailedPromptSafetyAlerts = matchedSafetyAlerts.slice(0, 2).map(compactSafetyAlertForPrompt);
   let detailedPromptActivities = matchedProfessionalActivities.slice(0, 3).map(compactActivityForPrompt);
   let detailedPromptQuestions = matchedPracticeQuestions.slice(0, 3).map(compactQuestionForPrompt);
-  let detailedPromptPracticeNotes = matchedPracticeNotes.slice(0, 2).map(compactPracticeNoteForPrompt);
+  let detailedPromptPracticeNotes = matchedPracticeNotes.slice(0, 2).map((n) => compactPracticeNoteForPrompt(n, language));
   let compactCatalog = catalogReferences.slice(0, 4).map((c) => ({
     title: scrubString(c.title || '', 140),
     authority: scrubString(c.authority || '', 60),
@@ -1763,6 +1782,14 @@ function finalizeKnowledgeResult(data, { transport, graphId, language, allergySc
     detailedPromptPracticeNotes = detailedPromptPracticeNotes.slice(0, 1);
     promptBlock = buildPromptBlock();
   }
+  if (tooLarge() && detailedPromptPracticeNotes.some((n) => (n.intakeQuestionsToEnsure?.length || 0) > 2 || (n.documentationChecklist?.length || 0) > 2)) {
+    detailedPromptPracticeNotes = detailedPromptPracticeNotes.map((n) => ({
+      ...n,
+      ...(n.intakeQuestionsToEnsure?.length ? { intakeQuestionsToEnsure: n.intakeQuestionsToEnsure.slice(0, 2) } : {}),
+      ...(n.documentationChecklist?.length ? { documentationChecklist: n.documentationChecklist.slice(0, 2) } : {}),
+    }));
+    promptBlock = buildPromptBlock();
+  }
   if (tooLarge() && detailedPromptPracticeNotes.length > 0) {
     detailedPromptPracticeNotes = detailedPromptPracticeNotes.map((n) => ({
       id: n.id,
@@ -1772,6 +1799,8 @@ function finalizeKnowledgeResult(data, { transport, graphId, language, allergySc
       claimabilitySignal: n.claimabilitySignal,
       officialRuleAlignment: n.officialRuleAlignment,
       practicalTakeaway: scrubString(n.practicalTakeaway || '', 160),
+      ...(n.intakeQuestionsToEnsure?.length ? { intakeQuestionsToEnsure: n.intakeQuestionsToEnsure.slice(0, 2) } : {}),
+      ...(n.documentationChecklist?.length ? { documentationChecklist: n.documentationChecklist.slice(0, 2) } : {}),
     }));
     promptBlock = buildPromptBlock();
   }

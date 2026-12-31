@@ -140,6 +140,13 @@ function validatePracticeNoteSubmission(input, today) {
     ? input.id.trim().toLowerCase()
     : slugifyTitle(titleLoc.fr || titleLoc.en);
 
+  const localizedList = (raw) => (Array.isArray(raw)
+    ? raw.map((c) => {
+      const loc = toLocalizedField(c, true);
+      return { fr: loc.fr, en: loc.en };
+    })
+    : []);
+
   const note = {
     id: rawId,
     topic: PRACTICE_NOTE_TOPICS.includes(input.topic) ? input.topic : 'billing-edge-case',
@@ -159,12 +166,9 @@ function validatePracticeNoteSubmission(input, today) {
     scenario: { fr: scenarioLoc.fr, en: scenarioLoc.en },
     practicalTakeaway: { fr: takeawayLoc.fr, en: takeawayLoc.en },
     officialCrossCheck: { fr: crossCheckLoc.fr, en: crossCheckLoc.en },
-    caveats: Array.isArray(input.caveats)
-      ? input.caveats.map((c) => {
-        const loc = toLocalizedField(c, true);
-        return { fr: loc.fr, en: loc.en };
-      })
-      : [],
+    caveats: localizedList(input.caveats),
+    intakeQuestionsToEnsure: localizedList(input.intakeQuestionsToEnsure),
+    documentationChecklist: localizedList(input.documentationChecklist),
     billingRules: Array.isArray(input.billingRules) ? input.billingRules.map(String) : [],
     relatedBillingActIds: Array.isArray(input.relatedBillingActIds) ? input.relatedBillingActIds.map(String) : [],
     relatedActivityIds: Array.isArray(input.relatedActivityIds) ? input.relatedActivityIds.map(String) : [],

@@ -208,7 +208,9 @@ const FILES = [
   'clinical/shared/travel-destinations.mjs',
   'clinical/shared/piq-vaccines.mjs',
   'clinical/shared/practice-notes.mjs',
+  'clinical/shared/practice-notes-data.mjs',
   'scripts/add-practice-note.mjs',
+  'scripts/sync-practice-notes-data.mjs',
   'scripts/validate-protocols.mjs',
   'scripts/audit-billing.mjs',
   'scripts/audit-activities.mjs',
@@ -304,6 +306,7 @@ const FILES = [
 ];
 
 import { checkAllReleases } from './sync-releases.mjs';
+import { checkPracticeNotesDataFresh } from './sync-practice-notes-data.mjs';
 
 /**
  * Guard against duplicate ES module instantiation (/relay/v1/*.js) and stale CSS ?v= drift across site/*.
@@ -361,12 +364,17 @@ function runSyntaxChecks() {
     execFileSync(process.execPath, ['--check', path.join(ROOT, file)], { stdio: 'inherit' });
   }
   checkAssetVersionConsistency();
+  const practiceNotesData = checkPracticeNotesDataFresh();
+  if (!practiceNotesData.ok) {
+    for (const issue of practiceNotesData.errors) console.error(`practice-notes-data-check: ${issue}`);
+    process.exit(1);
+  }
   const releases = checkAllReleases();
   if (!releases.ok) {
     for (const issue of releases.issues) console.error(`release-check: ${issue}`);
     process.exit(1);
   }
-  console.log(`check: ${FILES.length} files OK (${releases.files.length} bilingual release notes OK)`);
+  console.log(`check: ${FILES.length} files OK (${releases.files.length} bilingual release notes OK; practice-notes-data fresh)`);
 }
 
 runSyntaxChecks();

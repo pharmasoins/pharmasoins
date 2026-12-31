@@ -7270,6 +7270,8 @@ SELECT ?note ?prop ?val WHERE {
     <${PHARMASOINS_ONTOLOGY}practicalTakeaway>
     <${PHARMASOINS_ONTOLOGY}officialCrossCheck>
     <${PHARMASOINS_ONTOLOGY}caveat>
+    <${PHARMASOINS_ONTOLOGY}intakeQuestionHint>
+    <${PHARMASOINS_ONTOLOGY}documentationChecklistItem>
     <${PHARMASOINS_ONTOLOGY}billingRule>
     <${PHARMASOINS_ONTOLOGY}relatedBillingActId>
     <${PHARMASOINS_ONTOLOGY}relatedActivityId>
@@ -7311,6 +7313,8 @@ SELECT ?note ?prop ?val WHERE {
         officialCrossCheck: "",
         caveats: [],
         _caveatsByLang: { fr: [], en: [], und: [] },
+        _intakeHintsByLang: { fr: [], en: [], und: [] },
+        _docChecklistByLang: { fr: [], en: [], und: [] },
         billingRules: [],
         relatedBillingActIds: [],
         relatedActivityIds: [],
@@ -7359,6 +7363,18 @@ SELECT ?note ?prop ?val WHERE {
       if (!rec._caveatsByLang[bucket].includes(val)) rec._caveatsByLang[bucket].push(val);
       continue;
     }
+    if (prop === `${PHARMASOINS_ONTOLOGY}intakeQuestionHint`) {
+      const lang = bindingLang(row.val) || "und";
+      const bucket = rec._intakeHintsByLang[lang] ? lang : "und";
+      if (!rec._intakeHintsByLang[bucket].includes(val)) rec._intakeHintsByLang[bucket].push(val);
+      continue;
+    }
+    if (prop === `${PHARMASOINS_ONTOLOGY}documentationChecklistItem`) {
+      const lang = bindingLang(row.val) || "und";
+      const bucket = rec._docChecklistByLang[lang] ? lang : "und";
+      if (!rec._docChecklistByLang[bucket].includes(val)) rec._docChecklistByLang[bucket].push(val);
+      continue;
+    }
     const field = PROP_FIELD[prop];
     if (field && !rec[field].includes(val)) {
       rec[field].push(val);
@@ -7367,12 +7383,17 @@ SELECT ?note ?prop ?val WHERE {
 
   const prefLang = language === "en" ? "en" : "fr";
   const altLang = prefLang === "en" ? "fr" : "en";
+  const pickByLang = (buckets) => (
+    buckets[prefLang].length
+      ? buckets[prefLang]
+      : (buckets[altLang].length ? buckets[altLang] : buckets.und)
+  );
   const result = [...byNote.values()].map((rec) => {
-    const caveats = rec._caveatsByLang[prefLang].length
-      ? rec._caveatsByLang[prefLang]
-      : (rec._caveatsByLang[altLang].length ? rec._caveatsByLang[altLang] : rec._caveatsByLang.und);
-    const { _caveatsByLang, ...rest } = rec;
-    return stripLoc({ ...rest, caveats });
+    const caveats = pickByLang(rec._caveatsByLang);
+    const intakeQuestionsToEnsure = pickByLang(rec._intakeHintsByLang);
+    const documentationChecklist = pickByLang(rec._docChecklistByLang);
+    const { _caveatsByLang, _intakeHintsByLang, _docChecklistByLang, ...rest } = rec;
+    return stripLoc({ ...rest, caveats, intakeQuestionsToEnsure, documentationChecklist });
   });
 
   if (request === dkgRequest && result.length > 0) {
@@ -7458,6 +7479,8 @@ export async function lookupPracticeNotes({
         note.practicalTakeaway,
         note.officialCrossCheck,
         ...(note.caveats || []),
+        ...(note.intakeQuestionsToEnsure || []),
+        ...(note.documentationChecklist || []),
         ...(note.billingRules || []),
         ...(note.relatedBillingActIds || []),
         ...(note.relatedActivityIds || []),
@@ -8539,6 +8562,9 @@ export async function searchClinicalKnowledge({
           note.scenario,
           note.practicalTakeaway,
           note.officialCrossCheck,
+          ...(note.caveats || []),
+          ...(note.intakeQuestionsToEnsure || []),
+          ...(note.documentationChecklist || []),
           ...(note.billingRules || []),
           ...(note.relatedBillingActIds || []),
           ...(note.relatedProtocolIds || []),

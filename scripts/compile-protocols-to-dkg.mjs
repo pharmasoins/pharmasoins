@@ -1742,6 +1742,12 @@ export function compilePracticeNotesToTriples(pack) {
     for (const caveat of note.caveats ?? []) {
       addLocalized(triples, nIri, `${PS}caveat`, caveat);
     }
+    for (const hint of note.intakeQuestionsToEnsure ?? []) {
+      addLocalized(triples, nIri, `${PS}intakeQuestionHint`, hint);
+    }
+    for (const item of note.documentationChecklist ?? []) {
+      addLocalized(triples, nIri, `${PS}documentationChecklistItem`, item);
+    }
     for (const rule of note.billingRules ?? []) {
       triples.push(triple(nIri, `${PS}billingRule`, lit(rule)));
     }

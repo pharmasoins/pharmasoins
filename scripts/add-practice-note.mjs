@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createPracticeNoteTemplate, validatePracticeNotesPack } from '../clinical/shared/practice-notes.mjs';
 import { compileAll, pushCompiledAssetsOverSsh } from './compile-protocols-to-dkg.mjs';
 import { pharmasoinsGraphId } from './dkg.mjs';
+import { syncPracticeNotesData } from './sync-practice-notes-data.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DEFAULT_PACK_PATH = path.join(ROOT, 'protocols', 'practice-notes', 'quebec-billing-and-pl67-field-notes.json');
@@ -65,6 +66,10 @@ export function upsertPracticeNotes({
 
   if (!dryRun) {
     fs.writeFileSync(resolvedPack, `${JSON.stringify(nextPack, null, 2)}\n`, 'utf8');
+    const packsDir = path.join(ROOT, 'protocols', 'practice-notes');
+    const rel = path.relative(packsDir, resolvedPack);
+    const insideRepoPacks = Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+    if (insideRepoPacks) syncPracticeNotesData({ root: ROOT });
   }
 
   return {
