@@ -17,6 +17,7 @@ import {
   buildOfflineAssistantReply,
   executeApprovedActions,
   parseAndValidateActionPlan,
+  resolveAssistantAutoRoute,
 } from './ai-assistant-tools.js';
 import {
   aggregateUsage,
@@ -29,20 +30,28 @@ import {
 
 const CQL_MODELS = Object.freeze([
   {
+    id: 'auto',
+    short: 'Auto',
+    frTitle: 'Auto',
+    enTitle: 'Auto',
+    frSub: 'Choix automatique',
+    enSub: 'Automatic selection',
+  },
+  {
     id: 'Digby-Dart-1',
     short: 'Digby-Dart-1',
     frTitle: 'Rapide',
     enTitle: 'Fast',
-    frSub: 'Digby-Dart-1 · Français québécois & triage',
-    enSub: 'Digby-Dart-1 · Everyday clinical & ops',
+    frSub: 'Digby-Dart-1',
+    enSub: 'Digby-Dart-1',
   },
   {
     id: 'DeepSeek-V4.1-Flash-1214',
     short: 'DeepSeek-V4.1',
-    frTitle: 'Analyse approfondie',
-    enTitle: 'Deep analysis',
-    frSub: 'DeepSeek-V4.1-Flash-1214 · Raisonnement complexe',
-    enSub: 'DeepSeek-V4.1-Flash-1214 · Complex reasoning',
+    frTitle: 'Approfondi',
+    enTitle: 'Deep',
+    frSub: 'DeepSeek-V4.1-Flash-1214',
+    enSub: 'DeepSeek-V4.1-Flash-1214',
   },
 ]);
 
@@ -386,7 +395,7 @@ export function mountAiAssistantView(container, options = {}) {
 
   let prefs = {
     provider: 'cql', // 'cql' | 'local'
-    cqlModel: 'Digby-Dart-1',
+    cqlModel: 'auto',
     cqlVariant: 'low',
     localModel: '',
     localVariant: 'precise',
@@ -820,11 +829,13 @@ export function mountAiAssistantView(container, options = {}) {
     const pill = q('assistant-model-pill');
     if (!pill) return;
     pill.setAttribute('aria-expanded', String(modelMenuOpen));
-    pill.replaceChildren(
-      el('span', 'assistant-model-pill-name', activeModelShortLabel()),
-      el('span', 'assistant-model-pill-effort', activeThinkingShortLabel()),
-      ICONS.chevUp(),
-    );
+    const isAuto = prefs.provider === 'cql' && prefs.cqlModel === 'auto';
+    const children = [el('span', 'assistant-model-pill-name', activeModelShortLabel())];
+    if (!isAuto) {
+      children.push(el('span', 'assistant-model-pill-effort', activeThinkingShortLabel()));
+    }
+    children.push(ICONS.chevUp());
+    pill.replaceChildren(...children);
   }
 
   function renderModelPopover() {
@@ -837,9 +848,7 @@ export function mountAiAssistantView(container, options = {}) {
     const frag = [];
     const headerRow = el('div', 'assistant-menu-head');
     headerRow.append(
-      el('span', 'small muted', prefs.provider === 'local'
-        ? (en ? 'Local models (Ollama / LM Studio)' : 'Modèles locaux (Ollama / LM Studio)')
-        : (en ? 'Sovereign models (CQL Canada)' : 'Modèles souverains (CQL Canada)')),
+      el('span', 'small muted', en ? 'Models' : 'Modèles'),
     );
     frag.push(headerRow);
 
@@ -911,59 +920,62 @@ export function mountAiAssistantView(container, options = {}) {
 
     frag.push(el('div', 'assistant-menu-divider'));
 
-    // Thinking level submenu row
-    const thinkRow = el('button', `assistant-menu-row-btn${thinkingSubmenuOpen ? ' is-open' : ''}`);
-    thinkRow.type = 'button';
-    thinkRow.id = 'assistant-thinking-trigger';
-    thinkRow.setAttribute('aria-expanded', String(thinkingSubmenuOpen));
-    const currentThinkObj = prefs.provider === 'cql'
-      ? CQL_THINKING_LEVELS.find((v) => v.id === prefs.cqlVariant)
-      : LOCAL_THINKING_LEVELS.find((v) => v.id === prefs.localVariant);
-    const thinkLeft = el('span', 'assistant-menu-row-label', en ? 'Thinking level' : 'Niveau de réflexion');
-    const thinkRight = el('span', 'assistant-menu-row-meta small muted');
-    thinkRight.append(el('span', '', currentThinkObj ? (en ? currentThinkObj.shortEn : currentThinkObj.shortFr) : ''), ICONS.chevRight());
-    thinkRow.append(thinkLeft, thinkRight);
-    thinkRow.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      thinkingSubmenuOpen = !thinkingSubmenuOpen;
-      renderModelPopover();
-    });
-    frag.push(thinkRow);
+    // Thinking level submenu row (hidden in Auto mode, which picks effort automatically)
+    const isCqlAuto = prefs.provider === 'cql' && prefs.cqlModel === 'auto';
+    if (!isCqlAuto) {
+      const thinkRow = el('button', `assistant-menu-row-btn${thinkingSubmenuOpen ? ' is-open' : ''}`);
+      thinkRow.type = 'button';
+      thinkRow.id = 'assistant-thinking-trigger';
+      thinkRow.setAttribute('aria-expanded', String(thinkingSubmenuOpen));
+      const currentThinkObj = prefs.provider === 'cql'
+        ? CQL_THINKING_LEVELS.find((v) => v.id === prefs.cqlVariant)
+        : LOCAL_THINKING_LEVELS.find((v) => v.id === prefs.localVariant);
+      const thinkLeft = el('span', 'assistant-menu-row-label', en ? 'Thinking level' : 'Niveau de réflexion');
+      const thinkRight = el('span', 'assistant-menu-row-meta small muted');
+      thinkRight.append(el('span', '', currentThinkObj ? (en ? currentThinkObj.shortEn : currentThinkObj.shortFr) : ''), ICONS.chevRight());
+      thinkRow.append(thinkLeft, thinkRight);
+      thinkRow.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        thinkingSubmenuOpen = !thinkingSubmenuOpen;
+        renderModelPopover();
+      });
+      frag.push(thinkRow);
 
-    if (thinkingSubmenuOpen) {
-      const sub = el('div', 'assistant-thinking-submenu');
-      sub.id = 'assistant-thinking-submenu';
-      const levels = prefs.provider === 'cql' ? CQL_THINKING_LEVELS : LOCAL_THINKING_LEVELS;
-      const curVal = prefs.provider === 'cql' ? prefs.cqlVariant : prefs.localVariant;
-      for (const lvl of levels) {
-        const active = curVal === lvl.id;
-        const opt = el('button', `assistant-submenu-item${active ? ' is-active' : ''}`);
-        opt.type = 'button';
-        opt.dataset.thinkingId = lvl.id;
-        opt.append(el('span', '', en ? lvl.en : lvl.fr), el('span', 'assistant-menu-check', active ? '✓' : ''));
-        opt.addEventListener('click', () => {
-          if (prefs.provider === 'cql') prefs.cqlVariant = lvl.id;
-          else prefs.localVariant = lvl.id;
-          savePrefs();
-          thinkingSubmenuOpen = false;
-          modelMenuOpen = false;
-          renderModelPill();
-          renderModelPopover();
-        });
-        sub.append(opt);
+      if (thinkingSubmenuOpen) {
+        const sub = el('div', 'assistant-thinking-submenu');
+        sub.id = 'assistant-thinking-submenu';
+        const levels = prefs.provider === 'cql' ? CQL_THINKING_LEVELS : LOCAL_THINKING_LEVELS;
+        const curVal = prefs.provider === 'cql' ? prefs.cqlVariant : prefs.localVariant;
+        for (const lvl of levels) {
+          const active = curVal === lvl.id;
+          const opt = el('button', `assistant-submenu-item${active ? ' is-active' : ''}`);
+          opt.type = 'button';
+          opt.dataset.thinkingId = lvl.id;
+          opt.append(el('span', '', en ? lvl.en : lvl.fr), el('span', 'assistant-menu-check', active ? '✓' : ''));
+          opt.addEventListener('click', () => {
+            if (prefs.provider === 'cql') prefs.cqlVariant = lvl.id;
+            else prefs.localVariant = lvl.id;
+            savePrefs();
+            thinkingSubmenuOpen = false;
+            modelMenuOpen = false;
+            renderModelPill();
+            renderModelPopover();
+          });
+          sub.append(opt);
+        }
+        frag.push(sub);
       }
-      frag.push(sub);
-    }
 
-    frag.push(el('div', 'assistant-menu-divider'));
+      frag.push(el('div', 'assistant-menu-divider'));
+    }
 
     // Tucked provider switcher row
     const switchProvBtn = el('button', 'assistant-menu-row-btn small');
     switchProvBtn.type = 'button';
     switchProvBtn.id = 'assistant-switch-provider-btn';
     const nextProvLabel = prefs.provider === 'cql'
-      ? (en ? 'Switch to Local server (Ollama / LM Studio)' : 'Basculer vers Serveur local (Ollama / LM Studio)')
-      : (en ? 'Switch to CQL Canada (ZDR)' : 'Basculer vers CQL Canada (ZDR)');
+      ? (en ? 'Local server' : 'Serveur local')
+      : 'CQL Canada';
     switchProvBtn.append(el('span', '', nextProvLabel));
     switchProvBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -1864,7 +1876,15 @@ export function mountAiAssistantView(container, options = {}) {
   // Free demo relay is disabled, and in real-patient mode patient data must never touch api.pharmasoins.ca.
   // Only pharmacy-controlled direct connections are allowed: Local AI (localhost), Mode 2 CQL BYOK
   // (browser -> direct.api.cql.ca), or pharmacy Self-Hosted OpenAI.
-  async function callConnectedModel({ outboundMessages, signal }) {
+  async function callConnectedModel({
+    outboundMessages,
+    signal,
+    latestScrubbedUserText = '',
+    hasRagDocs = false,
+    hasLinkedRecord = false,
+    historyLength = 0,
+    language = 'fr',
+  }) {
     const byok = options.getByokConfig?.();
     const selfHosted = options.getSelfHostedConfig?.();
 
@@ -1908,12 +1928,24 @@ export function mountAiAssistantView(container, options = {}) {
     }
 
     if (byok?.cqlEnabled && byok?.cqlApiKey) {
+      const isAuto = prefs.cqlModel === 'auto';
+      const autoRoute = isAuto
+        ? resolveAssistantAutoRoute({
+          prompt: latestScrubbedUserText,
+          hasRagDocs,
+          hasLinkedRecord,
+          historyLength,
+          language,
+        })
+        : null;
+      const requestModel = autoRoute ? autoRoute.model : prefs.cqlModel;
+      const requestEffort = autoRoute ? autoRoute.reasoningEffort : prefs.cqlVariant;
       const res = await options.callCqlByok?.({
         config: byok,
         task: 'assistant-chat',
         messages: outboundMessages,
-        model: prefs.cqlModel,
-        reasoningEffort: prefs.cqlVariant,
+        model: requestModel,
+        reasoningEffort: requestEffort,
         temperature: 0.15,
         maxTokens: 4096,
         jsonMode: false,
@@ -1924,8 +1956,8 @@ export function mountAiAssistantView(container, options = {}) {
           ok: true,
           text: res.text || '',
           reasoning: '',
-          model: res.model || prefs.cqlModel,
-          variant: prefs.cqlVariant,
+          model: res.model || requestModel,
+          variant: requestEffort,
           providerKey: 'cql-byok',
           providerLabel: 'CQL BYOK (direct.api.cql.ca · CA-BC ZDR)',
           promptTokens: res.tokenCounts?.promptTokens || res.usage?.prompt_tokens || 0,
@@ -1934,6 +1966,13 @@ export function mountAiAssistantView(container, options = {}) {
           latencyMs: res.latencyMs || 0,
           clinicalReferences: [],
           allergyAlerts: [],
+          ...(autoRoute
+            ? {
+              autoChosen: true,
+              autoModel: autoRoute.model,
+              autoLabel: language === 'en' ? autoRoute.labelEn : autoRoute.labelFr,
+            }
+            : {}),
         };
       }
       return {
@@ -2147,6 +2186,9 @@ export function mountAiAssistantView(container, options = {}) {
       const aiRes = await callConnectedModel({
         outboundMessages,
         latestScrubbedUserText: scrub.text,
+        hasRagDocs: rag.hits.length > 0,
+        hasLinkedRecord: Boolean(session.linkedRecord),
+        historyLength: historyTurns.length,
         language,
         signal: activeAbort?.signal,
       });
@@ -2177,10 +2219,16 @@ export function mountAiAssistantView(container, options = {}) {
           redactions: totalRedactions,
           latencyMs: aiRes.latencyMs || 0,
         });
-        const variantLabel = activeThinkingShortLabel();
+        const variantLabel = aiRes.autoChosen
+          ? (aiRes.autoLabel || activeThinkingShortLabel())
+          : activeThinkingShortLabel();
+        const modelLabel = aiRes.autoChosen
+          ? (CQL_MODELS.find((m) => m.id === (aiRes.autoModel || aiRes.model))?.short || aiRes.autoModel || aiRes.model)
+          : aiRes.model;
+        const modelPrefix = aiRes.autoChosen ? `Auto → ${modelLabel}` : modelLabel;
         metaInfo = en
-          ? `${aiRes.model} (${variantLabel}) · ${aiRes.providerLabel} · Zero-PHI (${totalRedactions} scrubbed)${ragNote}`
-          : `${aiRes.model} (${variantLabel}) · ${aiRes.providerLabel} · Zéro-PHI (${totalRedactions} pseudonymisé(s))${ragNote}`;
+          ? `${modelPrefix} (${variantLabel}) · ${aiRes.providerLabel} · Zero-PHI (${totalRedactions} scrubbed)${ragNote}`
+          : `${modelPrefix} (${variantLabel}) · ${aiRes.providerLabel} · Zéro-PHI (${totalRedactions} pseudonymisé(s))${ragNote}`;
       } else if (aiRes.aborted) {
         rawReplyText = en ? '_Generation stopped._' : '_Génération interrompue._';
         metaInfo = en ? 'Stopped by user' : 'Interrompu par l’utilisateur';

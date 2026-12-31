@@ -18,6 +18,7 @@ import {
   executeApprovedActions,
   isLikelyClinicalQuestion,
   parseAndValidateActionPlan,
+  resolveAssistantAutoRoute,
 } from '../site/ai-assistant-tools.js';
 import { renderAssistantMarkdown } from '../site/ai-assistant-view.js';
 import {
@@ -279,6 +280,87 @@ test('Action validator blocks destructive/unauthorized actions and stages valid 
   assert.equal(offline.offline, true);
   const offlinePlan = parseAndValidateActionPlan(offline.text, session, { language: 'fr' });
   assert.equal(offlinePlan.plan?.actions?.length, 1);
+});
+
+test('resolveAssistantAutoRoute deterministically selects all 4 Auto tiers without network access', () => {
+  const instant = resolveAssistantAutoRoute({ prompt: 'Résume mes suivis en retard' });
+  assert.deepEqual(instant, {
+    model: 'Digby-Dart-1',
+    reasoningEffort: 'off',
+    tier: 'instant',
+    labelFr: 'Instantané',
+    labelEn: 'Instant',
+  });
+
+  const clinicalFast = resolveAssistantAutoRoute({ prompt: 'Ajustement apixaban si ClCr 28 mL/min?' });
+  assert.deepEqual(clinicalFast, {
+    model: 'Digby-Dart-1',
+    reasoningEffort: 'low',
+    tier: 'clinical-fast',
+    labelFr: 'Rapide',
+    labelEn: 'Fast',
+  });
+
+  const linkedFast = resolveAssistantAutoRoute({
+    prompt: 'Peux-tu vérifier ce dossier lié et me donner les éléments manquants à valider avec le pharmacien?',
+    hasLinkedRecord: true,
+  });
+  assert.equal(linkedFast.tier, 'clinical-fast');
+  assert.equal(linkedFast.reasoningEffort, 'low');
+
+  const clinicalHigh = resolveAssistantAutoRoute({
+    prompt: 'Ajuster apixaban chez patient avec insuffisance rénale et interaction CYP3A4?',
+  });
+  assert.deepEqual(clinicalHigh, {
+    model: 'Digby-Dart-1',
+    reasoningEffort: 'high',
+    tier: 'clinical-high',
+    labelFr: 'Approfondi',
+    labelEn: 'Deep',
+  });
+
+  const longClinical = resolveAssistantAutoRoute({
+    prompt: `${'Ajuster la posologie selon l’insuffisance rénale et le poids du patient. '.repeat(5)}`,
+  });
+  assert.equal(longClinical.tier, 'clinical-high');
+
+  const explicitDeep = resolveAssistantAutoRoute({
+    prompt: 'Fais une analyse approfondie de ce cas complexe.',
+  });
+  assert.deepEqual(explicitDeep, {
+    model: 'DeepSeek-V4.1-Flash-1214',
+    reasoningEffort: 'low',
+    tier: 'deep',
+    labelFr: 'Approfondi',
+    labelEn: 'Deep',
+  });
+
+  const threeSignals = resolveAssistantAutoRoute({
+    prompt: 'Patiente enceinte avec allergie pénicilline et insuffisance rénale, quelle option?',
+    language: 'en',
+  });
+  assert.equal(threeSignals.tier, 'deep');
+  assert.equal(threeSignals.model, 'DeepSeek-V4.1-Flash-1214');
+
+  const ragBoosted = resolveAssistantAutoRoute({
+    prompt: 'Patiente enceinte avec allergie pénicilline: quelle option privilégier?',
+    hasRagDocs: true,
+  });
+  assert.equal(ragBoosted.tier, 'deep');
+  assert.equal(ragBoosted.reasoningEffort, 'low');
+});
+
+test('AI Assistant view exposes decluttered Models picker with Auto default and strict security invariants', async () => {
+  const viewSrc = await fs.readFile(path.resolve('site/ai-assistant-view.js'), 'utf8');
+  assert.match(viewSrc, /en \? 'Models' : 'Modèles'/);
+  assert.match(viewSrc, /id: 'auto'/);
+  assert.match(viewSrc, /cqlModel: 'auto'/);
+  assert.match(viewSrc, /resolveAssistantAutoRoute/);
+  assert.equal(viewSrc.includes('Modèles souverains (CQL Canada)'), false);
+  assert.equal(viewSrc.includes('Modèles locaux (Ollama / LM Studio)'), false);
+  assert.doesNotMatch(viewSrc, /['"]\/api\/ai\/chat['"]/);
+  assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(viewSrc), false);
+  assert.equal(/\.style\./.test(viewSrc), false);
 });
 
 test('/api/ai/chat fails closed by default (no free demo/intermediary chat), validates PII/origin when explicitly enabled, and never leaks [object Object] RAG', async () => {

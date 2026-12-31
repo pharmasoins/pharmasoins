@@ -155,6 +155,84 @@ export function isLikelyClinicalQuestion(text) {
   return /\b(?:dose|posologie|clcr|dfge|egfr|crcl|r[eé]nal|h[eé]patique|interaction|allergie|p[eé]nicilline|b[eê]ta-?lactame|c[eé]falex|cephalex|grossesse|allaitement|p[eé]diatri|pl\s*67|loi\s*31|loi\s*67|inesss|opq|ramq|facturation|r[eè]gle\s*\d+|code\s+d['’]acte|prolongation|ajustement|substitu|vaccin|piq|shingrix|zona|cystite|uti|urinaire|sinusite|otite|pharyngite|strep|cou|contraception|apixaban|eliquis|warfarine|rni|inr|metformine|statine|antibiotique|cortico|asthme|mpoc|diab[eè]te|ozempic|hta|hypertension|antiviral|paxlovid|valacyclovir|nitrofuranto|amoxicilline|doxycycline|sadmans|chum-?\d*|optilab|rappel|din\b|migraine|goutte|acn[eé]|ecz[eé]ma|rgo|reflux|voyage|effets?\s+secondaires?|contre-?indication|protocole|ligne\s+directrice|guideline)\b/i.test(s);
 }
 
+const AUTO_EXPLICIT_DEEP_RE = /\b(?:analyse\s+approfondie|revue\s+compl[eè]te|diagnostic\s+diff[eé]rentiel|diff[eé]rentiel|comparer\s+les\s+options|deep\s+analysis|comprehensive\s+review|differential|compare\s+options)\b/i;
+const AUTO_HIGH_COMPLEXITY_RES = Object.freeze([
+  /\b(?:clcr|dfge|egfr|crcl|r[eé]nal|h[eé]patique|insuffisance\s+r[eé]nale|cirrhose|dialyse|sadmans)\b/i,
+  /\b(?:grossesse|enceinte|allaitement|pregnan|lactat|t[eé]ratog)/i,
+  /\b(?:p[eé]diatri|enfant|nourrisson|mg\/kg|pediatric|infant)\b/i,
+  /\b(?:911|hyperkali|potassium|k\+|inr|rin|ta\s*\d{3}|urgence|choc|anaphylax|douleur\s+thoracique|avc|suicid|scar|sjs|ten|dress)\b/i,
+  /\b(?:interaction|polypharm|allergie|r[eé]activit[eé]\s+crois[eé]e|cha[iî]ne\s+r1|cyp\w*|antagon|contre-?indication)\b/i,
+  /\b(?:r[eè]gle\s*(?:30|31|32|38|10)|non-?cumul|concomit|pl\s*67|loi\s*67|6\.2\.4\.1|chum-\d+|optilab)\b/i,
+]);
+
+/**
+ * Pure deterministic Auto-routing policy for the assistant model picker.
+ * Zero network, zero side effects: picks one of four clinical effort tiers.
+ */
+export function resolveAssistantAutoRoute({
+  prompt = '',
+  hasRagDocs = false,
+  hasLinkedRecord = false,
+  historyLength = 0,
+  language = 'fr',
+} = {}) {
+  const text = String(prompt ?? '');
+  const explicitDeep = AUTO_EXPLICIT_DEEP_RE.test(text);
+  let highComplexityCount = 0;
+  for (const re of AUTO_HIGH_COMPLEXITY_RES) {
+    if (re.test(text)) highComplexityCount += 1;
+  }
+
+  if (
+    explicitDeep
+    || highComplexityCount >= 3
+    || (hasRagDocs && highComplexityCount >= 2)
+  ) {
+    return {
+      model: 'DeepSeek-V4.1-Flash-1214',
+      reasoningEffort: 'low',
+      tier: 'deep',
+      labelFr: 'Approfondi',
+      labelEn: 'Deep',
+    };
+  }
+
+  if (
+    highComplexityCount >= 2
+    || (highComplexityCount >= 1 && text.length >= 260)
+  ) {
+    return {
+      model: 'Digby-Dart-1',
+      reasoningEffort: 'high',
+      tier: 'clinical-high',
+      labelFr: 'Approfondi',
+      labelEn: 'Deep',
+    };
+  }
+
+  if (
+    isLikelyClinicalQuestion(text)
+    || highComplexityCount === 1
+    || (hasLinkedRecord && text.length >= 80)
+  ) {
+    return {
+      model: 'Digby-Dart-1',
+      reasoningEffort: 'low',
+      tier: 'clinical-fast',
+      labelFr: 'Rapide',
+      labelEn: 'Fast',
+    };
+  }
+
+  return {
+    model: 'Digby-Dart-1',
+    reasoningEffort: 'off',
+    tier: 'instant',
+    labelFr: 'Instantané',
+    labelEn: 'Instant',
+  };
+}
+
 /**
  * Extract, strip, validate, and locally rehydrate any proposed ```pharmasoins-actions``` block
  * from an assistant response. Rejects unknown or destructive operations cleanly.

@@ -2892,7 +2892,7 @@ async function ensureAiAssistantMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261230-ai6');
+  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261231-ai7');
   const mod = await aiAssistantModulePromise;
   if (!aiAssistantController && mod?.mountAiAssistantView) {
     aiAssistantController = mod.mountAiAssistantView(host, {
