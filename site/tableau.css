@@ -18151,6 +18151,36 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
   line-height: 1.5;
   font-size: 0.94rem;
 }
+.assistant-msg-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 0.4rem;
+}
+.assistant-msg-att-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 22px;
+  max-width: 220px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: var(--ps-surface);
+  color: var(--ps-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+.assistant-msg-att-pill .assistant-icon {
+  flex-shrink: 0;
+}
+.assistant-msg-att-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .assistant-user-edit-form {
   width: min(100%, 640px);
   display: flex;
@@ -18449,9 +18479,15 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
   gap: 0.4rem;
 }
 .assistant-rag-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  scrollbar-width: thin;
 }
 .assistant-rag-chips[hidden] {
   display: none;
@@ -18460,6 +18496,9 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
+  height: 28px;
+  flex-shrink: 0;
+  box-sizing: border-box;
   padding: 2px 4px 2px 8px;
   border-radius: 999px;
   border: 1px solid rgba(37, 99, 235, 0.35);
@@ -18556,6 +18595,14 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+}
+.assistant-composer-bar-left {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.assistant-composer-bar-right {
+  flex-shrink: 0;
 }
 #assistant-panel .assistant-upload-btn {
   width: 28px;
@@ -19274,6 +19321,11 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
 :root[data-theme="dark"] .assistant-session-tag {
   color: #93c5fd;
 }
+:root[data-theme="dark"] .assistant-msg-att-pill {
+  background: #101e33;
+  border-color: #475569;
+  color: #cbd5e1;
+}
 :root[data-theme="dark"] .assistant-allergy-box {
   background: #3b1319;
   border-color: #f87171;
@@ -19325,6 +19377,11 @@ body.consultation-dashboard main:has(#chat-panel[data-workspace-mode="chat"]:not
     background: #172f54;
     border-color: #60a5fa;
     color: #f1f5f9;
+  }
+  :root[data-theme="system"] .assistant-msg-att-pill {
+    background: #101e33;
+    border-color: #475569;
+    color: #cbd5e1;
   }
 }
 

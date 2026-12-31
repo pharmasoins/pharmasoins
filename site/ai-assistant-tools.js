@@ -125,6 +125,7 @@ export function buildAssistantSystemPrompt(privacySession, {
   language = 'fr',
   clinicalContextBlock = '',
   ragContextBlock = '',
+  excludedDocNames = [],
   linkedFocus = null,
 } = {}) {
   const isEn = language === 'en';
@@ -206,6 +207,16 @@ export function buildAssistantSystemPrompt(privacySession, {
 
   if (ragContextBlock) {
     parts.push('', 'DOCUMENTS LOCAUX ATTACHÉS (RAG LOCAL — DÉNOMINALISÉS) :', ragContextBlock);
+  }
+
+  const excludedNames = (Array.isArray(excludedDocNames) ? excludedDocNames : [])
+    .map((n) => cleanStr(n, 160))
+    .filter(Boolean);
+  if (excludedNames.length > 0) {
+    parts.push(
+      '',
+      `DOCUMENTS EXCLUS PAR LE PHARMACIEN (NE PAS UTILISER NI CITER POUR CETTE RÉPONSE) : ${excludedNames.join(', ')}`,
+    );
   }
 
   if (clinicalContextBlock) {

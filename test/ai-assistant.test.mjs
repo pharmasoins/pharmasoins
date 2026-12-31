@@ -954,3 +954,67 @@ test('fetchCqlAccountStatus parses balance/credits cleanly and degrades graceful
   assert.equal(offlineRes.ok, false);
   assert.equal(offlineRes.code, 'NETWORK_ERROR');
 });
+
+test('retrieveRagContext includes active:true docs and strictly excludes muted active:false docs', () => {
+  const session = createVaultPrivacySession({ todayIso: '2026-12-30', cases: [], followUps: [] });
+  const docs = [
+    {
+      id: 'doc-active',
+      name: 'protocole-actif.txt',
+      active: true,
+      chunkCount: 1,
+      chunks: ['Protocole apixaban 2,5 mg BID si clairance réduite.'],
+    },
+    {
+      id: 'doc-muted',
+      name: 'protocole-mute.txt',
+      active: false,
+      chunkCount: 1,
+      chunks: ['Protocole apixaban dosage interdit 10 mg BID.'],
+    },
+  ];
+
+  const res = retrieveRagContext(docs, 'apixaban posologie', session);
+  assert.ok(res.hits.length >= 1);
+  assert.ok(res.hits.every((h) => h.docName === 'protocole-actif.txt'), 'only active docs may produce hits');
+  assert.match(res.promptBlock, /protocole-actif\.txt/);
+  assert.equal(res.promptBlock.includes('protocole-mute.txt'), false, 'muted doc must not enter prompt');
+  assert.equal(res.promptBlock.includes('10 mg BID'), false, 'muted doc chunks must not be retrieved');
+
+  // An active-only subset still retrieves normally.
+  const activeOnly = retrieveRagContext(docs.filter((d) => d.active !== false), 'apixaban', session);
+  assert.equal(activeOnly.hits.length, 1);
+  assert.match(activeOnly.promptBlock, /2,5 mg BID/);
+});
+
+test('buildAssistantSystemPrompt adds explicit exclusion directive for muted documents', () => {
+  const session = createVaultPrivacySession({ todayIso: '2026-12-30', cases: [], followUps: [] });
+  const prompt = buildAssistantSystemPrompt(session, {
+    language: 'fr',
+    excludedDocNames: ['protocole-mute.pdf', 'notes-privees.txt'],
+  });
+  assert.match(
+    prompt,
+    /DOCUMENTS EXCLUS PAR LE PHARMACIEN \(NE PAS UTILISER NI CITER POUR CETTE RÉPONSE\) : protocole-mute\.pdf, notes-privees\.txt/,
+  );
+
+  const noExclusions = buildAssistantSystemPrompt(session, { language: 'fr' });
+  assert.equal(noExclusions.includes('DOCUMENTS EXCLUS PAR LE PHARMACIEN'), false);
+});
+
+test('AI Assistant view places RAG chips inline beside upload button, records user attachments, and preserves security invariants', async () => {
+  const viewSrc = await fs.readFile(path.resolve('site/ai-assistant-view.js'), 'utf8');
+  assert.match(viewSrc, /barLeft\.append\(fileInput, uploadBtn, ragChipsBar, ragStatus\)/);
+  assert.equal(/form\.append\(ragChipsBar/.test(viewSrc), false, 'ragChipsBar must not sit above composerBox');
+  assert.match(viewSrc, /const activeDocs = ragDocs\.filter\(\(d\) => d && d\.active !== false\)/);
+  assert.match(viewSrc, /const excludedDocNames = ragDocs/);
+  assert.match(viewSrc, /retrieveRagContext\(activeDocs, clean, vaultPrivacySession\)/);
+  assert.match(viewSrc, /attachments: activeDocs\.map\(\(d\) => \(\{ id: d\.id, name: d\.name, chunkCount: d\.chunkCount \|\| 0 \}\)\)/);
+  assert.match(viewSrc, /excludedDocNames,/);
+  assert.match(viewSrc, /assistant-msg-attachments/);
+  assert.match(viewSrc, /assistant-msg-att-pill/);
+  assert.match(viewSrc, /toggleBtn\.setAttribute\('aria-pressed', String\(!isInactive\)\)/);
+  assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(viewSrc), false, 'must keep zero innerHTML');
+  assert.equal(/\.style\./.test(viewSrc), false, 'must keep zero inline style mutations');
+  assert.doesNotMatch(viewSrc, /['"]\/api\/ai\/chat['"]/, 'must never call /api/ai/chat');
+});

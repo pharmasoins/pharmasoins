@@ -670,7 +670,7 @@ export function mountAiAssistantView(container, options = {}) {
 
     const ragStatus = el('span', 'small muted assistant-rag-status', '');
     ragStatus.id = 'assistant-rag-status';
-    barLeft.append(fileInput, uploadBtn, ragStatus);
+    barLeft.append(fileInput, uploadBtn, ragChipsBar, ragStatus);
 
     // Right: compact Model & Thinking drop-up pill + Send/Stop button
     const barRight = el('div', 'assistant-composer-bar-right');
@@ -707,7 +707,7 @@ export function mountAiAssistantView(container, options = {}) {
     barRight.append(modelWrap, sendBtn, stopBtn);
     composerBar.append(barLeft, barRight);
     composerBox.append(textarea, composerBar);
-    form.append(ragChipsBar, composerBox);
+    form.append(composerBox);
     dock.append(form);
 
     // Dedicated in-tab Usage & Quotas Analytics overlay (T3-inspired)
@@ -1159,11 +1159,13 @@ export function mountAiAssistantView(container, options = {}) {
       const meta = doc.chunkCount > 0
         ? (en ? `${doc.chunkCount} chunks` : `${doc.chunkCount} extraits`)
         : (doc.kind === 'image' ? (en ? 'image' : 'image') : 'doc');
+      const isInactive = doc.active === false;
       const toggleBtn = el('button', 'assistant-rag-chip-main');
       toggleBtn.type = 'button';
-      toggleBtn.title = doc.savedToFolder
-        ? (en ? 'Saved in Pharmasoins local ai-rag folder · Click to toggle context' : 'Enregistré dans le dossier local ai-rag · Cliquer pour activer/désactiver')
-        : (en ? 'Indexed locally · Click to toggle context' : 'Indexé localement · Cliquer pour activer/désactiver');
+      toggleBtn.setAttribute('aria-pressed', String(!isInactive));
+      toggleBtn.title = isInactive
+        ? (en ? 'Excluded (not read by AI) · Click to re-enable' : 'Exclu (non lu par l’IA) · Cliquer pour réactiver')
+        : (en ? 'Included in next message · Click to exclude' : 'Inclus dans le prochain message · Cliquer pour exclure');
       toggleBtn.append(
         ICONS.doc(),
         el('span', 'assistant-rag-chip-name', doc.name),
@@ -1688,6 +1690,16 @@ export function mountAiAssistantView(container, options = {}) {
         }
 
         const bubble = el('div', 'assistant-user-bubble');
+        if (Array.isArray(msg.attachments) && msg.attachments.length > 0) {
+          const attRow = el('div', 'assistant-msg-attachments');
+          for (const att of msg.attachments) {
+            if (!att) continue;
+            const pill = el('span', 'assistant-msg-att-pill');
+            pill.append(ICONS.doc(), el('span', 'assistant-msg-att-name', att.name || ''));
+            attRow.append(pill);
+          }
+          bubble.append(attRow);
+        }
         bubble.append(el('p', 'assistant-user-text', msg.text));
         art.append(bubble);
 
@@ -2148,13 +2160,19 @@ export function mountAiAssistantView(container, options = {}) {
 
     // Always pseudonymize & scrub prompt + local RAG chunks before any outbound transmission
     const scrub = vaultPrivacySession.scrubPrompt(clean);
-    const rag = retrieveRagContext(ragDocs, clean, vaultPrivacySession);
+    const activeDocs = ragDocs.filter((d) => d && d.active !== false);
+    const excludedDocNames = ragDocs
+      .filter((d) => d && d.active === false)
+      .map((d) => d.name)
+      .filter(Boolean);
+    const rag = retrieveRagContext(activeDocs, clean, vaultPrivacySession);
 
     const userMsg = {
       id: `m-u-${Date.now()}`,
       role: 'user',
       text: clean,
       scrubbedText: scrub.text,
+      attachments: activeDocs.map((d) => ({ id: d.id, name: d.name, chunkCount: d.chunkCount || 0 })),
       createdAt: Date.now(),
     };
     const pendingMsg = {
@@ -2183,6 +2201,7 @@ export function mountAiAssistantView(container, options = {}) {
       const systemPrompt = buildAssistantSystemPrompt(vaultPrivacySession, {
         language,
         ragContextBlock: rag.promptBlock,
+        excludedDocNames,
         linkedFocus: session.linkedRecord || null,
       });
       const historyTurns = session.messages
