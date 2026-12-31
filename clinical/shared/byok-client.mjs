@@ -591,6 +591,7 @@ export async function callCqlByok({
   systemInstruction,
   promptText,
   messages,
+  task = '',
   model = 'Digby-Dart-1',
   reasoningEffort = 'low',
   temperature = 0.1,
@@ -599,7 +600,8 @@ export async function callCqlByok({
   tools = null,
   signal,
   fetchImpl = fetch,
-  timeoutMs = 90_000,
+  timeoutMs = null,
+  _isFallbackAttempt = false,
 } = {}) {
   try {
     assertNoForbiddenTools(tools);
@@ -646,10 +648,17 @@ export async function callCqlByok({
     return { ok: false, error: 'EMPTY_PROMPT', message: 'Aucun contenu à envoyer au modèle.' };
   }
 
-  const cacheSalt = normalized.cqlClinicCacheSalt || generateClinicCacheSalt();
+  const baseSalt = normalized.cqlClinicCacheSalt || generateClinicCacheSalt();
+  const safeTask = str(task).toLowerCase().replace(/[^a-z0-9_-]+/g, '').slice(0, 24);
+  const cacheSalt = safeTask ? `${baseSalt}-${safeTask}`.slice(0, 64) : baseSalt;
   const safeEffort = ['off', 'low', 'high', 'xhigh'].includes(str(reasoningEffort).toLowerCase())
     ? str(reasoningEffort).toLowerCase()
     : 'low';
+
+  const isDeepModel = targetModel === 'DeepSeek-V4.1-Flash-1214';
+  const resolvedTimeoutMs = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) > 0
+    ? Math.max(1000, Number(timeoutMs))
+    : (isDeepModel ? 120_000 : 90_000);
 
   const body = {
     model: targetModel,
@@ -661,13 +670,14 @@ export async function callCqlByok({
     ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
   };
 
+  let timedOutByInternalTimer = false;
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   const onAbort = () => ctrl?.abort();
   if (signal && typeof signal.addEventListener === 'function') {
     if (signal.aborted) ctrl?.abort();
     else signal.addEventListener('abort', onAbort, { once: true });
   }
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1000, Number(timeoutMs) || 90_000)) : null;
+  const timer = ctrl ? setTimeout(() => { timedOutByInternalTimer = true; ctrl.abort(); }, resolvedTimeoutMs) : null;
   const startedAt = Date.now();
 
   try {
@@ -683,6 +693,24 @@ export async function callCqlByok({
     });
     const latencyMs = Math.max(1, Date.now() - startedAt);
     const status = Number(response?.status) || 0;
+
+    if (status === 504 && official && isDeepModel && !_isFallbackAttempt && !signal?.aborted) {
+      return callCqlByok({
+        config,
+        messages: payloadMessages,
+        task,
+        model: CQL_BYOK_PINNED_MODELS[0],
+        reasoningEffort: 'high',
+        temperature,
+        maxTokens,
+        jsonMode,
+        tools,
+        signal,
+        fetchImpl,
+        timeoutMs: 90_000,
+        _isFallbackAttempt: true,
+      });
+    }
 
     if (status === 503) {
       return {
@@ -773,7 +801,24 @@ export async function callCqlByok({
     };
   } catch (err) {
     const latencyMs = Math.max(1, Date.now() - startedAt);
-    const aborted = err?.name === 'AbortError';
+    const aborted = err?.name === 'AbortError' || err?.name === 'TimeoutError';
+    if (aborted && timedOutByInternalTimer && official && isDeepModel && !_isFallbackAttempt && !signal?.aborted) {
+      return callCqlByok({
+        config,
+        messages: payloadMessages,
+        task,
+        model: CQL_BYOK_PINNED_MODELS[0],
+        reasoningEffort: 'high',
+        temperature,
+        maxTokens,
+        jsonMode,
+        tools,
+        signal,
+        fetchImpl,
+        timeoutMs: 90_000,
+        _isFallbackAttempt: true,
+      });
+    }
     const invalidHeader = /ISO-8859-1|invalid.*header/i.test(String(err?.message ?? ''));
     return {
       ok: false,

@@ -14,6 +14,8 @@ import {
   stripThinkingAndFences,
 } from './cql-provider.mjs';
 import { fetchClinicalKnowledgeContext, screenAllergiesLocally } from './dkg-rag.mjs';
+import { buildGroundingTraceAllowlist, validateGroundedClinicalOutput } from './clinical-output-validator.mjs';
+import { scrubTextForAi } from './ai-clinical.mjs';
 import { scanPublicModePii } from './pii-guard.mjs';
 
 const ALLOWED_ROLES = new Set(['system', 'user', 'assistant']);
@@ -29,7 +31,25 @@ function cleanStr(v, max = 500) {
 function isLikelyClinicalPrompt(text) {
   const s = String(text || '').toLowerCase();
   if (s.length < 6) return false;
-  return /\b(?:dose|posologie|clcr|dfge|egfr|crcl|r[eé]nal|h[eé]patique|interaction|allergie|p[eé]nicilline|b[eê]ta-?lactame|grossesse|allaitement|p[eé]diatri|pl\s*67|loi\s*31|inesss|opq|ramq|facturation|code\s+d['’]acte|prolongation|ajustement|substitu|vaccin|piq|shingrix|zona|cystite|uti|urinaire|sinusite|otite|pharyngite|cou|contraception|apixaban|warfarine|rni|inr|metformine|statine|antibiotique|cortico|asthme|diab[eè]te|hta|hypertension|antiviral|valacyclovir|nitrofuranto|amoxicilline|effets?\s+secondaires?|contre-?indication|protocole|ligne\s+directrice|guideline)\b/i.test(s);
+  return /\b(?:dose|posologie|clcr|dfge|egfr|crcl|r[eé]nal|h[eé]patique|interaction|allergie|p[eé]nicilline|b[eê]ta-?lactame|c[eé]falex|cephalex|grossesse|allaitement|p[eé]diatri|pl\s*67|loi\s*31|loi\s*67|inesss|opq|ramq|facturation|r[eè]gle\s*\d+|code\s+d['’]acte|prolongation|ajustement|substitu|vaccin|piq|shingrix|zona|cystite|uti|urinaire|sinusite|otite|pharyngite|strep|cou|contraception|apixaban|eliquis|warfarine|rni|inr|metformine|statine|antibiotique|cortico|asthme|mpoc|diab[eè]te|ozempic|hta|hypertension|antiviral|paxlovid|valacyclovir|nitrofuranto|amoxicilline|doxycycline|sadmans|chum-?\d*|optilab|rappel|din\b|migraine|goutte|acn[eé]|ecz[eé]ma|rgo|reflux|voyage|effets?\s+secondaires?|contre-?indication|protocole|ligne\s+directrice|guideline)\b/i.test(s);
+}
+
+async function deriveChatCacheKey(model, messages, salt = '') {
+  try {
+    const subtle = globalThis?.crypto?.subtle;
+    if (!subtle || typeof TextEncoder !== 'function') return null;
+    const sys = (Array.isArray(messages) ? messages : [])
+      .filter((m) => m && m.role === 'system' && typeof m.content === 'string')
+      .map((m) => m.content.trim())
+      .filter(Boolean)
+      .join('\n');
+    if (!sys) return null;
+    const seed = `ps-chat-v1${salt ? `|${salt}` : ''}|${String(model || '')}|${sys.slice(0, 4096)}`;
+    const digest = await subtle.digest('SHA-256', new TextEncoder().encode(seed));
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -97,6 +117,7 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
   let clinicalReferences = [];
   let allergyScreening = null;
   let ragContextBlock = '';
+  let dkgResult = null;
 
   if (wantClinicalRag) {
     const allergies = Array.isArray(body.allergies) ? body.allergies.slice(0, 8) : [];
@@ -113,7 +134,7 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
       const dkg = await fetchClinicalKnowledgeContext({
         task: 'evaluation',
         scrubbed: {
-          motif: latestUserText.slice(0, 320),
+          motif: scrubTextForAi(latestUserText, 320, []),
           allergies,
           medications,
           locale: language,
@@ -122,8 +143,12 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
         fetchImpl,
         timeoutMs: 4500,
       });
+      dkgResult = dkg;
       if (dkg?.promptBlock) {
-        ragContextBlock = String(dkg.promptBlock).slice(0, 5000);
+        const serialized = typeof dkg.promptBlock === 'string'
+          ? dkg.promptBlock
+          : JSON.stringify(dkg.promptBlock);
+        ragContextBlock = serialized.slice(0, 5000);
       }
       if (Array.isArray(dkg?.citations) && dkg.citations.length > 0) {
         clinicalReferences = dkg.citations.slice(0, 8).map((c) => ({
@@ -140,26 +165,38 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
     }
   }
 
-  const outboundMessages = sanitizedMessages.map((m) => ({ ...m }));
+  // Defense-in-depth scrubbing on user turns + keep system prompt static for CQL KV prefix caching
+  // by attaching per-turn RAG context to the latest user message instead of mutating the system prompt.
+  const outboundMessages = sanitizedMessages.map((m) => ({
+    role: m.role,
+    content: m.role === 'user' ? (scrubTextForAi(m.content, MAX_TURN_CHARS, []) || m.content) : m.content,
+  }));
   if (ragContextBlock || allergyScreening?.alerts?.length) {
     const extraBlocks = [];
     if (ragContextBlock) {
-      extraBlocks.push(`RÉFÉRENCES CLINIQUES QUÉBEC (DKG / OPQ / INESSS / RAMQ — VÉRIFIER À LA SOURCE) :\n${ragContextBlock}`);
+      extraBlocks.push(`RÉFÉRENCES CLINIQUES QUÉBEC (DKG / OPQ / INESSS / RAMQ — VÉRIFIER À LA SOURCE ; ne jamais fusionner practiceNotes anecdotiques avec les règles officielles) :\n${ragContextBlock}`);
     }
     if (allergyScreening?.alerts?.length) {
       extraBlocks.push(`ALERTES ALLERGIES LOCALES (INESSS 2025) :\n${allergyScreening.alerts.map((a) => `- ${a.message}`).join('\n')}`);
     }
-    const sysIdx = outboundMessages.findIndex((m) => m.role === 'system');
-    if (sysIdx >= 0) {
-      outboundMessages[sysIdx] = {
-        role: 'system',
-        content: `${outboundMessages[sysIdx].content}\n\n${extraBlocks.join('\n\n')}`,
+    let lastUserIdx = -1;
+    for (let i = outboundMessages.length - 1; i >= 0; i -= 1) {
+      if (outboundMessages[i].role === 'user') {
+        lastUserIdx = i;
+        break;
+      }
+    }
+    if (lastUserIdx >= 0) {
+      outboundMessages[lastUserIdx] = {
+        role: 'user',
+        content: `${outboundMessages[lastUserIdx].content}\n\n${extraBlocks.join('\n\n')}`,
       };
     } else {
-      outboundMessages.unshift({ role: 'system', content: extraBlocks.join('\n\n') });
+      outboundMessages.push({ role: 'user', content: extraBlocks.join('\n\n') });
     }
   }
 
+  const promptCacheKey = await deriveChatCacheKey(model, outboundMessages, cfg.cacheScopeSalt);
   const res = await invokeCqlChatCompletion({
     env,
     messages: outboundMessages,
@@ -168,7 +205,8 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
     temperature,
     maxTokens: Math.min(4096, cfg.maxTokensComplex || 4096),
     jsonMode: false,
-    timeoutMs: reasoningEffort === 'high' || reasoningEffort === 'xhigh'
+    ...(promptCacheKey ? { promptCacheKey } : {}),
+    timeoutMs: model === 'DeepSeek-V4.1-Flash-1214' || reasoningEffort === 'high' || reasoningEffort === 'xhigh'
       ? cfg.deepTimeoutMs
       : cfg.requestTimeoutMs,
     fetchImpl,
@@ -208,7 +246,23 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
     });
   }
 
-  const cleanText = stripThinkingAndFences(res.text || '');
+  const rawCleanText = stripThinkingAndFences(res.text || '');
+  let finalText = rawCleanText;
+  let groundingValidation = null;
+  if (wantClinicalRag && rawCleanText) {
+    const allowlist = buildGroundingTraceAllowlist({
+      mcpTrace: dkgResult?.mcpTrace ?? null,
+      dkgPromptBlock: dkgResult?.promptBlock ?? null,
+      scrubbed: { motif: latestUserText, locale: language },
+    });
+    const validated = validateGroundedClinicalOutput(rawCleanText, allowlist, { locale: language });
+    finalText = validated.text;
+    groundingValidation = {
+      unverifiedCount: validated.unverifiedItems.length,
+      unverifiedItems: validated.unverifiedItems,
+      injectedSafetyNotices: validated.injectedSafetyNotices,
+    };
+  }
 
   return {
     ok: true,
@@ -217,9 +271,10 @@ export async function chatClinicalAssistant(body, { env = null, fetchImpl = fetc
     region: CQL_REGION,
     model: res.model || model,
     reasoningEffort,
-    text: cleanText,
+    text: finalText,
     clinicalReferences,
     allergyScreening,
+    ...(groundingValidation ? { groundingValidation } : {}),
     tokenUsage: res.tokenUsage || null,
     latencyMs: res.latencyMs || 0,
   };

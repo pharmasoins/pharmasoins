@@ -21,7 +21,12 @@ import { USAGE_METRICS, bindWaitUntil, recordUsageCount } from '../../../cloudfl
 
 const MAX_BODY_BYTES = 32 * 1024;
 
-const ALLOWED_FIELDS = ['sourceLocale', 'targetLocale', 'motif', 'dynamicQa', 'clinicalTexts'];
+const ALLOWED_FIELDS = [
+  'sourceLocale', 'targetLocale', 'motif', 'allergies', 'intolerances', 'smoking', 'alcohol',
+  'otherPharmacy', 'medsChanged', 'otcNatural', 'onset', 'course', 'location', 'tried',
+  'associated', 'dynamicQa', 'clinicalTexts', 'pharmacistClarification',
+  'includeSubjectiveSummary',
+];
 const PII_FIELDS = new Set([
   'name', 'firstname', 'lastname', 'fullname', 'ramq', 'phone', 'email', 'address',
   'postalcode', 'dob', 'dateofbirth', 'birthdate', 'photoattachment',

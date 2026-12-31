@@ -281,7 +281,24 @@ test('Action validator blocks destructive/unauthorized actions and stages valid 
   assert.equal(offlinePlan.plan?.actions?.length, 1);
 });
 
-test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-origin, and routes to CQL Canada', async () => {
+test('/api/ai/chat fails closed by default (no free demo/intermediary chat), validates PII/origin when explicitly enabled, and never leaks [object Object] RAG', async () => {
+  // 0. Default fail-closed: disabled unless ALLOW_HOSTED_ASSISTANT_CHAT='true' (self-hosted Mode 3 opt-in only).
+  const disabledRes = await onAiChat({
+    request: new Request('https://pharmasoins.ca/api/ai/chat', {
+      method: 'POST',
+      headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'Bonjour' }] }),
+    }),
+    env: { CQL_API_KEY: 'cql-test-key' },
+  });
+  assert.equal(disabledRes.status, 403);
+  const disabledJson = await disabledRes.json();
+  assert.equal(disabledJson.code, 'assistant-chat-disabled');
+
+  // Client AI Assistant view MUST NEVER call /api/ai/chat (neither in Demo mode nor in Actif mode).
+  const viewSrc = await fs.readFile(path.resolve('site/ai-assistant-view.js'), 'utf8');
+  assert.doesNotMatch(viewSrc, /['"]\/api\/ai\/chat['"]/, 'site/ai-assistant-view.js must never call /api/ai/chat');
+
   // 1. Unconfigured local server returns graceful cql-not-configured.
   const unconf = await chatClinicalAssistant(
     { messages: [{ role: 'user', content: 'Résume mes suivis.' }], model: 'Digby-Dart-1', reasoningEffort: 'low' },
@@ -300,13 +317,13 @@ test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-o
         messages: [{ role: 'user', content: 'Patient NAM PELC85541201, tél 514-555-0199' }],
       }),
     }),
-    env: { CQL_API_KEY: 'cql-test-key' },
+    env: { CQL_API_KEY: 'cql-test-key', ALLOW_HOSTED_ASSISTANT_CHAT: 'true' },
   });
   assert.equal(piiRes.status, 400);
   const piiJson = await piiRes.json();
   assert.equal(piiJson.code, 'pii-detected');
 
-  // 3. Valid model + reasoningEffort override forwarded to direct.api.cql.ca.
+  // 3. Valid model + reasoningEffort override forwarded to direct.api.cql.ca with prompt_cache_key.
   let seenBody = null;
   const okRes = await onAiChat({
     request: new Request('https://pharmasoins.ca/api/ai/chat', {
@@ -323,7 +340,7 @@ test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-o
         ],
       }),
     }),
-    env: { CQL_API_KEY: 'cql-test-key' },
+    env: { CQL_API_KEY: 'cql-test-key', ALLOW_HOSTED_ASSISTANT_CHAT: 'true' },
     fetchImpl: async (url, init) => {
       assert.equal(String(url), 'https://direct.api.cql.ca/v1/chat/completions');
       seenBody = JSON.parse(init.body);
@@ -341,6 +358,7 @@ test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-o
   assert.equal(okJson.reasoningEffort, 'xhigh');
   assert.equal(seenBody.model, 'DeepSeek-V4.1-Flash-1214');
   assert.equal(seenBody.reasoning_effort, 'xhigh');
+  assert.match(seenBody.prompt_cache_key || '', /^[a-f0-9]{16,64}$/);
 
   // 4. Security guards: reject cross-origin, GET, legacy BYOK headers, and vision images.
   const crossRes = await onAiChat({
@@ -349,13 +367,13 @@ test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-o
       headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
       body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }),
     }),
-    env: {},
+    env: { ALLOW_HOSTED_ASSISTANT_CHAT: 'true' },
   });
   assert.equal(crossRes.status, 403);
 
   const getRes = await onAiChat({
     request: new Request('https://pharmasoins.ca/api/ai/chat', { method: 'GET' }),
-    env: {},
+    env: { ALLOW_HOSTED_ASSISTANT_CHAT: 'true' },
   });
   assert.equal(getRes.status, 405);
 
@@ -365,7 +383,7 @@ test('/api/ai/chat validates model/reasoningEffort, rejects direct PII & cross-o
       headers: { origin: 'https://pharmasoins.ca', 'content-type': 'application/json' },
       body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }], images: ['data:image/png;base64,AA=='] }),
     }),
-    env: {},
+    env: { ALLOW_HOSTED_ASSISTANT_CHAT: 'true' },
   });
   assert.equal(imgRes.status, 403);
 

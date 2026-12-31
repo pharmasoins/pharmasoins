@@ -16,7 +16,6 @@ import {
   buildAssistantSystemPrompt,
   buildOfflineAssistantReply,
   executeApprovedActions,
-  isLikelyClinicalQuestion,
   parseAndValidateActionPlan,
 } from './ai-assistant-tools.js';
 import {
@@ -1584,22 +1583,45 @@ export function mountAiAssistantView(container, options = {}) {
           ? 'Ask clinical questions, summarize or clean up follow-ups, or drop local PDFs/documents with +.'
           : 'Posez vos questions cliniques, résumez ou nettoyez vos suivis, ou joignez des documents locaux avec +.'),
       );
-      const grid = el('div', 'assistant-welcome-grid');
-      for (const sp of STARTER_PROMPTS) {
-        const card = el('button', 'assistant-starter-card');
-        card.type = 'button';
-        card.dataset.starterId = sp.id;
-        card.append(
-          el('strong', '', en ? sp.enTitle : sp.frTitle),
-          el('span', 'small muted', en ? sp.enPrompt : sp.frPrompt),
+      if (!hasDirectAssistantProvider()) {
+        const notice = el('div', 'assistant-rejected-box');
+        notice.id = 'assistant-direct-required-banner';
+        notice.setAttribute('role', 'status');
+        notice.append(
+          el('strong', '', en
+            ? 'AI Assistant requires your own direct AI connection (disabled in free Demo mode)'
+            : 'L’Assistant IA exige votre propre connexion IA directe (désactivé en mode démo gratuit)'),
+          el('p', 'small muted', en
+            ? 'To protect patient privacy (Law 25 / LRSSS) and avoid free-relay abuse, AI Assistant never sends data to Pharmasoins servers (api.pharmasoins.ca). Connect your own CQL Canada key (direct.api.cql.ca), a local server (Ollama / LM Studio), or a self-hosted server in Settings.'
+            : 'Pour protéger la confidentialité des dossiers (Loi 25 / LRSSS) et éviter toute transmission aux serveurs Pharmasoins, l’Assistant IA n’utilise jamais le relais public (api.pharmasoins.ca). Connectez votre propre clé CQL Canada (direct.api.cql.ca) ou un serveur local (Ollama / LM Studio) dans Paramètres.'),
         );
-        card.addEventListener('click', () => {
-          void sendPrompt(en ? sp.enPrompt : sp.frPrompt);
-        });
-        grid.append(card);
+        if (typeof options.onOpenAiSettings === 'function') {
+          const cfgBtn = el('button', 'primary compact-btn', en ? 'Configure my AI (Settings)' : 'Configurer mon IA (Paramètres)');
+          cfgBtn.type = 'button';
+          cfgBtn.id = 'assistant-open-settings-btn';
+          cfgBtn.addEventListener('click', () => { options.onOpenAiSettings?.(); });
+          notice.append(cfgBtn);
+        }
+        welcome.append(notice);
+      } else {
+        const grid = el('div', 'assistant-welcome-grid');
+        for (const sp of STARTER_PROMPTS) {
+          const card = el('button', 'assistant-starter-card');
+          card.type = 'button';
+          card.dataset.starterId = sp.id;
+          card.append(
+            el('strong', '', en ? sp.enTitle : sp.frTitle),
+            el('span', 'small muted', en ? sp.enPrompt : sp.frPrompt),
+          );
+          card.addEventListener('click', () => {
+            void sendPrompt(en ? sp.enPrompt : sp.frPrompt);
+          });
+          grid.append(card);
+        }
+        welcome.append(grid);
       }
-      welcome.append(grid);
       host.replaceChildren(welcome);
+      syncComposerDirectGate();
       updateScrollBottom();
       return;
     }
@@ -1794,28 +1816,68 @@ export function mountAiAssistantView(container, options = {}) {
     updateScrollBottom();
   }
 
+  function hasDirectAssistantProvider() {
+    const byok = options.getByokConfig?.();
+    if (prefs.provider === 'local' && Boolean(prefs.localModel || byok?.localEnabled)) return true;
+    if (byok?.cqlEnabled && byok?.cqlApiKey) return true;
+    if (options.getSelfHostedConfig?.()) return true;
+    return false;
+  }
+
+  function syncComposerDirectGate() {
+    const directReady = hasDirectAssistantProvider();
+    const en = isEn();
+    const input = q('assistant-composer-input');
+    const sendBtn = q('assistant-send-btn');
+    if (input && !busy) {
+      input.disabled = !directReady;
+      if (!directReady) {
+        input.placeholder = en
+          ? 'Connect your own CQL Canada key or Local AI in Settings to use AI Assistant…'
+          : 'Connectez votre clé CQL Canada ou une IA locale dans Paramètres pour activer l’Assistant IA…';
+      } else {
+        input.placeholder = en
+          ? 'Ask anything about your clinical work or follow-ups…'
+          : 'Posez une question clinique ou opérationnelle…';
+      }
+    }
+    if (sendBtn && !busy) {
+      sendBtn.disabled = !directReady;
+    }
+  }
+
   function setBusyState(nextBusy) {
     busy = nextBusy;
+    const directReady = hasDirectAssistantProvider();
     const sendBtn = q('assistant-send-btn');
     const stopBtn = q('assistant-stop-btn');
     const input = q('assistant-composer-input');
-    if (sendBtn) sendBtn.hidden = busy;
+    if (sendBtn) {
+      sendBtn.hidden = busy;
+      sendBtn.disabled = busy || !directReady;
+    }
     if (stopBtn) stopBtn.hidden = !busy;
-    if (input) input.disabled = busy;
+    if (input) input.disabled = busy || !directReady;
   }
 
-  async function callConnectedModel({ outboundMessages, latestScrubbedUserText, language, signal }) {
+  // Zero-Intermediary Invariant: AI Assistant NEVER calls Pharmasoins hosted API (/api/ai/chat).
+  // Free demo relay is disabled, and in real-patient mode patient data must never touch api.pharmasoins.ca.
+  // Only pharmacy-controlled direct connections are allowed: Local AI (localhost), Mode 2 CQL BYOK
+  // (browser -> direct.api.cql.ca), or pharmacy Self-Hosted OpenAI.
+  async function callConnectedModel({ outboundMessages, signal }) {
     const byok = options.getByokConfig?.();
+    const selfHosted = options.getSelfHostedConfig?.();
 
     if (prefs.provider === 'local') {
       const localVariant = LOCAL_THINKING_LEVELS.find((v) => v.id === prefs.localVariant) || LOCAL_THINKING_LEVELS[0];
-      if (!prefs.localModel) {
-        return { ok: false, fallbackReason: isEn() ? 'No local model selected' : 'Aucun modèle local sélectionné' };
+      const targetModel = prefs.localModel || byok?.localModel || '';
+      if (!targetModel) {
+        return { ok: false, unconfigured: true, fallbackReason: isEn() ? 'No local model selected' : 'Aucun modèle local sélectionné' };
       }
       const res = await options.callLocalByok?.({
-        config: { ...(byok || {}), localModel: prefs.localModel },
+        config: { ...(byok || {}), localModel: targetModel },
         messages: outboundMessages,
-        model: prefs.localModel,
+        model: targetModel,
         temperature: localVariant.temp,
         maxTokens: 4096,
         jsonMode: false,
@@ -1826,10 +1888,10 @@ export function mountAiAssistantView(container, options = {}) {
           ok: true,
           text: res.text || '',
           reasoning: res.reasoning || '',
-          model: res.model || prefs.localModel,
+          model: res.model || targetModel,
           variant: localVariant.id,
           providerKey: 'local',
-          providerLabel: isEn() ? 'Local server' : 'Serveur local',
+          providerLabel: isEn() ? 'Local server (offline)' : 'Serveur local (hors ligne)',
           promptTokens: res.usage?.prompt_tokens || 0,
           cachedTokens: 0,
           completionTokens: res.usage?.completion_tokens || 0,
@@ -1848,6 +1910,7 @@ export function mountAiAssistantView(container, options = {}) {
     if (byok?.cqlEnabled && byok?.cqlApiKey) {
       const res = await options.callCqlByok?.({
         config: byok,
+        task: 'assistant-chat',
         messages: outboundMessages,
         model: prefs.cqlModel,
         reasoningEffort: prefs.cqlVariant,
@@ -1864,7 +1927,7 @@ export function mountAiAssistantView(container, options = {}) {
           model: res.model || prefs.cqlModel,
           variant: prefs.cqlVariant,
           providerKey: 'cql-byok',
-          providerLabel: 'CQL BYOK (CA-BC ZDR)',
+          providerLabel: 'CQL BYOK (direct.api.cql.ca · CA-BC ZDR)',
           promptTokens: res.tokenCounts?.promptTokens || res.usage?.prompt_tokens || 0,
           cachedTokens: res.tokenCounts?.cachedTokens || 0,
           completionTokens: res.tokenCounts?.completionTokens || res.usage?.completion_tokens || 0,
@@ -1880,51 +1943,46 @@ export function mountAiAssistantView(container, options = {}) {
       };
     }
 
-    try {
-      const fetchAi = options.fetchAiWithTimeout || fetch;
-      const response = await fetchAi('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          messages: outboundMessages,
-          model: prefs.cqlModel,
-          reasoningEffort: prefs.cqlVariant,
-          language,
-          includeClinicalRag: isLikelyClinicalQuestion(latestScrubbedUserText),
-        }),
+    if (selfHosted && typeof options.callSelfHostedOpenAi === 'function') {
+      const res = await options.callSelfHostedOpenAi({
+        config: selfHosted,
+        messages: outboundMessages,
+        temperature: 0.15,
+        maxTokens: 4096,
+        jsonMode: false,
         signal,
       });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data?.ok) {
+      if (res?.ok) {
         return {
           ok: true,
-          text: data.text || '',
+          text: res.text || res.rawText || '',
           reasoning: '',
-          model: data.model || prefs.cqlModel,
-          variant: data.reasoningEffort || prefs.cqlVariant,
-          providerKey: 'cql',
-          providerLabel: 'CQL Canada (ZDR)',
-          promptTokens: data.tokenUsage?.promptTokens || 0,
-          cachedTokens: data.tokenUsage?.cachedTokens || 0,
-          completionTokens: data.tokenUsage?.completionTokens || 0,
-          latencyMs: data.latencyMs || 0,
-          clinicalReferences: Array.isArray(data.clinicalReferences) ? data.clinicalReferences : [],
-          allergyAlerts: Array.isArray(data.allergyScreening?.alerts) ? data.allergyScreening.alerts : [],
+          model: res.model || selfHosted.model || 'self-hosted',
+          variant: 'default',
+          providerKey: 'self-hosted',
+          providerLabel: isEn() ? 'Self-hosted server' : 'Serveur auto-hébergé',
+          promptTokens: res.usage?.prompt_tokens || 0,
+          cachedTokens: 0,
+          completionTokens: res.usage?.completion_tokens || 0,
+          latencyMs: res.latencyMs || 0,
+          clinicalReferences: [],
+          allergyAlerts: [],
         };
       }
       return {
         ok: false,
-        fallbackReason: data?.message || (data?.code === 'cql-not-configured'
-          ? (isEn() ? 'CQL key not configured locally' : 'Clé CQL non configurée localement')
-          : (isEn() ? 'CQL relay unavailable' : 'Relais CQL indisponible')),
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        aborted: err?.name === 'AbortError',
-        fallbackReason: isEn() ? 'AI server unreachable' : 'Serveur IA inaccessible',
+        aborted: res?.error === 'ABORTED',
+        fallbackReason: res?.message || (isEn() ? 'Self-hosted server unavailable' : 'Serveur auto-hébergé indisponible'),
       };
     }
+
+    return {
+      ok: false,
+      unconfigured: true,
+      fallbackReason: isEn()
+        ? 'AI Assistant requires your own CQL Canada key (direct.api.cql.ca) or Local AI — never routed through Pharmasoins servers.'
+        : 'L’Assistant IA exige votre propre clé CQL Canada (direct.api.cql.ca) ou une IA locale — aucun passage par les serveurs Pharmasoins.',
+    };
   }
 
   async function generateSmartSessionTitle(session, scrubbedPrompt, scrubbedReply, language) {
@@ -1942,11 +2000,12 @@ export function mountAiAssistantView(container, options = {}) {
     try {
       const byok = options.getByokConfig?.();
       let rawTitle = '';
-      if (prefs.provider === 'local' && prefs.localModel) {
+      if (prefs.provider === 'local' && (prefs.localModel || byok?.localModel)) {
+        const titleModel = prefs.localModel || byok?.localModel;
         const res = await options.callLocalByok?.({
-          config: { ...(byok || {}), localModel: prefs.localModel },
+          config: { ...(byok || {}), localModel: titleModel },
           messages: titleMessages,
-          model: prefs.localModel,
+          model: titleModel,
           temperature: 0.1,
           maxTokens: 32,
           jsonMode: false,
@@ -1958,7 +2017,7 @@ export function mountAiAssistantView(container, options = {}) {
             recordLocalUsage({
               sessionId: session.id,
               provider: 'local',
-              model: res.model || prefs.localModel,
+              model: res.model || titleModel,
               variant: 'title',
               promptTokens: res.usage?.prompt_tokens || 0,
               cachedTokens: 0,
@@ -1970,6 +2029,7 @@ export function mountAiAssistantView(container, options = {}) {
       } else if (byok?.cqlEnabled && byok?.cqlApiKey) {
         const res = await options.callCqlByok?.({
           config: byok,
+          task: 'assistant-title',
           messages: titleMessages,
           model: 'Digby-Dart-1',
           reasoningEffort: 'off',
@@ -1994,34 +2054,8 @@ export function mountAiAssistantView(container, options = {}) {
           }
         }
       } else {
-        const fetchAi = options.fetchAiWithTimeout || fetch;
-        const resp = await fetchAi('/api/ai/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            messages: titleMessages,
-            model: 'Digby-Dart-1',
-            reasoningEffort: 'off',
-            language,
-            includeClinicalRag: false,
-          }),
-        }, { timeoutMs: 12_000 });
-        const data = await resp.json().catch(() => null);
-        if (resp.ok && data?.ok) {
-          rawTitle = data.text || '';
-          if (data.tokenUsage?.promptTokens || data.tokenUsage?.completionTokens) {
-            recordLocalUsage({
-              sessionId: session.id,
-              provider: 'cql',
-              model: data.model || 'Digby-Dart-1',
-              variant: 'off',
-              promptTokens: data.tokenUsage?.promptTokens || 0,
-              cachedTokens: data.tokenUsage?.cachedTokens || 0,
-              completionTokens: data.tokenUsage?.completionTokens || 0,
-              latencyMs: data.latencyMs || 0,
-            });
-          }
-        }
+        // Zero-Intermediary Invariant: never call Pharmasoins /api/ai/chat for session titles.
+        return;
       }
 
       const cleaned = String(rawTitle || '')
@@ -2047,6 +2081,13 @@ export function mountAiAssistantView(container, options = {}) {
     const clean = String(rawText ?? '').trim();
     if (!clean || busy) return;
     const en = isEn();
+    if (!hasDirectAssistantProvider()) {
+      options.onStatus?.(en
+        ? 'AI Assistant requires your own CQL Canada key (direct.api.cql.ca) or Local AI in Settings — disabled in Demo mode.'
+        : 'L’Assistant IA exige votre propre clé CQL Canada (direct.api.cql.ca) ou une IA locale dans Paramètres — désactivé en mode démo.');
+      renderMessages();
+      return;
+    }
     const session = currentSession();
     const isFirstTurn = session.messages.length === 0;
     await refreshVaultContext();
@@ -2363,6 +2404,7 @@ export function mountAiAssistantView(container, options = {}) {
     renderSidebar();
     renderUsageWidget();
     renderMessages();
+    syncComposerDirectGate();
     void refreshCqlAccount();
     if (prefs.provider === 'local' && localModels.length === 0) {
       void probeLocalModels();

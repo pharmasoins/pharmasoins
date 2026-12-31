@@ -960,9 +960,10 @@ export async function generateEvaluationDraft(input = {}, { env = null, reasonin
     extra,
   });
 
-  if (aiReply && typeof aiReply.text === 'string' && aiReply.text.trim()) {
+  const coercedEvalText = coerceSoapDraftToString(aiReply?.text ?? '');
+  if (aiReply && coercedEvalText.trim()) {
     const resolvedTemplate = VALID_TEMPLATES.has(String(aiReply.template ?? '')) ? String(aiReply.template) : extra.template;
-    const scrubbedText = cleanMultiline(scrubMultilineText(aiReply.text, 4000, bannedTokens), 4000);
+    const scrubbedText = cleanMultiline(scrubMultilineText(coercedEvalText, 4000, bannedTokens), 4000);
     let formatted = formatStructuredClinicalNote(scrubbedText, resolvedTemplate);
     if ((resolvedTemplate === 'soap' || resolvedTemplate === 'soapier') && countSoapSections(formatted, resolvedTemplate) < 2) {
       formatted = formatStructuredClinicalNote(fallbackText, resolvedTemplate);
@@ -1150,8 +1151,11 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
   });
   const aiReply = aiRes?.data ?? null;
 
-  const hasAiReply = Boolean(aiReply) && ['patientSummary', 'finalizedNote', 'internalNotes']
-    .some((key) => typeof aiReply[key] === 'string' && aiReply[key].trim());
+  const coercedFinalizedNote = coerceSoapDraftToString(aiReply?.finalizedNote ?? '');
+  const hasAiReply = Boolean(aiReply) && (
+    Boolean(coercedFinalizedNote.trim())
+    || ['patientSummary', 'internalNotes'].some((key) => typeof aiReply[key] === 'string' && aiReply[key].trim())
+  );
   const patientTokenCtx = { sex: scrubbed.sex, ageBand: safeAgeBand(extra.metrics, scrubbed), locale: scrubbed.locale };
   const interventionAllowlist = buildGroundingTraceAllowlist({
     mcpTrace: dkgContext?.mcpTrace ?? null,
@@ -1163,7 +1167,7 @@ export async function generateInterventionDraft(input = {}, { env = null, reason
   if (hasAiReply) {
     const actType = VALID_ACT_TYPES.has(String(aiReply.actType ?? '').trim()) ? String(aiReply.actType).trim() : inferredAct;
     let finalizedNote = formatStructuredClinicalNote(
-      scrubMultilineText(aiReply.finalizedNote || finalizedFallback, 4000, bannedTokens),
+      scrubMultilineText(coercedFinalizedNote || finalizedFallback, 4000, bannedTokens),
       extra.template,
     );
     if ((extra.template === 'soap' || extra.template === 'soapier') && countSoapSections(finalizedNote, extra.template) < 2) {
@@ -1271,8 +1275,10 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
     `SUIVI : ${followUpLine}`,
   ].join('\n\n');
 
-  // Static byte-identical system prompt for CQL KV prefix caching.
-  const systemPrompt = 'Tu génères une note clinique finale télégraphique et concise (puces courtes, zéro remplissage) prête à copier-coller dans le logiciel de pharmacie québécois (documentationOnly=true). Utilise la référence naturelle `patientRef` (ex. « Patiente (55–59 ans) » ou « Patient », JAMAIS « [Patient] » entre crochets) sans JAMAIS inclure de nom, RAMQ, DDN exacte, téléphone, courriel ou adresse. Structure claire : MOTIF, PROFIL/SÉCURITÉ, ÉVALUATION, INTERVENTION, RÉCLAMABILITÉ PL 67 / RAMQ À VALIDER, SUIVI. Lorsque `dkgKnowledgeContext` est fourni, appuie le plan thérapeutique/suivi concret, la documentation requise et les critères de réclamabilité PL 67 sur les protocoles et arbres fournis sans mentionner d’outils internes. Réponds en JSON STRICT : { "finalNote": string }.';
+  // Static byte-identical system prompt per locale for CQL KV prefix caching.
+  const systemPrompt = scrubbed.locale === 'en'
+    ? 'You generate a concise, telegraphic final clinical note (short bullets, zero filler prose) ready to paste into a Quebec pharmacy software record (documentationOnly=true). Use the natural `patientRef` wording (e.g. "Female patient (55–59 yrs)" or "Patient", NEVER bracketed "[Patient]") and NEVER include name, RAMQ/NAM, exact DOB, phone, email, or address. Clear sections: REASON, PROFILE/SAFETY, ASSESSMENT, INTERVENTION, BILL 67 / RAMQ CLAIMABILITY TO VERIFY, FOLLOW-UP. When `dkgKnowledgeContext` is provided, anchor concrete treatment/follow-up plan, required documentation, and Bill 67 / RAMQ criteria in those Quebec protocols without mentioning internal tools. Never invent URLs, PMIDs, DINs, lab codes, or CAD fees absent from input or `dkgKnowledgeContext`. Include 911 for red flags / critical thresholds and 811 for non-urgent monitoring. Output STRICT JSON only: { "finalNote": string }.'
+    : 'Tu génères une note clinique finale télégraphique et concise (puces courtes, zéro remplissage) prête à copier-coller dans le logiciel de pharmacie québécois (documentationOnly=true). Utilise la référence naturelle `patientRef` (ex. « Patiente (55–59 ans) » ou « Patient », JAMAIS « [Patient] » entre crochets) sans JAMAIS inclure de nom, RAMQ, DDN exacte, téléphone, courriel ou adresse. Structure claire : MOTIF, PROFIL/SÉCURITÉ, ÉVALUATION, INTERVENTION, RÉCLAMABILITÉ PL 67 / RAMQ À VALIDER, SUIVI. Lorsque `dkgKnowledgeContext` est fourni, appuie le plan thérapeutique/suivi concret, la documentation requise et les critères de réclamabilité PL 67 sur les protocoles et arbres fournis sans mentionner d’outils internes. N’invente aucune URL, PMID, DIN, code de labo ni tarif RAMQ ($) absent des données fournies ou de `dkgKnowledgeContext`. Inclus le 911 pour tout drapeau rouge/seuil critique et le 811 pour la surveillance non urgente. Réponds en JSON STRICT : { "finalNote": string }.';
 
   const aiRes = await invokeClinicalAi({
     env,
@@ -1301,8 +1307,21 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
   });
   const aiReply = aiRes?.data ?? null;
   const docTokenCtx = { sex: scrubbed.sex, ageBand: docAgeBand, locale: scrubbed.locale };
+  const coercedFinalNote = coerceSoapDraftToString(aiReply?.finalNote ?? '');
 
-  if (aiReply && typeof aiReply.finalNote === 'string' && aiReply.finalNote.trim()) {
+  if (aiReply && coercedFinalNote.trim()) {
+    const rawNaturalNote = replaceBracketedPatientTokens(
+      stripInternalRagMentions(cleanMultiline(scrubTextForAi(coercedFinalNote, 6000, bannedTokens), 6000), scrubbed.locale) || fallbackNote,
+      docTokenCtx,
+    );
+    const docAllowlist = buildGroundingTraceAllowlist({
+      mcpTrace: dkgContext?.mcpTrace ?? null,
+      dkgPromptBlock: dkgContext?.promptBlock ?? null,
+      aqppCandidates: aqppTop ? [aqppTop] : [],
+      scrubbed,
+      extra,
+    });
+    const validatedDoc = validateGroundedClinicalOutput(rawNaturalNote, docAllowlist, { locale: scrubbed.locale });
     return {
       ok: true,
       documentationOnly: true,
@@ -1312,10 +1331,12 @@ export async function generateDocumentationDraft(input = {}, { env = null, reaso
       privacyNotice: AI_PRIVACY_NOTICE,
       ...aiUnavailableField(aiRes),
       ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
-      finalNote: replaceBracketedPatientTokens(
-        stripInternalRagMentions(cleanMultiline(scrubTextForAi(aiReply.finalNote, 6000, bannedTokens), 6000), scrubbed.locale) || fallbackNote,
-        docTokenCtx,
-      ),
+      finalNote: validatedDoc.text,
+      groundingValidation: {
+        unverifiedCount: validatedDoc.unverifiedItems.length,
+        unverifiedItems: validatedDoc.unverifiedItems,
+        injectedSafetyNotices: validatedDoc.injectedSafetyNotices,
+      },
     };
   }
 
@@ -2229,15 +2250,6 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
   try {
     const sourceLanguage = languageNameFor(sourceLocale);
     const targetLanguage = targetLocale === 'en' ? 'English' : 'French (Quebec)';
-    const diacriticHint = sourceLocale === 'vi'
-      ? ' In Vietnamese, patients frequently type without accents/diacritics (ASCII Vietnamese): reconstruct the intended accented Vietnamese words from clinical context BEFORE translating (e.g. "bi ho" = "bị ho" = "Toux", "dau hong" = "đau họng" = "Mal de gorge", "sot" = "sốt" = "Fièvre", "khong" = "không" = "Non", "3 ngay" = "3 ngày" = "3 jours", "thuoc ho" = "thuốc ho" = "sirop/médicament contre la toux").'
-      : ' If the patient omitted accents or diacritics in their language, reconstruct the intended words from clinical context before translating.';
-    const jsonShape = includeSubjectiveSummary
-      ? `{"motif": string, "dynamicQa": [{"index": number, "question": string, "answer": string}], "clinicalTexts": {${TRANSLATION_TEXT_KEYS.map((key) => `"${key}": string`).join(', ')}}, "subjectiveSummary": string}`
-      : `{"motif": string, "dynamicQa": [{"index": number, "question": string, "answer": string}], "clinicalTexts": {${TRANSLATION_TEXT_KEYS.map((key) => `"${key}": string`).join(', ')}}}`;
-    const summaryInstruction = includeSubjectiveSummary
-      ? ` Also synthesize "subjectiveSummary": 2 to 4 crisp clinical SOAP-Subjective sentences in ${targetLanguage} summarizing the translated primary reason, onset/character/intensity if present, pertinent positives, tried remedies/allergies, and a single concise phrase for negative screenings (never repeat "Non" or "No" for every item, never mention "Pharmasoins MCP" or "DKG clinique").`
-      : '';
     // Static byte-identical system prompt for CQL KV prefix caching (sourceLanguage/targetLanguage/includeSubjectiveSummary ride in user JSON).
     const systemPrompt = 'You are a professional medical translator for a Quebec community pharmacy. Read `sourceLocale`, `sourceLanguage`, `targetLocale`, `targetLanguage`, and `includeSubjectiveSummary` from the user JSON payload. Translate ONLY the supplied clinical text from `sourceLanguage` into `targetLanguage`. Patients frequently type without accents or diacritics (e.g. ASCII Vietnamese "Bi ho" = cough, "dau hong" = sore throat): infer the intended medical meaning first. Translate accurately, keep medication names, numbers, units and clinical meaning exact, and never add explanations or invent unrelated symptoms. Never include patient identifiers and never mention "Pharmasoins MCP" or "DKG clinique". Respond with STRICT JSON only containing the translated keys (`motif`, `dynamicQa`, `clinicalTexts`, and when `includeSubjectiveSummary` is true, also include `subjectiveSummary` as a concise 2-4 sentence plain-language summary of chief complaint, key positive findings, timeline, severity, and relevant tried items or allergies without repeating "Non"/"No" items).';
     const aiRes = await invokeClinicalAi({
@@ -2256,6 +2268,7 @@ export async function translateClinicalSummary(input = {}, { env = null, reasoni
             sourceLanguage,
             targetLocale,
             targetLanguage,
+            includeSubjectiveSummary,
             motif: remainingMotif,
             dynamicQa: remainingQa,
             clinicalTexts: remainingTexts,
@@ -2570,17 +2583,36 @@ export async function generateClinicalDocDraft(input = {}, { env = null, reasoni
     ...(tab === 'doctor' ? { noticeType: scrubField(rawCtx.noticeType || 'opinion', 40) } : {}),
   };
 
+  const dkgContext = await fetchClinicalKnowledgeContext({
+    env,
+    scrubbed: {
+      locale,
+      category: safeContext.category || 'consultation',
+      motif: [safeContext.reason, safeContext.assessment, safeContext.note].filter(Boolean).join(' — ').slice(0, 600),
+      medications: safeContext.medications ? safeContext.medications.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 12) : [],
+    },
+    extra: { evalNotes: safeContext.assessment, interventionNotes: safeContext.note },
+    task: 'documentation',
+    fetchImpl,
+  });
+
   const systemInstruction = buildClinicalDocAiInstruction(tab, locale);
   const aiRes = await invokeClinicalAi({
     env,
     task: 'clinical-doc',
-    reasoningEffort: reasoningMode === 'high' ? 'medium' : 'low',
-    thinkingLevel: 'LOW',
+    reasoningEffort: reasoningMode === 'high' ? 'high' : 'low',
+    userPreference: reasoningMode,
     fetchImpl,
     maxTokens: 1536,
     messages: [
       { role: 'system', content: systemInstruction },
-      { role: 'user', content: JSON.stringify(safeContext) },
+      {
+        role: 'user',
+        content: JSON.stringify({
+          ...safeContext,
+          ...(dkgContext?.promptBlock ? { dkgKnowledgeContext: dkgContext.promptBlock } : {}),
+        }),
+      },
     ],
   });
 
@@ -2609,6 +2641,25 @@ export async function generateClinicalDocDraft(input = {}, { env = null, reasoni
     };
   }
 
+  const docAllowlist = buildGroundingTraceAllowlist({
+    mcpTrace: dkgContext?.mcpTrace ?? null,
+    dkgPromptBlock: dkgContext?.promptBlock ?? null,
+    scrubbed: { motif: safeContext.reason, locale },
+    extra: safeContext,
+  });
+  const unverifiedItems = [];
+  const injectedSafetyNotices = [];
+  const validateDocText = (txt, enforceEmergency = false) => {
+    if (!txt) return txt;
+    const v = validateGroundedClinicalOutput(txt, docAllowlist, {
+      locale,
+      enforceEmergencyNotice: enforceEmergency,
+    });
+    unverifiedItems.push(...v.unverifiedItems);
+    injectedSafetyNotices.push(...v.injectedSafetyNotices);
+    return v.text;
+  };
+
   let cleaned = null;
   if (tab === 'lab') {
     cleaned = {
@@ -2616,21 +2667,21 @@ export async function generateClinicalDocDraft(input = {}, { env = null, reasoni
       fasting: Boolean(aiData.fasting),
       trough: Boolean(aiData.trough),
       urgent: Boolean(aiData.urgent),
-      indication: scrubField(aiData.indication, 300),
-      otherTests: scrubField(aiData.otherTests, 240),
+      indication: validateDocText(scrubField(aiData.indication, 300), false),
+      otherTests: validateDocText(scrubField(aiData.otherTests, 240), false),
     };
   } else if (tab === 'doctor') {
     cleaned = {
-      subject: scrubField(aiData.subject, 180),
-      body: scrubField(aiData.body, 2400),
-      followUp: scrubField(aiData.followUp, 260),
+      subject: validateDocText(scrubField(aiData.subject, 180), false),
+      body: validateDocText(scrubField(aiData.body, 2400), false),
+      followUp: validateDocText(scrubField(aiData.followUp, 260), false),
     };
   } else {
     cleaned = {
-      summary: scrubField(aiData.summary, 800),
-      howToTake: scrubField(aiData.howToTake, 1200),
-      whatToExpect: scrubField(aiData.whatToExpect, 800),
-      redFlags: scrubField(aiData.redFlags, 800),
+      summary: validateDocText(scrubField(aiData.summary, 800), false),
+      howToTake: validateDocText(scrubField(aiData.howToTake, 1200), false),
+      whatToExpect: validateDocText(scrubField(aiData.whatToExpect, 800), false),
+      redFlags: validateDocText(scrubField(aiData.redFlags, 800), true),
     };
   }
 
@@ -2643,6 +2694,12 @@ export async function generateClinicalDocDraft(input = {}, { env = null, reasoni
     model: aiRes.model,
     aiMeta: aiRes.aiMeta,
     privacyNotice: AI_PRIVACY_NOTICE,
+    groundingValidation: {
+      unverifiedCount: unverifiedItems.length,
+      unverifiedItems,
+      injectedSafetyNotices,
+    },
+    ...(dkgContext?.knowledgeMeta ? { knowledgeMeta: dkgContext.knowledgeMeta } : {}),
   };
 }
 
@@ -2861,8 +2918,9 @@ export async function generateFollowUpSoapDraft(input = {}, { env = null, reason
   }
 
   const aiReply = aiRes?.data && isObj(aiRes.data) ? aiRes.data : null;
-  const rawAiSoap = typeof aiReply?.soapNote === 'string' && aiReply.soapNote.trim()
-    ? cleanMultiline(scrubMultilineText(aiReply.soapNote, 20_000, bannedTokens), 20_000)
+  const coercedFuSoap = coerceSoapDraftToString(aiReply?.soapNote ?? '');
+  const rawAiSoap = coercedFuSoap.trim()
+    ? cleanMultiline(scrubMultilineText(coercedFuSoap, 20_000, bannedTokens), 20_000)
     : '';
   const naturalFuSoap = replaceBracketedPatientTokens(
     rawAiSoap
@@ -2881,7 +2939,9 @@ export async function generateFollowUpSoapDraft(input = {}, { env = null, reason
   const validatedFu = validateGroundedClinicalOutput(naturalFuSoap, fuAllowlist, { locale });
   const soapNote = validatedFu.text;
 
-  const dkgRefs = Array.isArray(dkgContext?.references) ? dkgContext.references : [];
+  const dkgRefs = Array.isArray(dkgContext?.references)
+    ? dkgContext.references
+    : (Array.isArray(dkgContext?.citations) ? dkgContext.citations : []);
   const mergedRefs = [...dkgRefs, ...catalogRefs]
     .filter((r) => r && (r.title || r.label))
     .slice(0, 6)

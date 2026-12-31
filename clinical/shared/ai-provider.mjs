@@ -746,9 +746,16 @@ export async function invokeClinicalAi({
 
     if (jsonMode && (!data || res.finishReason === 'length')) {
       const retryMaxTokens = Math.min(8192, Math.max(routing.maxTokens + 512, routing.maxTokens * 2));
+      const retryCacheKey = effectiveModel === routing.model
+        ? promptCacheKey
+        : await deriveZeroPhiPromptCacheKey(safeTask, effectiveModel, messages, cfg.cacheScopeSalt);
       const retryRes = await callAttempt({
         msgs: appendStrictJsonRetryInstruction(messages),
         maxTok: retryMaxTokens,
+        overrideModel: effectiveModel,
+        overrideEffort: effectiveEffort,
+        overrideCacheKey: retryCacheKey,
+        overrideTimeoutMs: effectiveModel === routing.model ? budgetMs : cfg.requestTimeoutMs,
       });
       if (retryRes?.ok) {
         totalLatencyMs = (totalLatencyMs || 0) + (retryRes.latencyMs || 0);

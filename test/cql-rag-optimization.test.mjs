@@ -31,7 +31,13 @@ import {
   CAPQ_NUMBER,
   validateGroundedClinicalOutput,
 } from '../clinical/shared/clinical-output-validator.mjs';
-import { coerceSoapDraftToString, generateFollowUpSoapDraft } from '../clinical/shared/ai-workflow-assist.mjs';
+import {
+  coerceSoapDraftToString,
+  generateClinicalDocDraft,
+  generateFollowUpSoapDraft,
+} from '../clinical/shared/ai-workflow-assist.mjs';
+import { chatClinicalAssistant } from '../clinical/shared/ai-chat.mjs';
+import { callCqlByok } from '../clinical/shared/byok-client.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -398,4 +404,112 @@ test('coerceSoapDraftToString converts structured JSON object soapDraft cleanly 
   assert.match(txt, /^A — Analyse :/m);
   assert.match(txt, /^P — Plan d’intervention :/m);
   assert.match(txt, /CHUM-106620/);
+});
+
+test('audit fixes: ai-chat serializes RAG as JSON (never [object Object]), clinical-doc uses high effort + grounding, and tableau.js blocks api.pharmasoins.ca in Actif mode', async () => {
+  // 1. ai-chat.mjs must serialize dkg.promptBlock as JSON in trailing user message (never [object Object]) and run grounding validation.
+  let seenChatBody = null;
+  const chatRes = await chatClinicalAssistant(
+    {
+      model: 'Digby-Dart-1',
+      reasoningEffort: 'low',
+      language: 'fr',
+      messages: [
+        { role: 'system', content: 'Système statique.' },
+        { role: 'user', content: 'Protocole SADMANS et code OPTiLAB CHUM-106620 ?' },
+      ],
+    },
+    {
+      env: { CQL_API_KEY: 'cql-test-key', PHARMASOINS_MCP_ORIGIN: 'http://127.0.0.1:27133' },
+      fetchImpl: async (url, init) => {
+        const u = String(url);
+        if (u.includes('/api/clinical-search')) {
+          return new Response(JSON.stringify({
+            ok: true,
+            matchedProtocols: [{ id: 'sadmans-sick-day', title: 'Règles SADMANS', matchedTerms: ['sadmans'], score: 90 }],
+            matchedLabRequisitions: [{ id: 'lab-bio', title: 'Biochimie', formNumbers: ['CHUM-106620'], score: 80 }],
+            citations: [{ id: 'cit-1', title: 'INESSS SADMANS', source: 'INESSS', url: 'https://www.inesss.qc.ca' }],
+          }), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        if (u.includes('/api/topics')) {
+          return new Response(JSON.stringify({ ok: true, topics: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        seenChatBody = JSON.parse(init.body);
+        return new Response(JSON.stringify({
+          model: 'Digby-Dart-1',
+          choices: [{ message: { content: 'Utiliser CHUM-106620 et voir https://fake.example/hallucinated.' } }],
+          usage: { prompt_tokens: 200, completion_tokens: 30, total_tokens: 230 },
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      },
+    },
+  );
+  assert.equal(chatRes.ok, true);
+  assert.equal(seenChatBody.messages[0].content, 'Système statique.', 'system prompt stays static for prefix caching');
+  assert.doesNotMatch(seenChatBody.messages[1].content, /\[object Object\]/);
+  assert.match(seenChatBody.messages[1].content, /CHUM-106620/);
+  assert.match(chatRes.text, /\[NON VÉRIFIÉ — HORS TRACE\]/);
+  assert.match(chatRes.text, /811/);
+
+  // 2. generateClinicalDocDraft honours high reasoning effort and validates unverified URLs.
+  let seenDocBody = null;
+  const docRes = await generateClinicalDocDraft(
+    {
+      tab: 'doctor',
+      locale: 'fr',
+      context: { reason: 'HTA', assessment: 'TA 168/98', note: 'Ajustement ramipril' },
+    },
+    {
+      env: { CQL_API_KEY: 'cql-test-key' },
+      reasoningMode: 'high',
+      fetchImpl: async (_url, init) => {
+        seenDocBody = JSON.parse(init.body);
+        return new Response(JSON.stringify({
+          model: 'Digby-Dart-1',
+          choices: [{ message: { content: JSON.stringify({ subject: 'Avis HTA', body: 'Voir https://hallucinated.example/ref', followUp: '2 sem' }) } }],
+          usage: { prompt_tokens: 150, completion_tokens: 40, total_tokens: 190 },
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      },
+    },
+  );
+  assert.equal(docRes.ok, true);
+  assert.equal(docRes.groundingValidation.unverifiedCount, 1);
+  assert.match(docRes.data.body, /\[NON VÉRIFIÉ — HORS TRACE\]/);
+  assert.ok(seenDocBody);
+
+  // 3. callCqlByok falls back from DeepSeek 504 timeout to Digby-Dart-1 high inside direct.api.cql.ca.
+  const byokCalls = [];
+  const byokFb = await callCqlByok({
+    config: { cqlEnabled: true, cqlApiKey: 'cql-key-123', cqlEndpoint: 'https://direct.api.cql.ca/v1', cqlClinicCacheSalt: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' },
+    task: 'analyze',
+    model: 'DeepSeek-V4.1-Flash-1214',
+    reasoningEffort: 'low',
+    messages: [{ role: 'user', content: 'test' }],
+    fetchImpl: async (url, init) => {
+      const b = JSON.parse(init.body);
+      byokCalls.push({ url: String(url), model: b.model, effort: b.reasoning_effort, cacheKey: b.prompt_cache_key });
+      if (b.model === 'DeepSeek-V4.1-Flash-1214') {
+        return new Response('', { status: 504 });
+      }
+      return new Response(JSON.stringify({
+        model: 'Digby-Dart-1',
+        choices: [{ message: { content: '{"ok":true}' } }],
+        usage: { prompt_tokens: 50, completion_tokens: 10 },
+      }), {
+        status: 200,
+        headers: { 'content-type': 'application/json', 'x-cql-serving-region': 'CA-BC', 'x-cql-capacity-class': 'cql-hardware' },
+      });
+    },
+  });
+  assert.equal(byokFb.ok, true);
+  assert.equal(byokCalls.length, 2);
+  assert.equal(byokCalls[0].model, 'DeepSeek-V4.1-Flash-1214');
+  assert.equal(byokCalls[1].model, 'Digby-Dart-1');
+  assert.equal(byokCalls[1].effort, 'high');
+  assert.match(byokCalls[0].cacheKey, /a1b2c3d4e5f60718293a4b5c6d7e8f90-analyze/);
+
+  // 4. Static zero-intermediary guardrails in site/tableau.js & site/ai-assistant-view.js.
+  const tableauSrc = fs.readFileSync(path.join(REPO_ROOT, 'site', 'tableau.js'), 'utf8');
+  assert.match(tableauSrc, /function isPharmasoinsHostedAiBlocked\(/);
+  assert.match(tableauSrc, /if \(isPharmasoinsHostedAiBlocked\(\) \|\| getActiveLocalByokConfig\(\)\) return null;/);
+  assert.doesNotMatch(tableauSrc, /localByok\.localAiModel/);
 });

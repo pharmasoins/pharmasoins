@@ -1,10 +1,10 @@
 // Pure zero-import browser helper for resolving the sovereign Pharmasoins AI proxy origin
-// (Oracle VPS ca-montreal-1: https://api.pharmasoins.ca, DNS-Only) and enforcing the 95 s
-// client timeout required for DeepSeek-V4.1-Flash-1214 reasoning completions.
+// (Oracle VPS ca-montreal-1: https://api.pharmasoins.ca, DNS-Only) and enforcing the 130 s
+// client timeout required for DeepSeek-V4.1-Flash-1214 reasoning + Digby timeout fallback.
 // Copied verbatim to /relay/v1/ai-endpoint.js by scripts/build-pages.mjs.
 
 export const DEFAULT_AI_PROXY_ORIGIN = 'https://api.pharmasoins.ca';
-export const AI_CLIENT_TIMEOUT_MS = 95_000;
+export const AI_CLIENT_TIMEOUT_MS = 130_000;
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 

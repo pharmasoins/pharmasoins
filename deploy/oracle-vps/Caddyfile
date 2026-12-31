@@ -35,8 +35,8 @@ api.pharmasoins.ca {
   reverse_proxy 127.0.0.1:8787 {
     flush_interval -1
     transport http {
-      read_timeout 120s
-      write_timeout 120s
+      read_timeout 135s
+      write_timeout 135s
     }
   }
 }

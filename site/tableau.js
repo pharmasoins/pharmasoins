@@ -9,7 +9,7 @@ import { BrowserOnlyAdapter, detectBrowserFileAccessInfo } from '/vault-adapters
 import { ageToFiveYearBand, scrubOutboundText, stripIdentifiersForInference } from '/relay/v1/privacy-pipeline.js';
 import { callSelfHostedOpenAi, classifyEndpointUrl, clearSelfHostedApiKey, clearSelfHostedConfig, normalizeBaseUrl, readSelfHostedConfig, saveSelfHostedConfig, testSelfHostedConnection } from '/relay/v1/self-hosted-openai-provider.js';
 import { isUsageTelemetryEnabled, isUsageTelemetryOptOut, queueUsageEvent, setUsageTelemetryOptOut } from '/usage-beacon.js?v=20261215-u1';
-import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout } from '/relay/v1/ai-endpoint.js';
+import { AI_CLIENT_TIMEOUT_MS, fetchAiWithTimeout, resolveAiApiUrl } from '/relay/v1/ai-endpoint.js';
 import { formatPublicModePiiSummary, redactPublicModePii, scanPublicModePii } from '/relay/v1/pii-guard.js';
 import {
   BYOK_SECRETS_SESSION_KEY,
@@ -632,6 +632,27 @@ function hasProductionPharmacyIdentity() {
 function isProductionModeActive() {
   const byok = getByokState();
   return Boolean(byok.productionModeEnabled && hasProductionSafeAi() && hasProductionPharmacyIdentity());
+}
+
+function isRealPatientMode() {
+  const byok = getByokState();
+  return Boolean(isProductionModeActive() || byok.productionModeEnabled);
+}
+
+// Strict Zero-Intermediary Invariant: in active/real-patient mode, patient data MUST NEVER
+// be transmitted to api.pharmasoins.ca (Pharmasoins public demo relay).
+function isPharmasoinsHostedAiBlocked() {
+  if (!isRealPatientMode()) return false;
+  const resolved = resolveAiApiUrl('/api/ai/assist');
+  if (resolved.startsWith('https://api.pharmasoins.ca')) return true;
+  const host = String(globalThis.location?.hostname ?? '').trim().toLowerCase();
+  return !(host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]');
+}
+
+function hostedAiBlockedMessage() {
+  return isDashEn()
+    ? 'Active pharmacy mode: patient data is never sent to api.pharmasoins.ca. Connect your own CQL Canada key (direct.api.cql.ca) or Local AI in Settings.'
+    : 'Mode pharmacie actif : aucune donnée patient n’est transmise à api.pharmasoins.ca. Connectez votre propre clé CQL Canada (direct.api.cql.ca) ou une IA locale dans Paramètres.';
 }
 
 function getLocalPharmacyProfileAddress() {
@@ -1324,17 +1345,21 @@ async function runCqlByokJson(task, payload, { signal, maxTokens = 4096 } = {}) 
   if (!byok) {
     return { ok: false, error: 'CQL_BYOK_NOT_ACTIVE', message: isDashEn() ? 'CQL pharmacy account is inactive.' : 'Compte CQL pharmacie inactif.' };
   }
+  const lightTasks = new Set(['translate', 'questions', 'followup']);
+  const isLight = lightTasks.has(String(task || '').toLowerCase());
   const reasoningPref = getAiReasoning();
-  const useDeep = reasoningPref === 'high';
+  const useDeep = !isLight && reasoningPref === 'high';
   const model = useDeep ? CQL_BYOK_PINNED_MODELS[1] : CQL_BYOK_PINNED_MODELS[0];
-  const reasoningEffort = useDeep ? 'low' : (reasoningPref === 'low' ? 'off' : 'low');
+  const reasoningEffort = isLight ? 'off' : (useDeep ? 'low' : (reasoningPref === 'low' ? 'off' : 'low'));
+  const temperature = (task === 'translate' || task === 'followup') ? 0.0 : 0.1;
   const result = await callCqlByok({
     config: byok,
+    task,
     systemInstruction: buildSelfHostedSystemInstruction(task),
     promptText: JSON.stringify(payload ?? {}),
     model,
     reasoningEffort,
-    temperature: 0.1,
+    temperature,
     maxTokens,
     jsonMode: true,
     ...(signal ? { signal } : {}),
@@ -1784,11 +1809,16 @@ function casePatientTokenCtx(caseObj) {
 }
 
 async function fetchMcpKnowledgeForByok(queryInput, { signal } = {}) {
+  // Strict Zero-Intermediary & Offline Local AI Invariant:
+  // NEVER send real-patient clinical queries to api.pharmasoins.ca in active pharmacy mode
+  // or when strict Local AI (localhost Ollama / LM Studio) is active.
+  if (isPharmasoinsHostedAiBlocked() || getActiveLocalByokConfig()) return null;
   if (typeof fetch !== 'function' || globalThis.navigator?.onLine === false) return null;
   if (typeof globalThis.location?.protocol === 'string' && !globalThis.location.protocol.startsWith('http')) return null;
   try {
-    const pii = checkPublicModePiiGuard(queryInput, { quiet: true });
-    if (!pii.allowed) return null;
+    // Always run direct PII scan (never rely on checkPublicModePiiGuard which bypasses for BYOK).
+    const scan = scanPublicModePii(queryInput);
+    if (scan?.blocked) return null;
     const resp = await fetchAiWithTimeout('/api/ai/assist', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -1808,19 +1838,28 @@ async function fetchMcpKnowledgeForByok(queryInput, { signal } = {}) {
 }
 
 function buildSelfHostedSystemInstruction(task) {
+  const en = isDashEn();
   if (task === 'analyze') {
-    return `Tu es un assistant documentaire clinique pour un pharmacien communautaire au Québec (aucun triage automatisé, aucun diagnostic autonome ; chaque proposition est une ébauche modifiable à valider par le pharmacien). ${AI_SELF_HOSTED_JSON_RULES} Lorsque \`dkgKnowledgeContext\` est fourni, appuie l’analyse et le plan d’intervention de \`soapDraft\` sur ces protocoles cliniques du Québec pour proposer une conduite thérapeutique et de suivi CONCRÈTE ET PRÉCISE (molécules de 1re/2e intention, posologies usuelles, ajustements rénaux/hépatiques, cibles thérapeutiques, analyses/délais de surveillance, interactions et drapeaux rouges) à valider par le pharmacien, sans jamais inventer de mesures patient absentes. Schéma attendu : {"decisionRapide":{"headline":"titre documentaire neutre","rationale":"synthèse factuelle concise","attentionPoints":["..."]},"soapDraft":"note SOAP structurée avec S — Subjectif :, O — Objectif :, A — Analyse :, P — Plan d’intervention :","patientSummary":"ébauche en langage clair à réviser par le pharmacien (incluant 811/911)","claimability":{"status":"potentially-claimable|verify-criteria|non-claimable","law":"PL 67|RAMQ|Hors entente","rule":"ex. Règle 30","title":"titre court de la règle","rationale":"1 à 2 phrases courtes expliquant la loi applicable et pourquoi l’acte est facturable, à vérifier ou non facturable","conditionsToVerify":["critère 1","critère 2"],"exclusions":["exclusion éventuelle"]},"relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique clairement le statut (potentially-claimable, verify-criteria ou non-claimable), la loi applicable (PL 67 / RAMQ) et les critères à vérifier.`;
+    return en
+      ? `You serve strictly as a clinical documentation assistant for a Quebec community pharmacist (no automated triage, no autonomous diagnosis; every proposal is an editable draft for pharmacist validation). ${AI_SELF_HOSTED_JSON_RULES} Prioritize safetyPriority (red flags, local allergy screening, active recalls, interactions, pregnancy/lactation, pediatrics, CrCl vs eGFR renal tiers, SADMANS) first, keep anecdotal practiceNotes strictly quarantined from official OPQ/INESSS/RAMQ rules, never invent URLs/PMIDs/DINs/lab codes/RAMQ fees, and always include 911 for red flags / critical thresholds and 811 for non-urgent monitoring (plus CAPQ 1-800-463-5060 if pediatric/poisoning). When \`dkgKnowledgeContext\` is provided, anchor \`soapDraft\` assessment and concrete treatment/monitoring plan in those Quebec protocols without inventing absent measurements. Write ALL fields in Canadian clinical English. Expected JSON schema: {"decisionRapide":{"headline":"neutral clinical title","rationale":"concise factual synthesis","attentionPoints":["..."]},"soapDraft":"structured SOAP note with S — Subjectif :, O — Objectif :, A — Analyse :, P — Plan d’intervention :","patientSummary":"plain-language draft for pharmacist review (including 811/911)","claimability":{"status":"potentially-claimable|verify-criteria|non-claimable","law":"PL 67|RAMQ|Hors entente","rule":"e.g. Règle 30","title":"short rule title","rationale":"1-2 short sentences","conditionsToVerify":["criterion 1"],"exclusions":["optional exclusion"]},"relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}.`
+      : `Tu es un assistant documentaire clinique pour un pharmacien communautaire au Québec (aucun triage automatisé, aucun diagnostic autonome ; chaque proposition est une ébauche modifiable à valider par le pharmacien). ${AI_SELF_HOSTED_JSON_RULES} Priorise safetyPriority (drapeaux rouges, allergies, rappels, interactions, grossesse/allaitement, pédiatrie, paliers rénaux ClCr vs DFGe, SADMANS) en premier, garde practiceNotes anecdotiques strictement isolées des règles officielles OPQ/INESSS/RAMQ, n’invente aucune URL/PMID/DIN/code labo/tarif RAMQ ($), et inclus toujours 911 pour tout signal d’alarme/seuil critique et 811 pour la surveillance non urgente (plus CAPQ 1-800-463-5060 si pédiatrie/intoxication). Lorsque \`dkgKnowledgeContext\` est fourni, appuie l’analyse et le plan d’intervention de \`soapDraft\` sur ces protocoles cliniques du Québec pour proposer une conduite thérapeutique et de suivi CONCRÈTE ET PRÉCISE (molécules de 1re/2e intention, posologies usuelles, ajustements rénaux/hépatiques, cibles thérapeutiques, analyses/délais de surveillance, interactions et drapeaux rouges) à valider par le pharmacien, sans jamais inventer de mesures patient absentes. Schéma attendu : {"decisionRapide":{"headline":"titre documentaire neutre","rationale":"synthèse factuelle concise","attentionPoints":["..."]},"soapDraft":"note SOAP structurée avec S — Subjectif :, O — Objectif :, A — Analyse :, P — Plan d’intervention :","patientSummary":"ébauche en langage clair à réviser par le pharmacien (incluant 811/911)","claimability":{"status":"potentially-claimable|verify-criteria|non-claimable","law":"PL 67|RAMQ|Hors entente","rule":"ex. Règle 30","title":"titre court de la règle","rationale":"1 à 2 phrases courtes expliquant la loi applicable et pourquoi l’acte est facturable, à vérifier ou non facturable","conditionsToVerify":["critère 1","critère 2"],"exclusions":["exclusion éventuelle"]},"relevantCalculators":["..."],"actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Aucune facturation RAMQ n’est décidée automatiquement : indique clairement le statut (potentially-claimable, verify-criteria ou non-claimable), la loi applicable (PL 67 / RAMQ) et les critères à vérifier.`;
   }
   if (task === 'translate') {
     return `Tu es un traducteur clinique. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"translatedMotif":"...","subjectiveSummary":"...","translatedDynamicQa":[{"id":"...","question":"...","answer":"..."}],"translatedTexts":{"allergies":"...","intolerances":"...","onset":"...","location":"...","quality":"...","associated":"...","tried":"...","other":"...","product":"...","medsChangedDetails":"...","otcNaturalDetails":"...","smokingAmount":"...","vapingDetails":"...","alcoholDetails":"...","cannabisDetails":"...","otherPharmacyDetails":"..."}}. Conserve les dates cliniques et de voyage (départ, retour, labos, vaccins, début des symptômes), les destinations, les valeurs numériques et les unités, et ne traduis pas les noms de médicaments.`;
   }
   if (task === 'questions') {
-    return `Tu prépares des questions d’entrevue en pharmacie communautaire québécoise. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"questions":[{"id":"...","label":"...","type":"yesno|text","options":[{"value":"yes","label":"Oui"},{"value":"no","label":"Non"}],"group":"red_flags|clinical","redFlagIf":true,"placeholder":"..."}]}. Maximum 6 questions, aucune redondance, inclus les drapeaux rouges pertinents.`;
+    return en
+      ? `You prepare focused intake questions for a Quebec community pharmacy. ${AI_SELF_HOSTED_JSON_RULES} Write all questions and labels strictly in the requested locale in the user JSON. Expected schema: {"questions":[{"id":"...","label":"...","type":"yesno|text","options":[{"value":"yes","label":"Yes"},{"value":"no","label":"No"}],"group":"red_flags|clinical","redFlagIf":true,"placeholder":"..."}]}. Max 6 questions, no redundancy, include relevant red flags.`
+      : `Tu prépares des questions d’entrevue en pharmacie communautaire québécoise. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"questions":[{"id":"...","label":"...","type":"yesno|text","options":[{"value":"yes","label":"Oui"},{"value":"no","label":"Non"}],"group":"red_flags|clinical","redFlagIf":true,"placeholder":"..."}]}. Maximum 6 questions, aucune redondance, inclus les drapeaux rouges pertinents.`;
   }
   if (task === 'followup') {
-    return `Tu planifies des suivis pharmaceutiques. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique|ajustement|labo|vaccination|autre","note":"...","rationale":"...","items":[{"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique","note":"..."}]}. Si aucun suivi n’est justifié, renvoie {"recommended":false,"rationale":"..."}.`;
+    return en
+      ? `You schedule pharmacy clinical follow-ups. ${AI_SELF_HOSTED_JSON_RULES} Expected schema: {"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique|ajustement|labo|vaccination|autre","note":"...","rationale":"...","items":[{"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique","note":"..."}]}. If no follow-up is warranted, return {"recommended":false,"rationale":"..."}.`
+      : `Tu planifies des suivis pharmaceutiques. ${AI_SELF_HOSTED_JSON_RULES} Schéma attendu : {"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique|ajustement|labo|vaccination|autre","note":"...","rationale":"...","items":[{"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"actType":"suivi-clinique","note":"..."}]}. Si aucun suivi n’est justifié, renvoie {"recommended":false,"rationale":"..."}.`;
   }
-  return `Tu rédiges la note clinique d’une consultation pharmaceutique au Québec (ébauche modifiable à valider par le pharmacien). ${AI_SELF_HOSTED_JSON_RULES} Lorsque \`dkgKnowledgeContext\` est fourni, appuie l’analyse et le plan d’intervention sur ces protocoles cliniques du Québec pour proposer un plan thérapeutique et de suivi CONCRET ET PRÉCIS (molécules, posologies, ajustements rénaux/hépatiques, cibles, labos/délais de surveillance, drapeaux rouges et critères Loi 67 / RAMQ) sans inventer de mesures patient absentes. Schéma attendu : {"text":"note clinique complète et structurée","template":"soap|soapier|dap|plan-de-soins|condition-mineure|ajustement","actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","patientSummary":"résumé en langage clair","finalizedNote":"note finale si demandée","rationale":"...","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Signale les données manquantes plutôt que d’inventer.`;
+  return en
+    ? `You draft a Quebec pharmacy clinical consultation note (editable draft for pharmacist validation). ${AI_SELF_HOSTED_JSON_RULES} Keep anecdotal practiceNotes quarantined from official OPQ/INESSS/RAMQ rules, never invent URLs/PMIDs/DINs/lab codes/RAMQ fees, and include 911 for red flags and 811 for non-urgent monitoring. When \`dkgKnowledgeContext\` is provided, anchor the assessment and concrete treatment/monitoring plan in those Quebec protocols without inventing absent measurements. Write in Canadian clinical English. Expected schema: {"text":"complete structured clinical note","template":"soap|soapier|dap|plan-de-soins|condition-mineure|ajustement","actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","patientSummary":"plain-language summary including 811/911","finalizedNote":"finalized note if requested","rationale":"...","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}.`
+    : `Tu rédiges la note clinique d’une consultation pharmaceutique au Québec (ébauche modifiable à valider par le pharmacien). ${AI_SELF_HOSTED_JSON_RULES} Garde practiceNotes anecdotiques isolées des règles officielles OPQ/INESSS/RAMQ, n’invente aucune URL/PMID/DIN/code labo/tarif RAMQ ($), et inclus 911 pour tout drapeau rouge et 811 pour la surveillance non urgente. Lorsque \`dkgKnowledgeContext\` est fourni, appuie l’analyse et le plan d’intervention sur ces protocoles cliniques du Québec pour proposer un plan thérapeutique et de suivi CONCRET ET PRÉCIS (molécules, posologies, ajustements rénaux/hépatiques, cibles, labos/délais de surveillance, drapeaux rouges et critères Loi 67 / RAMQ) sans inventer de mesures patient absentes. Schéma attendu : {"text":"note clinique complète et structurée","template":"soap|soapier|dap|plan-de-soins|condition-mineure|ajustement","actType":"consultation|adaptation|prolongation|minor-ailment|otc-recommendation|referral|vaccination|other","patientSummary":"résumé en langage clair","finalizedNote":"note finale si demandée","rationale":"...","followUpSuggestion":{"recommended":true,"firstDueInDays":7,"intervalDays":14,"plannedCount":1,"note":"..."}}. Signale les données manquantes plutôt que d’inventer.`;
 }
 
 function selfHostedAiMeta(model) {
@@ -1990,6 +2029,37 @@ function normalizeClaimabilityData(rawClaim) {
   };
 }
 
+function coerceSoapDraftToStringClient(raw) {
+  if (typeof raw === 'string') return raw;
+  if (!raw || typeof raw !== 'object') return '';
+  if (Array.isArray(raw)) {
+    return raw.map((item) => coerceSoapDraftToStringClient(item).trim()).filter(Boolean).join('\n');
+  }
+  const canon = {
+    s: 'S — Subjectif :', subjectif: 'S — Subjectif :', subjective: 'S — Subjectif :',
+    o: 'O — Objectif :', objectif: 'O — Objectif :', objective: 'O — Objectif :',
+    a: 'A — Analyse :', analyse: 'A — Analyse :', assessment: 'A — Analyse :',
+    p: 'P — Plan d’intervention :', plan: 'P — Plan d’intervention :',
+    i: 'I — Intervention :', intervention: 'I — Intervention :',
+    e: 'E — Évaluation :', evaluation: 'E — Évaluation :',
+    r: 'R — Révision / Suivi :', revision: 'R — Révision / Suivi :', suivi: 'R — Révision / Suivi :',
+  };
+  const blocks = [];
+  for (const [k, v] of Object.entries(raw)) {
+    if (v === null || v === undefined || v === '') continue;
+    const normKey = String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+    const header = canon[normKey] || (String(k).trim().endsWith(':') ? String(k).trim() : `${String(k).trim()} :`);
+    const body = Array.isArray(v)
+      ? v.map((item) => {
+          const line = coerceSoapDraftToStringClient(item).trim();
+          return line ? (/^[-•*]/.test(line) ? line : `- ${line}`) : '';
+        }).filter(Boolean).join('\n')
+      : coerceSoapDraftToStringClient(v).trim();
+    if (body) blocks.push(`${header}\n${body}`);
+  }
+  return blocks.join('\n\n');
+}
+
 function normalizeSelfHostedReply(result, caseObj = null) {
   const data = result?.data && typeof result.data === 'object' ? result.data : {};
   const {
@@ -2010,22 +2080,26 @@ function normalizeSelfHostedReply(result, caseObj = null) {
   const cleanPatTokens = (v) => (typeof replaceBracketedPatientTokensClient === 'function' && tokenCtx
     ? replaceBracketedPatientTokensClient(v, tokenCtx)
     : v);
-  const rawTextValue = typeof safeData.text === 'string' && safeData.text.trim()
-    ? safeData.text
-    : typeof safeData.finalizedNote === 'string' && safeData.finalizedNote.trim()
-      ? safeData.finalizedNote
-      : typeof safeData.soapDraft === 'string'
-        ? safeData.soapDraft
+  const coercedText = coerceSoapDraftToStringClient(safeData.text);
+  const coercedFinalized = coerceSoapDraftToStringClient(safeData.finalizedNote);
+  const coercedSoap = coerceSoapDraftToStringClient(safeData.soapDraft);
+  const coercedFinalNote = coerceSoapDraftToStringClient(safeData.finalNote);
+  const rawTextValue = coercedText.trim()
+    ? coercedText
+    : coercedFinalized.trim()
+      ? coercedFinalized
+      : coercedSoap.trim()
+        ? coercedSoap
         : '';
   const textValue = cleanPatTokens(rawTextValue);
-  if (typeof safeData.soapDraft === 'string' && safeData.soapDraft.trim()) {
-    safeData.soapDraft = cleanPatTokens(safeData.soapDraft);
+  if (coercedSoap.trim()) {
+    safeData.soapDraft = cleanPatTokens(coercedSoap);
   }
-  if (typeof safeData.finalizedNote === 'string' && safeData.finalizedNote.trim()) {
-    safeData.finalizedNote = cleanPatTokens(safeData.finalizedNote);
+  if (coercedFinalized.trim()) {
+    safeData.finalizedNote = cleanPatTokens(coercedFinalized);
   }
-  if (typeof safeData.finalNote === 'string' && safeData.finalNote.trim()) {
-    safeData.finalNote = cleanPatTokens(safeData.finalNote);
+  if (coercedFinalNote.trim()) {
+    safeData.finalNote = cleanPatTokens(coercedFinalNote);
   }
   const rawDecision = rawDecisionCandidate && typeof rawDecisionCandidate === 'object' && !Array.isArray(rawDecisionCandidate)
     ? rawDecisionCandidate
@@ -2818,16 +2892,21 @@ async function ensureAiAssistantMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261230-ai5');
+  if (!aiAssistantModulePromise) aiAssistantModulePromise = import('/ai-assistant-view.js?v=20261230-ai6');
   const mod = await aiAssistantModulePromise;
   if (!aiAssistantController && mod?.mountAiAssistantView) {
     aiAssistantController = mod.mountAiAssistantView(host, {
       api,
       getByokConfig: () => getByokState(),
+      getSelfHostedConfig: () => getActiveSelfHostedConfig(),
       callCqlByok,
       callLocalByok,
+      callSelfHostedOpenAi,
       fetchCqlAccountStatus,
-      fetchAiWithTimeout,
+      onOpenAiSettings: () => {
+        panel('settings');
+        setTimeout(() => $('byok-cql-key')?.focus?.(), 60);
+      },
       getVaultDirectoryHandle: () => underlyingLocalAdapter(activeVault?.adapter)?.handle ?? null,
       getVaultId: () => activeVault?.meta?.vaultId ?? 'default',
       onStatus: (msg) => result(msg),
@@ -3094,7 +3173,11 @@ async function invokeClinicalDocAi({ tab, systemInstruction, context }) {
     }
     return null;
   }
-  // Mode 1 (public CQL proxy via Montreal ca-montreal-1): strictly de-identified clinical-doc refinement.
+  // Mode 1 (public CQL proxy via Montreal ca-montreal-1): strictly de-identified Demo mode only.
+  if (isPharmasoinsHostedAiBlocked()) {
+    lastAiFailureMessage = hostedAiBlockedMessage();
+    return null;
+  }
   const piiCheck = checkPublicModePiiGuard({ safeExtra: scrubbedCtx });
   if (!piiCheck.allowed) return null;
   if (typeof fetch !== 'function') return null;
@@ -7087,6 +7170,10 @@ async function callZeroPiiAssist(mode, extra = {}, caseObj = selectedCase, { sig
     lastAiFailureMessage = result.message || '';
     return { ok: false, error: result.error || errCode, message: result.message || '' };
   }
+  if (isPharmasoinsHostedAiBlocked()) {
+    lastAiFailureMessage = hostedAiBlockedMessage();
+    return { ok: false, error: 'hosted-ai-blocked-in-production', message: lastAiFailureMessage };
+  }
   const piiCheck = checkPublicModePiiGuard({ clar, base, safeExtra });
   if (!piiCheck.allowed) {
     return { ok: false, error: 'pii-blocked', message: piiCheck.message };
@@ -8696,14 +8783,15 @@ async function generateFollowUpSoapWithAi() {
           jsonMode: true,
         });
         if (res?.ok) {
-          soapNote = String(res.data?.soapNote || res.text || '').trim();
-          modelBadge = `${localByok.localAiModel || 'Local'} · ${en ? 'Local AI' : 'IA locale'}`;
+          soapNote = coerceSoapDraftToStringClient(res.data?.soapNote ?? res.text ?? '').trim();
+          modelBadge = `${localByok.localModel || 'Local'} · ${en ? 'Local AI' : 'IA locale'}`;
         }
       } else if (cqlByok) {
         const reasoningPref = getAiReasoning();
         const model = reasoningPref === 'high' ? CQL_BYOK_PINNED_MODELS[1] : CQL_BYOK_PINNED_MODELS[0];
         const res = await callCqlByok({
           config: cqlByok,
+          task: 'followup-soap',
           systemInstruction: directSystemPrompt,
           promptText: JSON.stringify(directPayload),
           model,
@@ -8715,11 +8803,15 @@ async function generateFollowUpSoapWithAi() {
         if (res?.sovereignUnavailable) showCql503Banner(res.message);
         else if (res?.ok) hideCql503Banner();
         if (res?.ok) {
-          soapNote = String(res.data?.soapNote || res.text || '').trim();
-          modelBadge = `${model} · CQL Canada`;
+          soapNote = coerceSoapDraftToStringClient(res.data?.soapNote ?? res.text ?? '').trim();
+          modelBadge = `${res.model || model} · CQL Canada`;
         }
       }
     } else {
+      if (isPharmasoinsHostedAiBlocked()) {
+        text('followup-act-ai-status', hostedAiBlockedMessage());
+        return;
+      }
       // Scan only clinical free-text fields (exclude ISO schedule metadata dueOn/nextDueOn/date).
       const piiCheck = checkPublicModePiiGuard({
         rawNotes: safeRawNotes,
@@ -8983,7 +9075,7 @@ async function requestQuickAiFollowUpPlan(noteText) {
     return localFollowUpPlanFromText(noteText);
   }
   let reply = null;
-  if (!selfHosted && !cqlByok && typeof fetch === 'function') {
+  if (!selfHosted && !cqlByok && !isPharmasoinsHostedAiBlocked() && typeof fetch === 'function') {
     const piiSafeNote = redactPublicModePii(noteText);
     try {
       const resp = await fetchAiWithTimeout('/api/ai/assist', {
@@ -9416,6 +9508,10 @@ async function fetchCaseTranslation(payload, signal = activeCaseAbortController?
       dynamicQa: data.translatedDynamicQa,
       clinicalTexts: data.translatedTexts,
     }, payload);
+  }
+  if (isPharmasoinsHostedAiBlocked()) {
+    lastAiFailureMessage = hostedAiBlockedMessage();
+    return null;
   }
   const piiCheck = checkPublicModePiiGuard(payload, { quiet: true });
   if (!piiCheck.allowed) return null;
@@ -10840,21 +10936,25 @@ async function requestAiAnalysisForSelected({ caseId = selected, openSeq = caseO
       }, { headers: { ...reasoningHeaders, ...croppedHeaders }, ...(signal ? { signal } : {}) });
     }
     if (!selfHosted && !localByok && !cqlByok && (!reply || !reply.ok) && typeof fetch === 'function' && !signal?.aborted) {
-      const resp = await fetchAiWithTimeout('/api/ai/analyze', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
-        cache: 'no-store',
-        ...(signal ? { signal } : {}),
-        body: JSON.stringify({
-          ...basePayload,
-          ...requestExtras,
-        }),
-      }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
-      if (resp.ok) reply = await resp.json();
-      else {
-        const errorPayload = await readAiErrorPayload(resp);
-        const outage = aiCanadaFailureMessage(resp.status, errorPayload);
-        if (outage) lastAiFailureMessage = outage;
+      if (isPharmasoinsHostedAiBlocked()) {
+        lastAiFailureMessage = hostedAiBlockedMessage();
+      } else {
+        const resp = await fetchAiWithTimeout('/api/ai/analyze', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', ...reasoningHeaders, ...croppedHeaders },
+          cache: 'no-store',
+          ...(signal ? { signal } : {}),
+          body: JSON.stringify({
+            ...basePayload,
+            ...requestExtras,
+          }),
+        }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
+        if (resp.ok) reply = await resp.json();
+        else {
+          const errorPayload = await readAiErrorPayload(resp);
+          const outage = aiCanadaFailureMessage(resp.status, errorPayload);
+          if (outage) lastAiFailureMessage = outage;
+        }
       }
     }
   } catch (err) {
@@ -16656,9 +16756,10 @@ function bindDashboardOnce() {
     const localByok = !selfHosted ? getActiveLocalByokConfig() : null;
     const cqlByok = !selfHosted && !localByok ? getActiveCqlByokConfig() : null;
     const reasoningHeaders = getAiReasoningHeaders();
+    const qLocale = dashLang() === 'en' ? 'en' : 'fr';
     try {
       if (selfHosted) {
-        const result = await runSelfHostedAiJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
+        const result = await runSelfHostedAiJson('questions', { locale: qLocale, category, motif: scrubbedMotif }, { maxTokens: 1536 });
         if (result.ok) {
           const data = result.data && typeof result.data === 'object' ? result.data : {};
           res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
@@ -16666,7 +16767,7 @@ function bindDashboardOnce() {
           lastAiFailureMessage = result.message || '';
         }
       } else if (localByok) {
-        const result = await runLocalByokJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
+        const result = await runLocalByokJson('questions', { locale: qLocale, category, motif: scrubbedMotif }, { maxTokens: 1536 });
         if (result.ok) {
           const data = result.data && typeof result.data === 'object' ? result.data : {};
           res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
@@ -16674,13 +16775,15 @@ function bindDashboardOnce() {
           lastAiFailureMessage = result.message || '';
         }
       } else if (cqlByok) {
-        const result = await runCqlByokJson('questions', { locale: 'fr', category, motif: scrubbedMotif }, { maxTokens: 1536 });
+        const result = await runCqlByokJson('questions', { locale: qLocale, category, motif: scrubbedMotif }, { maxTokens: 1536 });
         if (result.ok) {
           const data = result.data && typeof result.data === 'object' ? result.data : {};
           res = { ok: true, questions: Array.isArray(data.questions) ? data.questions : [] };
         } else {
           lastAiFailureMessage = result.message || '';
         }
+      } else if (isPharmasoinsHostedAiBlocked()) {
+        lastAiFailureMessage = hostedAiBlockedMessage();
       } else {
         const safePublicMotif = redactPublicModePii(scrubbedMotif);
         if (typeof fetch === 'function') {
@@ -16688,7 +16791,7 @@ function bindDashboardOnce() {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...reasoningHeaders },
             cache: 'no-store',
-            body: JSON.stringify({ locale: 'fr', category, motif: safePublicMotif }),
+            body: JSON.stringify({ locale: qLocale, category, motif: safePublicMotif }),
           }, { timeoutMs: AI_CLIENT_TIMEOUT_MS });
           if (resp.ok) res = await resp.json();
           else {

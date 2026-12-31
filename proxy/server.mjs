@@ -617,6 +617,15 @@ export function createProxyServer(env = process.env, {
       return;
     }
 
+    if (pathname === '/api/ai/chat' && String(env?.ALLOW_HOSTED_ASSISTANT_CHAT ?? '').trim().toLowerCase() !== 'true') {
+      finish(403, {
+        ok: false,
+        code: 'assistant-chat-disabled',
+        message: 'L’Assistant IA ne passe pas par le relais public Pharmasoins (désactivé en mode démo et interdit pour les dossiers réels). Connectez votre propre clé CQL Canada (direct.api.cql.ca) ou un serveur IA local (Ollama / LM Studio) dans Paramètres.',
+      });
+      return;
+    }
+
     if (pathname === '/api/ai/test') {
       loggedTask = 'probe';
       const isLocalLoopback = !origin && directLoopback;
