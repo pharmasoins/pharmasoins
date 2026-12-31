@@ -1787,8 +1787,8 @@ test('Clavardage UX: dynamic viewport fit, tidy GIF picker, hover/context action
   assert.match(tableauCss, /\.chat-stickies-bar\s*\{[\s\S]*?overflow-y:\s*auto;/);
 
   // 7. Cache busters consistent across html/js imports + zero HTML sinks.
-  assert.match(tableauHtml, /tableau\.css\?v=20261231-pro2/);
-  assert.match(tableauHtml, /tableau\.js\?v=20261231-pro2/);
+  assert.match(tableauHtml, /tableau\.css\?v=20261231-don1/);
+  assert.match(tableauHtml, /tableau\.js\?v=20261231-don1/);
   assert.match(tableauJs, /lab-chat-view\.js\?v=20261231-chat3/);
   assert.match(tableauJs, /extra-tools-view\.js\?v=20261231-chat3/);
   assert.match(tableauJs, /clinical-docs-view\.js\?v=20261231-chat3/);

@@ -63,9 +63,9 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261231-pro2">
+  <link rel="stylesheet" href="/styles.css?v=20261231-don1">
   <script src="/theme.js?v=20261225-audit1"></script>
-  <script type="module" src="/don.js?v=20261225-fr1"></script>
+  <script type="module" src="/don.js?v=20261231-don1"></script>
 </head>
 <body class="home don-page">
   <a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
@@ -85,9 +85,10 @@
     </section>
 
     <section class="don-card don-mission-card" aria-labelledby="don-mission-title">
-      <h2 id="don-mission-title" data-i18n="missionTitle">Pourquoi soutenir le projet?</h2>
-      <p data-i18n="missionValues">Ce projet est volontairement gratuit et open source parce que je crois profondément à l’accès universel aux soins de santé, à la liberté de choisir ses fournisseurs sans dépendance imposée, à la collaboration entre pharmaciens et autres professionnels de la santé, et à l’avancement du rôle de notre profession.</p>
-      <p><span data-i18n="missionSupport">Concevoir, héberger et maintenir la plateforme demande du temps et entraîne des coûts continus. Vos dons permettent de faire évoluer le site, de corriger les bogues et d’ajouter de nouvelles fonctionnalités demandées par les utilisateurs.</span> <span data-i18n="missionDirectLead">Pour toute question liée au soutien ou pour contribuer directement par courriel : </span><!--email_off--><a href="mailto:dons@pharmasoins.ca">dons@pharmasoins.ca</a><!--/email_off--><span data-i18n="missionDirectTail">.</span></p>
+      <h2 id="don-mission-title" data-i18n="missionTitle">Pourquoi soutenir le projet ?</h2>
+      <p><span data-i18n="missionVisionLead">Pharmasoins.ca vise à devenir la </span><strong data-i18n="missionVisionStrong">« Linux Foundation » des soins pharmaceutiques</strong><span data-i18n="missionVisionTail"> : une infrastructure open source neutre, qui n’appartient à aucune bannière ni à aucun fabricant, construite collectivement au service de toute la profession et de la population.</span></p>
+      <p data-i18n="missionCollective">Plutôt que de dupliquer des outils propriétaires fermés, nous mutualisons l’effort clinique et technique pour offrir un bien commun numérique durable, gratuit et adoptable partout — autant en pharmacie indépendante que dans l’ensemble des bannières.</p>
+      <p><span data-i18n="missionSupport">Concevoir, héberger et maintenir la plateforme entraîne des coûts continus (serveurs canadiens, inférence IA, maintenance). Vos dons permettent de faire évoluer l’outil et de le garder totalement indépendant.</span> <span data-i18n="missionDirectLead">Pour toute question sur le soutien financier ou collectif : </span><!--email_off--><a href="mailto:dons@pharmasoins.ca">dons@pharmasoins.ca</a><!--/email_off--><span data-i18n="missionDirectTail">.</span></p>
       <p class="don-mission-link"><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer" data-i18n="missionGithubLink">Voir le code source sur GitHub (licence GNU GPLv3)</a></p>
     </section>
 
@@ -124,15 +125,62 @@
       </article>
     </section>
 
-    <section class="don-card don-thanks-card" aria-labelledby="don-thanks-title">
-      <h2 id="don-thanks-title" data-i18n="thanksTitle">Merci</h2>
-      <p class="don-card-copy" data-i18n="thanksBody">Merci d’utiliser pharmasoins.ca et de contribuer à faire avancer la profession de pharmacien et la collaboration en santé.</p>
-      <p class="don-card-copy"><span data-i18n="thanksContactLead">Des questions ou des suggestions? Écrivez-nous à </span><!--email_off--><a href="mailto:contact@pharmasoins.ca">contact@pharmasoins.ca</a><!--/email_off--><span data-i18n="thanksContactTail">.</span></p>
+    <section class="don-contribute-section" aria-labelledby="don-contrib-title">
+      <h2 id="don-contrib-title" data-i18n="contribTitle">Autres façons de contribuer</h2>
+      <p class="don-contribute-lead" data-i18n="contribLead">Le financement n’est pas la seule façon d’aider : Pharmasoins avance grâce à la contribution collective des pharmaciens, développeurs et chercheurs.</p>
+      <div class="don-contribute-grid">
+        <article class="don-card don-contrib-card">
+          <h3 data-i18n="contrib1Title">Cerveau clinique et graphe de contexte</h3>
+          <p data-i18n="contrib1Body">Enrichissez notre graphe de contexte avec des algorithmes décisionnels, des protocoles cliniques et des repères pratiques (ex. PL 67) afin de bâtir un « cerveau » clinique plus rigoureux pour l’assistant IA.</p>
+          <!--email_off--><a class="don-contrib-link" href="mailto:contact@pharmasoins.ca?subject=Contribution%20clinique%20-%20Graphe%20de%20contexte" data-i18n="contrib1Cta">Proposer du contenu clinique →</a><!--/email_off-->
+        </article>
+        <article class="don-card don-contrib-card">
+          <h3 data-i18n="contrib2Title">Code et développement open source</h3>
+          <p data-i18n="contrib2Body">Participez directement au développement sur GitHub : correction de bogues, nouvelles fonctionnalités, amélioration de l’interface ou révision de code. Tous les contributeurs sont crédités publiquement.</p>
+          <a class="don-contrib-link" href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer" data-i18n="contrib2Cta">Contribuer sur GitHub →</a>
+        </article>
+        <article class="don-card don-contrib-card">
+          <h3 data-i18n="contrib3Title">Retours terrain, formation et recherche</h3>
+          <p data-i18n="contrib3Body">Signalez un bogue, proposez une amélioration, présentez Pharmasoins librement dans vos formations (UFC, webinaires, conférences, cours universitaires) ou menez des projets de recherche indépendants sur son impact clinique.</p>
+          <a class="don-contrib-link" href="/commentaires?from=don" data-i18n="contrib3Cta">Partager un commentaire →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="don-card don-charter-card" aria-labelledby="don-charter-title">
+      <h2 id="don-charter-title" data-i18n="charterTitle">Charte d’indépendance et de neutralité</h2>
+      <div class="don-charter-grid">
+        <div class="don-charter-pillar">
+          <h3 data-i18n="charter1Title">Dans l’application clinique</h3>
+          <ul class="don-charter-list">
+            <li data-i18n="charter1B1">Aucune publicité, aucun logo commercial et aucune exclusivité dans l’interface de travail.</li>
+            <li data-i18n="charter1B2">Indépendance clinique totale : aucun droit de regard commercial sur les protocoles.</li>
+            <li data-i18n="charter1B3">Aucun accès aux données d’utilisation ni aux dossiers patients.</li>
+          </ul>
+        </div>
+        <div class="don-charter-pillar">
+          <h3 data-i18n="charter2Title">Gouvernance et transparence</h3>
+          <ul class="don-charter-list">
+            <li data-i18n="charter2B1">Contributeurs cliniques et techniques identifiés publiquement (modèle GitHub).</li>
+            <li data-i18n="charter2B2">Transparence financière sur les coûts d’infrastructure et le bilan.</li>
+            <li data-i18n="charter2B3">Soutien collectif neutre ouvert à tout l’écosystème (individus, associations, fondations, industrie), sans exclusivité.</li>
+          </ul>
+        </div>
+        <div class="don-charter-pillar">
+          <h3 data-i18n="charter3Title">Neutralité et rayonnement libre</h3>
+          <ul class="don-charter-list">
+            <li data-i18n="charter3B1">Indépendant de toutes les bannières et de l’industrie, adoptable dans tout milieu de pratique.</li>
+            <li data-i18n="charter3B2">Libre d’être présenté dans les formations UFC, webinaires, conférences et milieux universitaires, sans co-branding de l’application.</li>
+            <li data-i18n="charter3B3">Ouvert aux projets académiques indépendants évaluant l’impact sur la pratique (PL 67).</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section id="don-note" class="don-footnote" aria-labelledby="don-note-title">
-      <h2 id="don-note-title" data-i18n="noteTitle">À propos des dons</h2>
+      <h2 id="don-note-title" data-i18n="noteTitle">À propos des dons et contact</h2>
       <p data-i18n="noteBody">Les dons sont entièrement volontaires. Comme pharmasoins.ca est un projet communautaire indépendant et non un organisme de bienfaisance enregistré, aucun reçu d’impôt officiel n’est délivré. La plateforme reste gratuite et identique pour tous.</p>
+      <p><span data-i18n="noteThanksLead">Merci de faire avancer la profession et la collaboration en santé. Questions ou suggestions : </span><!--email_off--><a href="mailto:contact@pharmasoins.ca">contact@pharmasoins.ca</a><!--/email_off--><span data-i18n="noteThanksMid"> — Soutien ou dons : </span><!--email_off--><a href="mailto:dons@pharmasoins.ca">dons@pharmasoins.ca</a><!--/email_off--><span data-i18n="noteThanksTail">.</span></p>
     </section>
 
   </main>

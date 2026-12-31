@@ -8,7 +8,7 @@ import path from 'node:path';
 export const SITE_ORIGIN = 'https://pharmasoins.ca';
 export const SEO_LASTMOD = '2026-12-30';
 
-const STYLES_URL = '/styles.css?v=20261231-pro2';
+const STYLES_URL = '/styles.css?v=20261231-don1';
 const THEME_URL = '/theme.js?v=20261225-audit1';
 
 export const CORE_BILINGUAL_PAIRS = Object.freeze([

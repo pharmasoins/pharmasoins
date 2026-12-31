@@ -33,9 +33,9 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
 
   const html = await fs.readFile(new URL('../site/don.html', import.meta.url), 'utf8');
   assert.match(html, /<html lang="fr-CA">/);
-  assert.match(html, /styles\.css\?v=20261231-pro2/);
+  assert.match(html, /styles\.css\?v=20261231-don1/);
   assert.match(html, /theme\.js\?v=20261225-audit1/);
-  assert.match(html, /don\.js\?v=20261225-fr1/);
+  assert.match(html, /don\.js\?v=20261231-don1/);
   assert.match(html, /id="site-lang-toggle"/);
   assert.doesNotMatch(html, /don-lang-fr|don-lang-en/);
   assert.doesNotMatch(html, /<script(?![^>]*(?:\bsrc=|type="application\/ld\+json"))/i);
@@ -74,14 +74,51 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
   assert.match(html, /<p id="don-monthly-note" class="don-monthly-note" data-i18n="monthlyCancelNote">/);
   assert.doesNotMatch(html, /id="don-monthly-note"[^>]*\bhidden\b/);
 
-  for (const text of ['GNU GPLv3', 'Don mensuel', 'Don unique', 'CAD / mois', 'Donner', 'À propos des dons']) {
+  // Section 3: other ways to contribute (3 responsive cards with pinned CTAs).
+  const contributeSection = html.match(/<section class="don-contribute-section"[\s\S]*?<\/section>/);
+  assert.ok(contributeSection, 'don.html missing contribute section');
+  assert.match(contributeSection[0], /data-i18n="contribTitle"/);
+  assert.match(contributeSection[0], /class="don-contribute-grid"/);
+  assert.equal((contributeSection[0].match(/class="don-card don-contrib-card"/g) ?? []).length, 3, 'contribute section must expose 3 cards');
+  assert.match(contributeSection[0], /<!--email_off--><a class="don-contrib-link" href="mailto:contact@pharmasoins\.ca\?subject=Contribution%20clinique%20-%20Graphe%20de%20contexte" data-i18n="contrib1Cta">Proposer du contenu clinique →<\/a><!--\/email_off-->/);
+  assert.match(contributeSection[0], /<a class="don-contrib-link" href="https:\/\/github\.com\/pharmasoins\/pharmasoins" target="_blank" rel="noopener noreferrer" data-i18n="contrib2Cta">Contribuer sur GitHub →<\/a>/);
+  assert.match(contributeSection[0], /<a class="don-contrib-link" href="\/commentaires\?from=don" data-i18n="contrib3Cta">Partager un commentaire →<\/a>/);
+
+  // Section 4: charter of independence & neutrality (3 pillars x 3 commitments).
+  const charterSection = html.match(/<section class="don-card don-charter-card"[\s\S]*?<\/section>/);
+  assert.ok(charterSection, 'don.html missing charter card');
+  assert.match(charterSection[0], /data-i18n="charterTitle"/);
+  assert.match(charterSection[0], /class="don-charter-grid"/);
+  assert.equal((charterSection[0].match(/class="don-charter-pillar"/g) ?? []).length, 3, 'charter card must expose 3 pillars');
+  assert.equal((charterSection[0].match(/<li data-i18n="charter\d+B\d">/g) ?? []).length, 9, 'charter card must expose 9 commitments');
+  assert.match(charterSection[0], /data-i18n="charter1Title">Dans l’application clinique<\/h3>/);
+  assert.match(charterSection[0], /data-i18n="charter2Title">Gouvernance et transparence<\/h3>/);
+  assert.match(charterSection[0], /data-i18n="charter3Title">Neutralité et rayonnement libre<\/h3>/);
+
+  // Single consolidated bottom card replaces the separate thanks card.
+  assert.doesNotMatch(html, /don-thanks-card|id="don-thanks-title"/);
+  const noteSection = html.match(/<section id="don-note" class="don-footnote"[\s\S]*?<\/section>/);
+  assert.ok(noteSection, 'don.html missing consolidated #don-note card');
+  assert.match(noteSection[0], /<h2 id="don-note-title" data-i18n="noteTitle">À propos des dons et contact<\/h2>/);
+  assert.match(noteSection[0], /<!--email_off--><a href="mailto:contact@pharmasoins\.ca">contact@pharmasoins\.ca<\/a><!--\/email_off-->/);
+  assert.match(noteSection[0], /<!--email_off--><a href="mailto:dons@pharmasoins\.ca">dons@pharmasoins\.ca<\/a><!--\/email_off-->/);
+
+  // Every external GitHub link opens safely in a new tab.
+  for (const match of html.matchAll(/<a\b[^>]*href="https:\/\/[^"]+"[^>]*>/g)) {
+    if (/github\.com\/pharmasoins\/pharmasoins/.test(match[0])) {
+      assert.match(match[0], /target="_blank"/);
+      assert.match(match[0], /rel="noopener noreferrer"/);
+    }
+  }
+
+  for (const text of ['GNU GPLv3', 'Don mensuel', 'Don unique', 'CAD / mois', 'Donner', 'À propos des dons et contact', 'Autres façons de contribuer', 'Charte d’indépendance et de neutralité']) {
     assert.ok(html.includes(text), `don.html missing ${text}`);
   }
   assert.match(html, /<!--email_off-->[\s\S]*?contact@pharmasoins\.ca[\s\S]*?<!--\/email_off-->/, 'contact email must stay inside email_off');
   assert.doesNotMatch(html, /sponsorisé par|sponsored by|reward|badge donateur|donor tier|avantage exclusif/i);
 
   const removedPhrases = [
-    /Transparence/i, /\b660\b/, /\b400\b/, /\b240\b/,
+    /\b660\b/, /\b400\b/, /\b240\b/,
     /0\s*%\s*de\s*frais/i, /0%\s*fee/i,
     /Frais Stripe/i, /Stripe fees/i,
     /Avis fiscal et juridique/i, /ARC\s*\/\s*Revenu Québec/i, /CRA\s*\/\s*Revenu Québec/i,
@@ -118,6 +155,31 @@ test('donation config, Stripe-only monthly-default copy, GNU GPLv3, contact emai
   assert.equal(DON_COPY.en.amountSuffixOnce, 'CAD');
   assert.match(DON_COPY.fr.errUnavailable, /contact@pharmasoins\.ca/);
   assert.match(DON_COPY.en.errUnavailable, /contact@pharmasoins\.ca/);
+
+  // Support & Contribute hub copy: mission, contribution cards, charter, consolidated note.
+  for (const removedKey of ['thanksTitle', 'thanksBody', 'thanksContactLead', 'thanksContactTail', 'missionValues']) {
+    assert.equal(Object.hasOwn(DON_COPY.fr, removedKey), false, `unexpected fr copy key ${removedKey}`);
+    assert.equal(Object.hasOwn(DON_COPY.en, removedKey), false, `unexpected en copy key ${removedKey}`);
+  }
+  assert.equal(DON_COPY.fr.missionTitle, 'Pourquoi soutenir le projet ?');
+  assert.equal(DON_COPY.en.missionTitle, 'Why support the project?');
+  assert.match(DON_COPY.fr.missionVisionStrong, /« Linux Foundation »/);
+  assert.match(DON_COPY.en.missionVisionStrong, /"Linux Foundation"/);
+  assert.equal(DON_COPY.fr.contribTitle, 'Autres façons de contribuer');
+  assert.equal(DON_COPY.en.contribTitle, 'Other ways to contribute');
+  assert.match(DON_COPY.fr.contrib1Title, /Cerveau clinique/);
+  assert.match(DON_COPY.en.contrib1Title, /Clinical knowledge/);
+  assert.match(DON_COPY.fr.contrib2Cta, /GitHub/);
+  assert.match(DON_COPY.en.contrib3Cta, /feedback/i);
+  assert.equal(DON_COPY.fr.charterTitle, 'Charte d’indépendance et de neutralité');
+  assert.equal(DON_COPY.en.charterTitle, 'Charter of independence & neutrality');
+  assert.equal(DON_COPY.fr.charter2Title, 'Gouvernance et transparence');
+  assert.match(DON_COPY.fr.charter2B2, /Transparence financière/);
+  assert.match(DON_COPY.en.charter2B2, /Financial transparency/);
+  assert.equal(DON_COPY.fr.noteTitle, 'À propos des dons et contact');
+  assert.equal(DON_COPY.en.noteTitle, 'About donations & contact');
+  assert.match(DON_COPY.fr.noteThanksLead, /Questions ou suggestions :/);
+  assert.match(DON_COPY.en.noteThanksMid, /Support or donations:/);
 
   assert.equal(validateClientAmount('10'), 10);
   assert.equal(validateClientAmount('1.00'), 1);

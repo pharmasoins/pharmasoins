@@ -1555,13 +1555,16 @@ body > .footer {
 .don-mission-card {
   margin-bottom: 16px;
 }
-.don-mission-card p,
-.don-thanks-card p {
+.don-mission-card p {
   max-width: none;
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
   color: var(--ps-body);
+}
+.don-mission-card p strong {
+  color: var(--ps-ink);
+  font-weight: 700;
 }
 .don-mission-link {
   font-size: 14px;
@@ -4014,6 +4017,14 @@ details.faq-item summary:hover {
   color: #dbeafe;
   border: 2px solid #60a5fa;
 }
+:root[data-theme="dark"] .don-page .don-charter-pillar {
+  border-color: var(--ps-line-strong);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .don-page .don-charter-pillar {
+    border-color: var(--ps-line-strong);
+  }
+}
 @media (min-width: 900px) {
   .don-page .home-main.don-main {
     display: grid;
@@ -4023,21 +4034,26 @@ details.faq-item summary:hover {
   }
   .don-status-banner,
   .don-hero,
+  .don-contribute-section,
+  .don-charter-card,
+  .don-footnote,
   .don-page .footer {
     grid-column: 1 / -1;
   }
-  .don-mission-card,
-  .don-thanks-card,
-  .don-footnote {
+  .don-mission-card {
     grid-column: 1;
     margin-bottom: 0;
   }
   .don-checkout-wrap {
     grid-column: 2;
-    grid-row: 2 / span 3;
     margin-bottom: 0;
-    position: sticky;
-    top: 24px;
+  }
+  .don-page .don-contribute-section .don-contribute-grid,
+  .don-page .don-charter-card .don-charter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
   }
 }
 
@@ -4901,7 +4917,7 @@ body.home h3 {
   background: var(--ps-surface-2);
 }
 
-/* ── DONATE PAGE (/don): 2-column split + segmented controls + 1 primary CTA ─ */
+/* ── SUPPORT & CONTRIBUTE PAGE (/don): 2-column split + segmented controls + 1 primary CTA ─ */
 .don-page .don-main {
   max-width: 1040px;
   padding: 28px 24px 56px;
@@ -4912,7 +4928,8 @@ body.home h3 {
 }
 .don-page #don-status-banner,
 .don-page .don-hero,
-.don-page .don-thanks-card,
+.don-page .don-contribute-section,
+.don-page .don-charter-card,
 .don-page .don-footnote,
 .don-page .footer {
   grid-column: 1 / -1;
@@ -4940,9 +4957,9 @@ body.home h3 {
 .don-page .don-mission-card {
   grid-column: 1;
   margin: 0;
-  background: transparent;
-  border: 0;
-  padding: 6px 4px 0 0;
+  padding: 22px;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-line);
   box-shadow: none;
 }
 .don-page .don-checkout-wrap {
@@ -5029,9 +5046,119 @@ body.home h3 {
   background: var(--ps-blue-700);
   border-color: var(--ps-blue-700);
 }
-.don-page .don-thanks-card {
-  padding: 18px 20px;
-  background: var(--ps-surface);
+/* Other ways to contribute */
+.don-page .don-contribute-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 6px 0 0;
+}
+.don-page .don-contribute-section h2 {
+  margin: 0;
+  max-width: none;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ps-ink);
+}
+.don-page .don-contribute-lead {
+  margin: 0;
+  max-width: 76ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ps-muted);
+}
+.don-page .don-contribute-grid,
+.don-page .don-charter-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.don-page .don-contrib-card {
+  height: 100%;
+  padding: 20px 22px;
+  box-shadow: none;
+}
+.don-page .don-contrib-card h3,
+.don-page .don-charter-pillar h3 {
+  margin: 0;
+  max-width: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ps-ink);
+}
+.don-page .don-contrib-card p {
+  margin: 0;
+  max-width: none;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ps-body);
+}
+.don-page .don-contrib-link {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ps-blue-700);
+  text-decoration: none;
+}
+.don-page .don-contrib-link:hover {
+  text-decoration: underline;
+}
+/* Charter of independence & neutrality */
+.don-page .don-charter-card {
+  padding: 22px;
+  box-shadow: none;
+  gap: 16px;
+}
+.don-page .don-charter-card h2 {
+  margin: 0;
+  max-width: none;
+}
+.don-page .don-charter-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface-2);
+}
+.don-page .don-charter-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ps-body);
+}
+.don-page .don-charter-list li {
+  max-width: none;
+}
+.don-page .don-charter-list li::marker {
+  color: var(--ps-blue-600);
+}
+/* Consolidated donations & contact note */
+.don-page .don-footnote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.don-page .don-footnote p {
+  margin: 0;
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ps-muted);
 }
 @media (max-width: 860px) {
   .don-page .don-main {
@@ -5047,11 +5174,11 @@ body.home h3 {
   }
   .don-page .don-mission-card {
     order: 3;
-    padding: 0;
   }
-  .don-page .don-thanks-card { order: 4; }
-  .don-page .don-footnote { order: 5; }
-  .don-page .footer { order: 6; }
+  .don-page .don-contribute-section { order: 4; }
+  .don-page .don-charter-card { order: 5; }
+  .don-page .don-footnote { order: 6; }
+  .don-page .footer { order: 7; }
 }
 
 /* ── FAQ PAGE (/faq): unified hairline accordion list ───────────────────── */
