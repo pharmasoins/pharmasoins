@@ -3210,6 +3210,17 @@ try {
   assert.ok(ws1AsstFit.docOverflowY <= 2, `desktop assistant tab must not force vertical page scroll: ${JSON.stringify(ws1AsstFit)}`);
   await ws1.locator('#assistant-usage-widget').waitFor({ state: 'visible' });
 
+  // Browser Back button inside /tableau returns to previous dashboard tab instead of leaving /tableau
+  await ws1.locator('button[data-panel="patients"]').click();
+  await ws1.locator('#patients-panel').waitFor({ state: 'visible' });
+  await ws1.locator('button[data-panel="tools"]').click();
+  await ws1.locator('#tools-panel').waitFor({ state: 'visible' });
+  await ws1.goBack();
+  await ws1.locator('#patients-panel').waitFor({ state: 'visible' });
+  assert.match(ws1.url(), /\/tableau/, 'Back button inside dashboard must stay on /tableau');
+  await ws1.goBack();
+  await ws1.locator('#assistant-panel').waitFor({ state: 'visible' });
+
   await ws2.locator('button[data-panel="assistant"]').click();
   await ws2.locator('#assistant-panel').waitFor({ state: 'visible' });
   const asstFit = await ws2.evaluate(() => {

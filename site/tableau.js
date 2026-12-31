@@ -3985,28 +3985,167 @@ async function openLinkedRecordFromChat(link) {
   }
 }
 
-function panel(name, { sync = true } = {}) {
-  const domPanel = name === 'agenda' ? 'chat' : name;
+const VALID_DASHBOARD_PANELS = new Set(['schedule', 'cases', 'vaccination', 'history', 'tools', 'settings', 'patients', 'chat', 'agenda', 'assistant']);
+let currentDashboardPanel = 'schedule';
+let dashHistoryInitialized = false;
+let replayingDashHistory = false;
+let lastDashExitHintAt = 0;
+
+function isDashboardActiveForHistory() {
+  const dash = $('dashboard');
+  return Boolean(dash && !dash.hidden);
+}
+
+function buildDashHistoryUrl(panelName) {
+  const safe = VALID_DASHBOARD_PANELS.has(panelName) ? panelName : 'schedule';
+  return `${window.location.pathname}${window.location.search}#panel=${encodeURIComponent(safe)}`;
+}
+
+function pushDashHistoryState({
+  panel: panelName = currentDashboardPanel,
+  caseId = '',
+  settingsTab = '',
+  modalId = '',
+} = {}, { replace = false } = {}) {
+  try {
+    if (replayingDashHistory || !isDashboardActiveForHistory()) return;
+    if (typeof window.history?.pushState !== 'function' || typeof window.history?.replaceState !== 'function') return;
+    const safePanel = VALID_DASHBOARD_PANELS.has(panelName) ? panelName : 'schedule';
+    const next = {
+      psDash: true,
+      panel: safePanel,
+      caseId: safePanel === 'cases' ? String(caseId || '') : '',
+      settingsTab: safePanel === 'settings' ? String(settingsTab || '') : '',
+      modalId: String(modalId || ''),
+    };
+    const url = buildDashHistoryUrl(safePanel);
+    if (!dashHistoryInitialized) {
+      dashHistoryInitialized = true;
+      window.history.replaceState({ psDash: true, sentinel: true, panel: safePanel, caseId: '', settingsTab: '', modalId: '' }, '', url);
+      window.history.pushState(next, '', url);
+      return;
+    }
+    const cur = window.history.state;
+    if (
+      !replace
+      && cur?.psDash === true
+      && !cur.sentinel
+      && cur.panel === next.panel
+      && (cur.caseId || '') === next.caseId
+      && (cur.settingsTab || '') === next.settingsTab
+      && (cur.modalId || '') === next.modalId
+    ) {
+      return;
+    }
+    if (replace) window.history.replaceState(next, '', url);
+    else window.history.pushState(next, '', url);
+  } catch { /* ignore in non-browser/restricted contexts */ }
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('popstate', (ev) => {
+    if (!isDashboardActiveForHistory()) return;
+    const st = ev.state;
+    replayingDashHistory = true;
+    try {
+      // Close any open modal dialog cleanly on Back.
+      const openDialogs = Array.from(document.querySelectorAll('dialog[open]'));
+      let closedModal = false;
+      for (const dlg of openDialogs) {
+        if (!st?.modalId || dlg.id !== st.modalId) {
+          showModal(dlg, false);
+          closedModal = true;
+        }
+      }
+      if (!st || !st.psDash || st.sentinel) {
+        // Guard against accidental Back-button exit to /connexion or /professionnel.
+        if (closedModal) {
+          replayingDashHistory = false;
+          pushDashHistoryState({
+            panel: currentDashboardPanel,
+            caseId: currentDashboardPanel === 'cases' ? (selected || '') : '',
+            settingsTab: currentDashboardPanel === 'settings' ? activeSettingsTab : '',
+          });
+          return;
+        }
+        if (currentDashboardPanel === 'cases' && selected) {
+          void closeCaseDetail();
+          replayingDashHistory = false;
+          pushDashHistoryState({ panel: 'cases', caseId: '' });
+          return;
+        }
+        if (currentDashboardPanel !== 'schedule') {
+          panel('schedule', { sync: false, recordHistory: false });
+          replayingDashHistory = false;
+          pushDashHistoryState({ panel: 'schedule' });
+          return;
+        }
+        const now = Date.now();
+        if (now - lastDashExitHintAt <= 2500) {
+          lastDashExitHintAt = 0;
+          dashHistoryInitialized = false;
+          window.history.back();
+          return;
+        }
+        lastDashExitHintAt = now;
+        result(isDashEn()
+          ? 'Press Back again to leave the dashboard.'
+          : 'Appuyez encore sur Retour pour quitter le tableau de bord.');
+        replayingDashHistory = false;
+        pushDashHistoryState({ panel: 'schedule' });
+        return;
+      }
+      lastDashExitHintAt = 0;
+      const targetPanel = VALID_DASHBOARD_PANELS.has(st.panel) ? st.panel : 'schedule';
+      panel(targetPanel, { sync: false, recordHistory: false });
+      if (targetPanel === 'cases') {
+        if (st.caseId && st.caseId !== selected) {
+          void openCase(st.caseId, { preserveScroll: true, recordHistory: false });
+        } else if (!st.caseId && selected) {
+          void closeCaseDetail();
+        }
+      } else if (targetPanel === 'settings' && st.settingsTab) {
+        setSettingsTab(st.settingsTab, { recordHistory: false });
+      }
+    } finally {
+      replayingDashHistory = false;
+    }
+  });
+}
+
+function panel(name, { sync = true, recordHistory = true } = {}) {
+  const safeName = VALID_DASHBOARD_PANELS.has(name) ? name : 'schedule';
+  currentDashboardPanel = safeName;
+  const domPanel = safeName === 'agenda' ? 'chat' : safeName;
   for (const id of ['schedule', 'cases', 'vaccination', 'history', 'tools', 'settings', 'patients', 'chat', 'assistant']) {
     const node = $(`${id}-panel`);
     if (node) node.hidden = id !== domPanel;
   }
   for (const button of document.querySelectorAll('[data-panel]')) {
-    const isActive = button.dataset.panel === name;
+    const isActive = button.dataset.panel === safeName;
     button.setAttribute('aria-pressed', String(isActive));
     if (isActive && typeof button.scrollIntoView === 'function') {
       try { button.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch { /* ignore */ }
     }
   }
-  try {
-    const curHash = String(window.location?.hash || '');
-    if (!curHash || curHash === '#' || curHash.startsWith('#panel=')) {
-      const targetHash = `#panel=${encodeURIComponent(name)}`;
-      if (curHash !== targetHash && typeof window.history?.replaceState === 'function') {
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+  if (recordHistory) {
+    pushDashHistoryState({
+      panel: safeName,
+      caseId: safeName === 'cases' ? (selected || '') : '',
+      settingsTab: safeName === 'settings' ? activeSettingsTab : '',
+    });
+  } else {
+    try {
+      const curHash = String(window.location?.hash || '');
+      if (!curHash || curHash === '#' || curHash.startsWith('#panel=')) {
+        const targetHash = `#panel=${encodeURIComponent(safeName)}`;
+        if (curHash !== targetHash && typeof window.history?.replaceState === 'function') {
+          window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+        }
       }
-    }
-  } catch { /* ignore in non-browser/restricted contexts */ }
+    } catch { /* ignore in non-browser/restricted contexts */ }
+  }
+  name = safeName;
   if (name === 'cases') clearCasesBadge();
   if (sync && (name === 'cases' || name === 'schedule' || name === 'chat' || name === 'agenda') && activeVault && !activeVault.locked) {
     const isCloudAdapter = activeVault.adapter?.kind === 'hybrid' || activeVault.adapter?.kind === 'remote';
@@ -4061,7 +4200,7 @@ function panel(name, { sync = true } = {}) {
   }
 }
 
-function setSettingsTab(name, { focus = false } = {}) {
+function setSettingsTab(name, { focus = false, recordHistory = true } = {}) {
   const normalizedName = name === 'hours' ? 'pharmacy' : name;
   const tabs = Array.from(document.querySelectorAll?.('#settings-tabs [role="tab"]') ?? []);
   const visibleTabs = tabs.filter((btn) => !btn.hidden);
@@ -4070,6 +4209,9 @@ function setSettingsTab(name, { focus = false } = {}) {
     || visibleTabs.find((btn) => btn.dataset.settingsTab === 'pharmacy')
     || visibleTabs[0];
   activeSettingsTab = target.dataset.settingsTab || 'pharmacy';
+  if (recordHistory && currentDashboardPanel === 'settings') {
+    pushDashHistoryState({ panel: 'settings', settingsTab: activeSettingsTab });
+  }
   for (const btn of tabs) {
     const isActive = btn === target;
     btn.setAttribute('aria-selected', String(isActive));
@@ -4097,6 +4239,14 @@ function showModal(dialog, open) {
     if (dialog.open) return;
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
+    if (dialog.id && isDashboardActiveForHistory()) {
+      pushDashHistoryState({
+        panel: currentDashboardPanel,
+        caseId: currentDashboardPanel === 'cases' ? (selected || '') : '',
+        settingsTab: currentDashboardPanel === 'settings' ? activeSettingsTab : '',
+        modalId: dialog.id,
+      });
+    }
   } else {
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
@@ -11386,13 +11536,16 @@ async function closeCaseDetail() {
   listCases();
 }
 
-async function openCase(id, { preserveScroll = false } = {}) {
+async function openCase(id, { preserveScroll = false, recordHistory = true } = {}) {
   if (isStaffSelectionMandatory()) {
     openStaffSelectorDialog();
     return;
   }
   const openSeq = ++caseOpenSeq;
   const switchingCase = selected !== id;
+  if (recordHistory && id && isDashboardActiveForHistory()) {
+    pushDashHistoryState({ panel: 'cases', caseId: id });
+  }
   const keepView = Boolean(preserveScroll && !switchingCase);
   const prevWinY = keepView ? (globalThis.scrollY ?? 0) : 0;
   const prevDetailTop = keepView ? ($('case-detail')?.scrollTop ?? 0) : 0;
