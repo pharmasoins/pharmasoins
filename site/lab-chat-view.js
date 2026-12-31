@@ -23,15 +23,18 @@ import {
   CHAT_TONE_OPTIONS,
   EMOJI_CATEGORIES,
   QUICK_REACTIONS,
-  applyInlineWrap,
-  applyListFormat,
+  buildEditorNodesFromMarkup,
   buildFormattedMessageNode,
+  deserializeMarkupToEditor,
   formatClasses,
-  insertAtCursor,
+  insertIntoEditor,
+  insertPlainTextIntoEditor,
+  isEditorEmpty,
   normalizeFormatClient,
   rememberRecentEmoji,
   searchEmojis,
-} from './lab-chat-rich.js?v=20261230-w25';
+  serializeEditorToMarkup,
+} from './lab-chat-rich.js?v=20261231-ux14';
 
 const ROLE_LABELS_FR = Object.freeze({
   pharmacist: 'Pharmacien',
@@ -155,6 +158,17 @@ function linkKey(link) {
   return `${link?.kind || ''}:${link?.subKind || ''}:${link?.recordId || ''}`;
 }
 
+/**
+ * Pure helper for dynamic viewport fitting: compute the exact pixel height left
+ * between the chat panel's top edge and the visual viewport bottom (mobile-safe).
+ */
+export function computeChatAvailableHeight(panelTop, viewportHeight, minHeight = 320, bottomGap = 8) {
+  const top = Math.max(0, Number(panelTop) || 0);
+  const vh = Number(viewportHeight) || 0;
+  if (!vh) return 0;
+  return Math.max(Number(minHeight) || 0, Math.floor(vh - top - (Number(bottomGap) || 0)));
+}
+
 export function mountLabChatView(container, options = {}) {
   if (!container) return null;
 
@@ -195,6 +209,10 @@ export function mountLabChatView(container, options = {}) {
   let schedulePopoverMsgId = '';
   let chatEditMsgId = '';
   let chatConfirmDeleteId = '';
+  let contextMenuEl = null;
+  let contextMenuMsgId = '';
+  let viewportRaf = 0;
+  let lastViewportHeightValue = 0;
 
   // Team agenda ("Agenda d'équipe") state
   const initToday = localIsoDate();
@@ -263,6 +281,87 @@ export function mountLabChatView(container, options = {}) {
       : 'Connectez-vous à votre session Pharmasoins pour écrire ou modifier une note.');
     options.onOpenStaffSelector?.();
     return null;
+  }
+
+  function isOwnChatMessage(m) {
+    const actorName = String(activeVaultActor?.name ?? '').trim().toLowerCase();
+    const msgSender = String(m?.senderName ?? '').trim().toLowerCase();
+    if (actorName && msgSender && actorName === msgSender) return true;
+    return Boolean(m?.senderSessionId && localSessionId && m.senderSessionId === localSessionId);
+  }
+
+  function isGifOnlyMessage(m) {
+    return Boolean(m?.gif?.url) && !String(m?.text ?? '').trim();
+  }
+
+  // Dynamic viewport fitting (same pattern as AI Chat Tab 1ac2cd8): keep header + composer
+  // visible inside the visual viewport across desktop, tablet, and mobile screens.
+  function syncViewportHeight() {
+    if (!container || container.hidden) return;
+    const rect = container.getBoundingClientRect?.();
+    if (!rect) return;
+    const viewportH = Number(globalThis.visualViewport?.height)
+      || Number(globalThis.innerHeight)
+      || Number(document.documentElement?.clientHeight)
+      || 0;
+    const available = computeChatAvailableHeight(rect.top, viewportH, 320, 8);
+    if (!available || available === lastViewportHeightValue) return;
+    lastViewportHeightValue = available;
+    container.style?.setProperty?.('--chat-available-height', `${available}px`);
+  }
+
+  function scheduleViewportSync() {
+    if (viewportRaf) return;
+    const raf = typeof globalThis.requestAnimationFrame === 'function'
+      ? globalThis.requestAnimationFrame.bind(globalThis)
+      : (cb) => setTimeout(cb, 16);
+    viewportRaf = raf(() => {
+      viewportRaf = 0;
+      syncViewportHeight();
+    });
+  }
+
+  function bindViewportSync() {
+    if (typeof window === 'undefined') return;
+    const onViewportChange = () => scheduleViewportSync();
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    window.addEventListener('scroll', onViewportChange, { passive: true });
+    window.visualViewport?.addEventListener?.('resize', onViewportChange);
+    window.visualViewport?.addEventListener?.('scroll', onViewportChange);
+    document.addEventListener('scroll', onViewportChange, { passive: true, capture: true });
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(onViewportChange);
+      ro.observe(container);
+      if (container.parentElement) ro.observe(container.parentElement);
+      if (document.body) ro.observe(document.body);
+    }
+    scheduleViewportSync();
+  }
+
+  function syncComposerPlaceholder() {
+    const input = q('chat-composer-input');
+    if (!input) return;
+    input.classList?.toggle?.('is-empty', isEditorEmpty(input));
+  }
+
+  function clearComposerEditor() {
+    const input = q('chat-composer-input');
+    if (!input) return;
+    if (typeof input.replaceChildren === 'function') input.replaceChildren();
+    else input.textContent = '';
+    input.classList?.add?.('is-empty');
+  }
+
+  function setComposerEditorText(text) {
+    const input = q('chat-composer-input');
+    if (!input) return;
+    deserializeMarkupToEditor(input, text || '');
+    syncComposerPlaceholder();
+  }
+
+  function getComposerEditorText() {
+    const input = q('chat-composer-input');
+    return input ? serializeEditorToMarkup(input).trim() : '';
   }
 
   function computeUnread() {
@@ -643,11 +742,9 @@ export function mountLabChatView(container, options = {}) {
     gifCloseBtn.id = 'chat-gif-close';
     gifCloseBtn.setAttribute('aria-label', en ? 'Close' : 'Fermer');
     gifPopHead.append(gifSearchInput, gifCloseBtn);
-    const gifSubbar = el('div', 'chat-gif-subbar small muted');
-    gifSubbar.id = 'chat-gif-subbar';
     const gifBody = el('div', 'chat-gif-body');
     gifBody.id = 'chat-gif-body';
-    gifPopover.append(gifPopHead, gifSubbar, gifBody);
+    gifPopover.append(gifPopHead, gifBody);
 
     const composerDock = el('div', 'chat-composer-dock');
     composerDock.id = 'chat-composer-dock';
@@ -671,10 +768,11 @@ export function mountLabChatView(container, options = {}) {
       { id: 'chat-fmt-ol', cmd: 'ol', label: '1.', cls: '', fr: 'Liste numérotée', en: 'Numbered list' },
     ];
     for (const def of fmtButtons) {
-      const btn = el('button', `ghost compact-btn chat-fmt-btn ${def.cls}`.trim(), def.label);
+      const btn = el('button', `ghost chat-fmt-btn ${def.cls}`.trim(), def.label);
       btn.type = 'button';
       btn.id = def.id;
       btn.dataset.fmtCmd = def.cmd;
+      btn.setAttribute('aria-pressed', 'false');
       btn.title = en ? def.en : def.fr;
       btn.setAttribute('aria-label', en ? def.en : def.fr);
       fmtStyleGroup.append(btn);
@@ -715,14 +813,14 @@ export function mountLabChatView(container, options = {}) {
     fmtFontGroup.append(fontSizeSel, fontFamilySel, toneSel);
 
     const fmtMediaGroup = el('div', 'chat-fmt-group chat-fmt-media-group');
-    const emojiToggleBtn = el('button', 'ghost compact-btn chat-media-btn', '😊');
+    const emojiToggleBtn = el('button', 'ghost chat-media-btn', '😊');
     emojiToggleBtn.type = 'button';
     emojiToggleBtn.id = 'chat-emoji-toggle';
     emojiToggleBtn.title = en ? 'Insert emoji' : 'Insérer un émoji';
     emojiToggleBtn.setAttribute('aria-label', en ? 'Insert emoji' : 'Insérer un émoji');
     emojiToggleBtn.setAttribute('aria-expanded', 'false');
 
-    const gifToggleBtn = el('button', 'ghost compact-btn chat-media-btn chat-gif-btn', 'GIF');
+    const gifToggleBtn = el('button', 'ghost chat-media-btn chat-gif-btn', 'GIF');
     gifToggleBtn.type = 'button';
     gifToggleBtn.id = 'chat-gif-toggle';
     gifToggleBtn.title = en ? 'Insert GIF' : 'Insérer un GIF';
@@ -732,11 +830,15 @@ export function mountLabChatView(container, options = {}) {
     fmtMediaGroup.append(emojiToggleBtn, gifToggleBtn);
     fmtBar.append(fmtStyleGroup, fmtFontGroup, fmtMediaGroup);
 
-    const composerInput = el('textarea', 'chat-composer-input');
+    const composerInput = el('div', 'chat-composer-input chat-wysiwyg is-empty');
     composerInput.id = 'chat-composer-input';
-    composerInput.rows = 2;
-    composerInput.maxLength = 2000;
-    composerInput.placeholder = 'Écrire un message ou une tâche pour l’équipe… (Entrée pour envoyer)';
+    composerInput.setAttribute('contenteditable', 'true');
+    composerInput.contentEditable = 'true';
+    composerInput.setAttribute('role', 'textbox');
+    composerInput.setAttribute('aria-multiline', 'true');
+    composerInput.setAttribute('aria-label', en ? 'Message' : 'Message');
+    composerInput.spellcheck = true;
+    composerInput.dataset.placeholder = 'Écrire un message ou une tâche pour l’équipe… (Entrée pour envoyer)';
     const composerBar = el('div', 'chat-composer-actions');
     const attachBtn = el('button', 'secondary compact-btn', 'Lier un dossier');
     attachBtn.type = 'button';
@@ -1137,9 +1239,14 @@ export function mountLabChatView(container, options = {}) {
     const hasSession = Boolean(resolveActiveSender());
     const comp = q('chat-composer-input');
     if (comp) {
-      comp.placeholder = hasSession
+      comp.dataset.placeholder = hasSession
         ? (en ? 'Write a message for the lab… (Enter to send)' : 'Écrire un message pour le laboratoire… (Entrée pour envoyer)')
         : (en ? 'Sign in to your session to write…' : 'Connectez-vous à votre session pour écrire…');
+      comp.setAttribute('aria-label', en ? 'Message' : 'Message');
+      syncComposerPlaceholder();
+    }
+    for (const editInput of container.querySelectorAll('.chat-msg-edit-input')) {
+      editInput.dataset.placeholder = en ? 'Edit message…' : 'Modifier le message…';
     }
     const agIn = q('chat-agenda-input');
     if (agIn) {
@@ -1457,8 +1564,91 @@ export function mountLabChatView(container, options = {}) {
     if (toneSel && toneSel.value !== fmt.tone) toneSel.value = fmt.tone;
     const input = q('chat-composer-input');
     if (input) {
-      input.className = ['chat-composer-input', ...formatClasses(fmt)].join(' ');
+      input.className = [
+        'chat-composer-input',
+        'chat-wysiwyg',
+        ...formatClasses(fmt),
+        isEditorEmpty(input) ? 'is-empty' : '',
+      ].filter(Boolean).join(' ');
     }
+  }
+
+  function applyWysiwygCommand(editor, cmd) {
+    if (!editor) return;
+    const doc = editor.ownerDocument || document;
+    editor.focus?.();
+    const commandMap = {
+      bold: 'bold',
+      italic: 'italic',
+      underline: 'underline',
+      strike: 'strikeThrough',
+      ul: 'insertUnorderedList',
+      ol: 'insertOrderedList',
+    };
+    const execCmd = commandMap[cmd];
+    try {
+      if (typeof doc.execCommand === 'function') {
+        doc.execCommand('styleWithCSS', false, false);
+        if (execCmd) doc.execCommand(execCmd, false, null);
+      }
+    } catch {
+      // ignore unsupported legacy execCommand environments
+    }
+    syncComposerPlaceholder();
+    syncFormatToolbarState();
+  }
+
+  function queryFormatCommandState(cmd) {
+    try {
+      const map = {
+        bold: 'bold',
+        italic: 'italic',
+        underline: 'underline',
+        strike: 'strikeThrough',
+        ul: 'insertUnorderedList',
+        ol: 'insertOrderedList',
+      };
+      const qcmd = map[cmd];
+      if (!qcmd || typeof document.queryCommandState !== 'function') return false;
+      return Boolean(document.queryCommandState(qcmd));
+    } catch {
+      return false;
+    }
+  }
+
+  function syncFormatToolbarState() {
+    const composer = q('chat-composer-input');
+    const editEditor = container.querySelector('.chat-msg-edit-input');
+    const active = document.activeElement;
+    const inComposer = Boolean(composer && active && (active === composer || composer.contains?.(active)));
+    const inEdit = Boolean(editEditor && active && (active === editEditor || editEditor.contains?.(active)));
+    if (!inComposer && !inEdit) return;
+    for (const btn of container.querySelectorAll('.chat-fmt-btn')) {
+      const cmd = btn.dataset.fmtCmd || '';
+      const isActive = queryFormatCommandState(cmd);
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.classList.toggle('is-active', isActive);
+    }
+  }
+
+  function applyFormattingShortcut(editor, ev) {
+    if (!editor || !(ev.ctrlKey || ev.metaKey) || ev.altKey) return false;
+    const key = String(ev.key || '').toLowerCase();
+    let cmd = '';
+    if (key === 'b' && !ev.shiftKey) cmd = 'bold';
+    else if (key === 'i' && !ev.shiftKey) cmd = 'italic';
+    else if (key === 'u' && !ev.shiftKey) cmd = 'underline';
+    else if (key === 'x' && ev.shiftKey) cmd = 'strike';
+    if (!cmd) return false;
+    ev.preventDefault();
+    applyWysiwygCommand(editor, cmd);
+    return true;
+  }
+
+  function insertPlainTextAtComposerCursor(editor, text) {
+    if (!editor) return;
+    insertPlainTextIntoEditor(editor, text);
+    syncComposerPlaceholder();
   }
 
   function closeMediaPopovers() {
@@ -1539,7 +1729,8 @@ export function mountLabChatView(container, options = {}) {
           void toggleReaction(targetMsgId, item.emoji);
         } else {
           const input = q('chat-composer-input');
-          insertAtCursor(input, item.emoji);
+          insertIntoEditor(input, item.emoji);
+          syncComposerPlaceholder();
           emojiPopoverOpen = false;
           renderEmojiPopover();
         }
@@ -1592,23 +1783,8 @@ export function mountLabChatView(container, options = {}) {
     pop.hidden = !gifPopoverOpen;
     if (!gifPopoverOpen) return;
     const en = isEn();
-    const subbar = q('chat-gif-subbar');
     const body = q('chat-gif-body');
     if (!body) return;
-
-    if (subbar) {
-      if (gifState === 'unconfigured') {
-        subbar.textContent = gifSearch.trim()
-          ? (en ? 'Built-in GIFs · Results' : 'GIFs intégrés · Résultats')
-          : (en ? 'Built-in animated GIFs' : 'GIFs animés intégrés');
-      } else if (gifSearch.trim()) {
-        const prov = gifProvider ? ` · ${gifProvider.toUpperCase()}` : '';
-        subbar.textContent = `${en ? 'Results' : 'Résultats'}${prov}`;
-      } else {
-        const prov = gifProvider ? ` · ${gifProvider.toUpperCase()}` : '';
-        subbar.textContent = `${en ? 'Trending GIFs' : 'GIFs tendances'}${prov}`;
-      }
-    }
 
     if (gifLoading) {
       const skelGrid = el('div', 'chat-gif-grid');
@@ -1680,13 +1856,6 @@ export function mountLabChatView(container, options = {}) {
           ? 'No built-in GIF matches this search.'
           : 'Aucun GIF intégré ne correspond à cette recherche.'));
       }
-      const hint = el('div', 'chat-gif-fallback is-compact');
-      hint.append(
-        el('p', 'small muted', en
-          ? 'Optional: set GIPHY_API_KEY or KLIPY_API_KEY on the server to unlock full internet GIF search.'
-          : 'Optionnel : ajoutez GIPHY_API_KEY ou KLIPY_API_KEY côté serveur pour activer la recherche complète GIPHY / KLIPY.'),
-      );
-      nodes.push(hint);
       body.replaceChildren(...nodes);
       return;
     }
@@ -1697,32 +1866,6 @@ export function mountLabChatView(container, options = {}) {
     }
 
     body.replaceChildren(buildGrid());
-  }
-
-  function applyFormattingShortcut(textarea, ev) {
-    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return false;
-    const key = String(ev.key || '').toLowerCase();
-    if (key === 'b' && !ev.shiftKey) {
-      ev.preventDefault();
-      applyInlineWrap(textarea, '**');
-      return true;
-    }
-    if (key === 'i' && !ev.shiftKey) {
-      ev.preventDefault();
-      applyInlineWrap(textarea, '*');
-      return true;
-    }
-    if (key === 'u' && !ev.shiftKey) {
-      ev.preventDefault();
-      applyInlineWrap(textarea, '__');
-      return true;
-    }
-    if (key === 'x' && ev.shiftKey) {
-      ev.preventDefault();
-      applyInlineWrap(textarea, '~~');
-      return true;
-    }
-    return false;
   }
 
   function renderStickies() {
@@ -2410,8 +2553,292 @@ export function mountLabChatView(container, options = {}) {
     listHost.replaceChildren(...renderAgendaSplitSections(items, { todayIso }));
   }
 
+  function focusMessageEditEditor(msgId) {
+    const node = container.querySelector(`.chat-message[data-message-id="${msgId}"] .chat-msg-edit-input`);
+    if (!node) return;
+    node.focus?.();
+    try {
+      const doc = node.ownerDocument || document;
+      const range = doc.createRange?.();
+      const sel = globalThis.getSelection?.() || doc.getSelection?.();
+      if (range && sel) {
+        range.selectNodeContents(node);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    } catch {
+      // ignore caret placement failures
+    }
+  }
+
+  function messageActionSpecs(m, { en, own, gifOnly, menu = false } = {}) {
+    const specs = [];
+    const pick = (compact, full) => (menu ? full : compact);
+    if (!gifOnly) {
+      if (m.isTask) {
+        const st = m.taskStatus || 'todo';
+        if (st === 'todo') {
+          specs.push({
+            key: 'doing',
+            cls: 'chat-task-doing-btn',
+            label: pick(en ? 'In progress' : 'En cours', en ? 'Mark in progress' : 'Marquer en cours'),
+            title: en ? 'Mark in progress' : 'Marquer en cours',
+            run: () => { void updateTaskStatus(m.id, 'doing'); },
+          });
+          specs.push({
+            key: 'done',
+            cls: 'chat-task-done-btn',
+            primary: true,
+            label: pick(en ? 'Done ✓' : 'Fait ✓', en ? 'Mark done ✓' : 'Marquer fait ✓'),
+            title: en ? 'Mark as done' : 'Marquer comme fait',
+            run: () => { void updateTaskStatus(m.id, 'done'); },
+          });
+        } else if (st === 'doing') {
+          specs.push({
+            key: 'done',
+            cls: 'chat-task-done-btn',
+            primary: true,
+            label: pick(en ? 'Done ✓' : 'Fait ✓', en ? 'Mark done ✓' : 'Marquer fait ✓'),
+            title: en ? 'Mark as done' : 'Marquer comme fait',
+            run: () => { void updateTaskStatus(m.id, 'done'); },
+          });
+          specs.push({
+            key: 'abandon',
+            cls: 'chat-task-abandon-btn',
+            label: pick(en ? 'Abandon' : 'Abandonner', en ? 'Abandon (back to to-do)' : 'Abandonner (remettre à faire)'),
+            title: en ? 'Back to to-do' : 'Remettre à faire',
+            run: () => { void updateTaskStatus(m.id, 'todo'); },
+          });
+        } else if (st === 'done') {
+          specs.push({
+            key: 'reopen',
+            cls: 'chat-task-reopen-btn',
+            label: pick(en ? 'Reopen' : 'Rouvrir', en ? 'Reopen' : 'Rouvrir'),
+            title: en ? 'Reopen task' : 'Rouvrir la tâche',
+            run: () => { void updateTaskStatus(m.id, 'todo'); },
+          });
+        }
+      }
+      const agendaLabel = m.dueDate ? (en ? 'Reschedule' : 'Changer date') : '+ Agenda';
+      specs.push({
+        key: 'agenda',
+        cls: 'chat-msg-agenda-btn',
+        label: agendaLabel,
+        title: m.dueDate
+          ? (en ? 'Change agenda date' : 'Changer la date agenda')
+          : (en ? 'Add to agenda' : 'Ajouter à l’agenda'),
+        expanded: schedulePopoverMsgId === m.id,
+        run: () => {
+          closeMessageContextMenu();
+          schedulePopoverMsgId = schedulePopoverMsgId === m.id ? '' : m.id;
+          render();
+        },
+      });
+    }
+    if (own) {
+      if (!gifOnly) {
+        specs.push({
+          key: 'edit',
+          cls: 'chat-msg-edit-btn',
+          label: pick(en ? 'Edit' : 'Modifier', en ? 'Edit message' : 'Modifier le message'),
+          title: en ? 'Edit message' : 'Modifier le message',
+          expanded: chatEditMsgId === m.id,
+          run: () => {
+            closeMessageContextMenu();
+            chatConfirmDeleteId = '';
+            schedulePopoverMsgId = '';
+            chatEditMsgId = chatEditMsgId === m.id ? '' : m.id;
+            render();
+            if (chatEditMsgId === m.id) focusMessageEditEditor(m.id);
+          },
+        });
+      }
+      specs.push({
+        key: 'delete',
+        cls: 'danger-subtle chat-msg-delete-btn',
+        danger: true,
+        label: pick(en ? 'Delete' : 'Supprimer', en ? 'Delete message' : 'Supprimer le message'),
+        title: en ? 'Delete message' : 'Supprimer le message',
+        run: () => {
+          closeMessageContextMenu();
+          chatEditMsgId = '';
+          schedulePopoverMsgId = '';
+          chatConfirmDeleteId = chatConfirmDeleteId === m.id ? '' : m.id;
+          render();
+        },
+      });
+    }
+    return specs;
+  }
+
+  function buildMessageHoverBar(m, { en, own, gifOnly } = {}) {
+    const bar = el('div', 'chat-message-action-bar');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', en ? 'Message actions' : 'Actions du message');
+
+    const reactGroup = el('div', 'chat-msg-action-group chat-msg-react-group');
+    reactGroup.setAttribute('role', 'group');
+    reactGroup.setAttribute('aria-label', en ? 'Quick reactions' : 'Réactions rapides');
+    for (const emoji of QUICK_REACTIONS) {
+      const qBtn = el('button', 'chat-quick-react-btn', emoji);
+      qBtn.type = 'button';
+      qBtn.dataset.quickEmoji = emoji;
+      const tip = en ? `React with ${emoji}` : `Réagir avec ${emoji}`;
+      qBtn.title = tip;
+      qBtn.setAttribute('aria-label', tip);
+      qBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        void toggleReaction(m.id, emoji);
+      });
+      reactGroup.append(qBtn);
+    }
+    const moreReactBtn = el('button', 'chat-quick-react-btn chat-quick-react-more', '+');
+    moreReactBtn.type = 'button';
+    moreReactBtn.title = en ? 'More reactions' : 'Plus de réactions';
+    moreReactBtn.setAttribute('aria-label', en ? 'More reactions' : 'Plus de réactions');
+    moreReactBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      gifPopoverOpen = false;
+      closeMessageContextMenu();
+      emojiTarget = { mode: 'reaction', msgId: m.id };
+      emojiPopoverOpen = true;
+      renderGifPopover();
+      renderEmojiPopover();
+      q('chat-emoji-search')?.focus?.();
+    });
+    reactGroup.append(moreReactBtn);
+    bar.append(reactGroup);
+
+    const specs = messageActionSpecs(m, { en, own, gifOnly, menu: false });
+    if (specs.length > 0) {
+      const actionsGroup = el('div', 'chat-msg-action-group chat-msg-actions-group');
+      actionsGroup.setAttribute('role', 'group');
+      actionsGroup.setAttribute('aria-label', en ? 'Actions' : 'Actions');
+      for (const spec of specs) {
+        const btn = el(
+          'button',
+          `chat-msg-action-btn${spec.primary ? ' is-primary' : ''}${spec.danger ? ' is-danger' : ''}${spec.cls ? ` ${spec.cls}` : ''}`,
+          spec.label,
+        );
+        btn.type = 'button';
+        btn.title = spec.title;
+        btn.setAttribute('aria-label', spec.title);
+        if (spec.expanded !== undefined) btn.setAttribute('aria-expanded', String(Boolean(spec.expanded)));
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          spec.run();
+        });
+        actionsGroup.append(btn);
+      }
+      bar.append(actionsGroup);
+    }
+    return bar;
+  }
+
+  function closeMessageContextMenu() {
+    if (contextMenuEl?.parentNode) contextMenuEl.parentNode.removeChild(contextMenuEl);
+    contextMenuEl = null;
+    contextMenuMsgId = '';
+    for (const node of container.querySelectorAll('.chat-message.is-context-open')) {
+      node.classList.remove('is-context-open');
+    }
+  }
+
+  function openMessageContextMenu(m, x, y, { own, gifOnly } = {}) {
+    closeMessageContextMenu();
+    const en = isEn();
+    const doc = container.ownerDocument || document;
+    const menu = el('div', 'chat-msg-context-menu');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', en ? 'Message actions' : 'Actions du message');
+    menu.dataset.messageId = m.id;
+
+    const reactRow = el('div', 'chat-ctx-emoji-row');
+    reactRow.setAttribute('role', 'group');
+    reactRow.setAttribute('aria-label', en ? 'Quick reactions' : 'Réactions rapides');
+    const ctxEmojis = [...QUICK_REACTIONS, '😂'];
+    for (const emoji of ctxEmojis) {
+      const btn = el('button', 'chat-quick-react-btn chat-ctx-emoji-btn', emoji);
+      btn.type = 'button';
+      btn.dataset.quickEmoji = emoji;
+      btn.setAttribute('role', 'menuitem');
+      const tip = en ? `React with ${emoji}` : `Réagir avec ${emoji}`;
+      btn.title = tip;
+      btn.setAttribute('aria-label', tip);
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        closeMessageContextMenu();
+        void toggleReaction(m.id, emoji);
+      });
+      reactRow.append(btn);
+    }
+    const moreBtn = el('button', 'chat-quick-react-btn chat-quick-react-more chat-ctx-emoji-btn', '+');
+    moreBtn.type = 'button';
+    moreBtn.setAttribute('role', 'menuitem');
+    moreBtn.title = en ? 'More reactions' : 'Plus de réactions';
+    moreBtn.setAttribute('aria-label', en ? 'More reactions' : 'Plus de réactions');
+    moreBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeMessageContextMenu();
+      gifPopoverOpen = false;
+      emojiTarget = { mode: 'reaction', msgId: m.id };
+      emojiPopoverOpen = true;
+      renderGifPopover();
+      renderEmojiPopover();
+      q('chat-emoji-search')?.focus?.();
+    });
+    reactRow.append(moreBtn);
+    menu.append(reactRow);
+
+    const specs = messageActionSpecs(m, { en, own: Boolean(own), gifOnly: Boolean(gifOnly), menu: true });
+    if (specs.length > 0) {
+      const sep = el('div', 'chat-ctx-sep');
+      sep.setAttribute('role', 'separator');
+      menu.append(sep);
+      for (const spec of specs) {
+        const item = el(
+          'button',
+          `chat-ctx-item${spec.primary ? ' is-primary' : ''}${spec.danger ? ' is-danger' : ''}${spec.cls ? ` ${spec.cls}` : ''}`,
+          spec.label,
+        );
+        item.type = 'button';
+        item.setAttribute('role', 'menuitem');
+        item.title = spec.title;
+        item.setAttribute('aria-label', spec.title);
+        item.dataset.ctxAction = spec.key;
+        item.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeMessageContextMenu();
+          spec.run();
+        });
+        menu.append(item);
+      }
+    }
+
+    (doc.body || container).append(menu);
+    const rect = menu.getBoundingClientRect?.() || { width: 220, height: 240 };
+    const vw = Number(globalThis.innerWidth) || Number(doc.documentElement?.clientWidth) || 0;
+    const vh = Number(globalThis.visualViewport?.height)
+      || Number(globalThis.innerHeight)
+      || Number(doc.documentElement?.clientHeight)
+      || 0;
+    const margin = 8;
+    let left = Math.max(margin, Number(x) || margin);
+    let top = Math.max(margin, Number(y) || margin);
+    if (vw > 0) left = Math.min(left, Math.max(margin, vw - (rect.width || 0) - margin));
+    if (vh > 0) top = Math.min(top, Math.max(margin, vh - (rect.height || 0) - margin));
+    menu.style.setProperty('--chat-menu-x', `${Math.round(left)}px`);
+    menu.style.setProperty('--chat-menu-y', `${Math.round(top)}px`);
+    contextMenuEl = menu;
+    contextMenuMsgId = m.id;
+    container.querySelector(`.chat-message[data-message-id="${m.id}"]`)?.classList.add('is-context-open');
+  }
+
   function render() {
     ensureLocalScope();
+    closeMessageContextMenu();
+    scheduleViewportSync();
     applyStaticLang();
     const en = isEn();
     const todayIso = localIsoDate();
@@ -2508,15 +2935,10 @@ export function mountLabChatView(container, options = {}) {
       if (msgFilter === 'urgent') return Boolean(m.urgent);
       return true;
     });
-    const isOwnChatMessage = (m) => {
-      const actorName = String(activeVaultActor?.name ?? '').trim().toLowerCase();
-      const msgSender = String(m?.senderName ?? '').trim().toLowerCase();
-      if (actorName && msgSender && actorName === msgSender) return true;
-      return Boolean(m?.senderSessionId && localSessionId && m.senderSessionId === localSessionId);
-    };
     if (messagesList) {
       const nodes = msgs.map((m) => {
         const own = isOwnChatMessage(m);
+        const gifOnly = isGifOnlyMessage(m);
         const cls = [
           'chat-message',
           own ? 'is-own-session' : '',
@@ -2542,8 +2964,10 @@ export function mountLabChatView(container, options = {}) {
           const isOver = m.dueDate < todayIso && !isAgendaItemDone(m);
           const sh = shiftLabel(m.shiftSlot);
           const dueLbl = `Agenda · ${formatShortAgendaDate(m.dueDate, en)}${sh ? ` (${sh})` : ''}`;
-          const dueBtn = el('button', `chat-due-pill${isOver ? ' is-overdue' : ''}`, dueLbl);
+          const dueBtn = el('button', `chat-due-pill chat-agenda-pill${isOver ? ' is-overdue' : ''}`, dueLbl);
           dueBtn.type = 'button';
+          dueBtn.title = en ? 'Open team agenda for this date' : 'Ouvrir l’agenda d’équipe pour cette date';
+          dueBtn.setAttribute('aria-label', dueLbl);
           dueBtn.addEventListener('click', () => openAgendaOnDate(m.dueDate));
           head.append(dueBtn);
         }
@@ -2553,43 +2977,36 @@ export function mountLabChatView(container, options = {}) {
         }
         article.append(head);
         if (!tab.archived) {
-          const quickBar = el('div', 'chat-quick-react-bar');
-          quickBar.setAttribute('role', 'group');
-          quickBar.setAttribute('aria-label', en ? 'Quick reactions' : 'Réactions rapides');
-          for (const emoji of QUICK_REACTIONS) {
-            const qBtn = el('button', 'chat-quick-react-btn', emoji);
-            qBtn.type = 'button';
-            qBtn.dataset.quickEmoji = emoji;
-            qBtn.title = en ? `React with ${emoji}` : `Réagir avec ${emoji}`;
-            qBtn.setAttribute('aria-label', en ? `React with ${emoji}` : `Réagir avec ${emoji}`);
-            qBtn.addEventListener('click', () => { void toggleReaction(m.id, emoji); });
-            quickBar.append(qBtn);
-          }
-          const moreReactBtn = el('button', 'chat-quick-react-btn chat-quick-react-more', '+');
-          moreReactBtn.type = 'button';
-          moreReactBtn.title = en ? 'More reactions' : 'Plus de réactions';
-          moreReactBtn.setAttribute('aria-label', en ? 'More reactions' : 'Plus de réactions');
-          moreReactBtn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            gifPopoverOpen = false;
-            emojiTarget = { mode: 'reaction', msgId: m.id };
-            emojiPopoverOpen = true;
-            renderGifPopover();
-            renderEmojiPopover();
-            q('chat-emoji-search')?.focus?.();
-          });
-          quickBar.append(moreReactBtn);
-          article.append(quickBar);
+          article.append(buildMessageHoverBar(m, { en, own, gifOnly }));
         }
-        if (chatEditMsgId === m.id && own && !tab.archived) {
+        if (chatEditMsgId === m.id && own && !tab.archived && !gifOnly) {
           const editForm = el('form', 'chat-msg-edit-form');
-          const editTa = el('textarea', 'chat-msg-edit-input');
-          editTa.rows = 2;
-          editTa.maxLength = 2000;
-          editTa.value = m.text || '';
-          editTa.setAttribute('aria-label', en ? 'Edit message' : 'Modifier le message');
-          editTa.addEventListener('keydown', (ev) => {
-            applyFormattingShortcut(editTa, ev);
+          const editEditor = el('div', `chat-msg-edit-input chat-wysiwyg${m.format ? ` ${formatClasses(m.format).join(' ')}` : ''}`.trim());
+          editEditor.setAttribute('contenteditable', 'true');
+          editEditor.contentEditable = 'true';
+          editEditor.setAttribute('role', 'textbox');
+          editEditor.setAttribute('aria-multiline', 'true');
+          editEditor.setAttribute('aria-label', en ? 'Edit message' : 'Modifier le message');
+          editEditor.dataset.placeholder = en ? 'Edit message…' : 'Modifier le message…';
+          deserializeMarkupToEditor(editEditor, m.text || '');
+          editEditor.classList.toggle('is-empty', isEditorEmpty(editEditor));
+          editEditor.addEventListener('keydown', (ev) => {
+            if (applyFormattingShortcut(editEditor, ev)) return;
+            if (ev.key === 'Escape') {
+              ev.preventDefault();
+              chatEditMsgId = '';
+              render();
+            }
+          });
+          editEditor.addEventListener('input', () => {
+            editEditor.classList.toggle('is-empty', isEditorEmpty(editEditor));
+          });
+          editEditor.addEventListener('paste', (ev) => {
+            const plain = ev.clipboardData?.getData?.('text/plain');
+            if (typeof plain !== 'string') return;
+            ev.preventDefault();
+            insertPlainTextIntoEditor(editEditor, plain);
+            editEditor.classList.toggle('is-empty', isEditorEmpty(editEditor));
           });
           const editActions = el('div', 'chat-msg-edit-actions');
           const saveBtn = el('button', 'primary compact-btn chat-msg-edit-save', en ? 'Save' : 'Enregistrer');
@@ -2601,10 +3018,10 @@ export function mountLabChatView(container, options = {}) {
             render();
           });
           editActions.append(saveBtn, cancelBtn);
-          editForm.append(editTa, editActions);
+          editForm.append(editEditor, editActions);
           editForm.addEventListener('submit', (ev) => {
             ev.preventDefault();
-            const nextText = editTa.value.trim();
+            const nextText = serializeEditorToMarkup(editEditor).trim();
             if (!nextText) return;
             chatEditMsgId = '';
             void editChatMessageText(m.id, nextText);
@@ -2659,60 +3076,6 @@ export function mountLabChatView(container, options = {}) {
           if (reactRow.childNodes.length > 0) article.append(reactRow);
         }
         if (!tab.archived) {
-          const actionBar = el('div', 'chat-task-actions');
-          if (m.isTask) {
-            if (m.taskStatus === 'todo') {
-              const doingBtn = el('button', 'ghost compact-btn', en ? 'In progress' : 'En cours');
-              doingBtn.type = 'button';
-              doingBtn.addEventListener('click', () => { void updateTaskStatus(m.id, 'doing'); });
-              actionBar.append(doingBtn);
-            }
-            const doneBtn = el(
-              'button',
-              m.taskStatus === 'done' ? 'ghost compact-btn' : 'primary compact-btn chat-task-done-btn',
-              m.taskStatus === 'done' ? (en ? 'Reopen' : 'Rouvrir') : (en ? 'Done ✓' : 'Fait ✓'),
-            );
-            doneBtn.type = 'button';
-            doneBtn.addEventListener('click', () => {
-              void updateTaskStatus(m.id, m.taskStatus === 'done' ? 'todo' : 'done');
-            });
-            actionBar.append(doneBtn);
-          }
-          const schedBtn = el(
-            'button',
-            'ghost compact-btn chat-msg-agenda-btn',
-            m.dueDate ? (en ? 'Reschedule' : 'Changer date') : '+ Agenda',
-          );
-          schedBtn.type = 'button';
-          schedBtn.setAttribute('aria-expanded', String(schedulePopoverMsgId === m.id));
-          schedBtn.addEventListener('click', () => {
-            schedulePopoverMsgId = schedulePopoverMsgId === m.id ? '' : m.id;
-            render();
-          });
-          actionBar.append(schedBtn);
-          if (own) {
-            const editBtn = el('button', 'ghost compact-btn chat-msg-edit-btn', en ? 'Edit' : 'Modifier');
-            editBtn.type = 'button';
-            editBtn.setAttribute('aria-expanded', String(chatEditMsgId === m.id));
-            editBtn.addEventListener('click', () => {
-              chatConfirmDeleteId = '';
-              chatEditMsgId = chatEditMsgId === m.id ? '' : m.id;
-              render();
-              if (chatEditMsgId === m.id) {
-                messagesList.querySelector(`[data-message-id="${m.id}"] .chat-msg-edit-input`)?.focus?.();
-              }
-            });
-            const delBtn = el('button', 'ghost compact-btn danger-subtle chat-msg-delete-btn', en ? 'Delete' : 'Supprimer');
-            delBtn.type = 'button';
-            delBtn.addEventListener('click', () => {
-              chatEditMsgId = '';
-              chatConfirmDeleteId = chatConfirmDeleteId === m.id ? '' : m.id;
-              render();
-            });
-            actionBar.append(editBtn, delBtn);
-          }
-          article.append(actionBar);
-
           if (own && chatConfirmDeleteId === m.id) {
             const confirmRow = el('div', 'chat-msg-delete-confirm');
             confirmRow.append(el('span', 'small', en ? 'Delete this message?' : 'Supprimer ce message ?'));
@@ -2924,7 +3287,7 @@ export function mountLabChatView(container, options = {}) {
     const sender = requireSessionActor();
     if (!sender) return;
     const input = q('chat-composer-input');
-    const textVal = input?.value?.trim?.() ?? '';
+    const textVal = getComposerEditorText();
     if (!textVal && pendingLinks.length === 0 && !pendingGif) {
       setStatus(en ? 'Write a message, add a GIF, or link a record first.' : 'Écrivez un message, ajoutez un GIF ou liez un dossier.');
       input?.focus?.();
@@ -2958,7 +3321,7 @@ export function mountLabChatView(container, options = {}) {
       }
       chatState = reply.chat;
       if (reply.message?.createdAt) markTabRead(tab.id, reply.message.createdAt);
-      if (input) input.value = '';
+      clearComposerEditor();
       pendingLinks = [];
       pendingGif = null;
       linkPickerOpen = false;
@@ -3259,15 +3622,14 @@ export function mountLabChatView(container, options = {}) {
     });
 
     for (const btn of container.querySelectorAll('.chat-fmt-btn')) {
+      btn.addEventListener('mousedown', (ev) => {
+        // Keep the contenteditable selection while clicking toolbar buttons.
+        ev.preventDefault();
+      });
       btn.addEventListener('click', () => {
         const input = q('chat-composer-input');
-        const cmd = btn.dataset.fmtCmd;
-        if (cmd === 'bold') applyInlineWrap(input, '**');
-        else if (cmd === 'italic') applyInlineWrap(input, '*');
-        else if (cmd === 'underline') applyInlineWrap(input, '__');
-        else if (cmd === 'strike') applyInlineWrap(input, '~~');
-        else if (cmd === 'ul') applyListFormat(input, 'bullet');
-        else if (cmd === 'ol') applyListFormat(input, 'ordered');
+        applyWysiwygCommand(input, btn.dataset.fmtCmd || '');
+        input?.focus?.();
       });
     }
 
@@ -3387,6 +3749,7 @@ export function mountLabChatView(container, options = {}) {
     });
 
     document.addEventListener('click', (ev) => {
+      if (contextMenuEl && !contextMenuEl.contains(ev.target)) closeMessageContextMenu();
       if (!emojiPopoverOpen && !gifPopoverOpen) return;
       const target = ev.target;
       if (emojiPopoverOpen) {
@@ -3407,7 +3770,40 @@ export function mountLabChatView(container, options = {}) {
       }
     });
 
-    q('chat-composer-input')?.addEventListener('keydown', (ev) => {
+    q('chat-messages-list')?.addEventListener('contextmenu', (ev) => {
+      const article = ev.target?.closest?.('.chat-message');
+      if (!article) return;
+      if (ev.target?.closest?.('input, textarea, select, [contenteditable="true"], .chat-msg-edit-form, .chat-agenda-move-row')) return;
+      const msgId = article.dataset.messageId || '';
+      const msg = (chatState.messages || []).find((item) => item.id === msgId);
+      const tab = currentTab();
+      if (!msg || !tab || tab.archived) return;
+      ev.preventDefault();
+      closeMediaPopovers();
+      openMessageContextMenu(msg, ev.clientX, ev.clientY, {
+        own: isOwnChatMessage(msg),
+        gifOnly: isGifOnlyMessage(msg),
+      });
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && contextMenuEl) {
+        ev.preventDefault();
+        closeMessageContextMenu();
+      }
+    });
+    document.addEventListener('scroll', (ev) => {
+      if (!contextMenuEl) return;
+      if (contextMenuEl.contains?.(ev.target)) return;
+      closeMessageContextMenu();
+    }, true);
+    window.addEventListener('resize', () => {
+      if (contextMenuEl) closeMessageContextMenu();
+    }, { passive: true });
+
+    const composerEditor = q('chat-composer-input');
+    composerEditor?.addEventListener('keydown', (ev) => {
+      if (ev.isComposing) return;
       if (applyFormattingShortcut(ev.currentTarget, ev)) return;
       if (ev.key === 'Escape' && (emojiPopoverOpen || gifPopoverOpen)) {
         ev.preventDefault();
@@ -3418,6 +3814,24 @@ export function mountLabChatView(container, options = {}) {
         ev.preventDefault();
         void sendMessage();
       }
+    });
+    composerEditor?.addEventListener('input', () => {
+      syncComposerPlaceholder();
+    });
+    composerEditor?.addEventListener('paste', (ev) => {
+      const plain = ev.clipboardData?.getData?.('text/plain');
+      if (typeof plain !== 'string') return;
+      ev.preventDefault();
+      insertPlainTextAtComposerCursor(ev.currentTarget, plain);
+    });
+    composerEditor?.addEventListener('keyup', () => syncFormatToolbarState());
+    composerEditor?.addEventListener('mouseup', () => syncFormatToolbarState());
+    composerEditor?.addEventListener('focus', () => syncFormatToolbarState());
+    container.addEventListener('focusin', (ev) => {
+      if (ev.target?.classList?.contains?.('chat-msg-edit-input')) syncFormatToolbarState();
+    });
+    document.addEventListener('selectionchange', () => {
+      syncFormatToolbarState();
     });
 
     q('chat-composer-form')?.addEventListener('submit', (ev) => {
@@ -3627,7 +4041,7 @@ export function mountLabChatView(container, options = {}) {
     render();
     const input = q('chat-composer-input');
     if (input) {
-      if (text && !input.value.trim()) input.value = text;
+      if (text && isEditorEmpty(input)) setComposerEditorText(text);
       input.focus?.();
     }
     scrollMessagesToBottom();
@@ -3672,6 +4086,7 @@ export function mountLabChatView(container, options = {}) {
     schedulePopoverMsgId = '';
     chatEditMsgId = '';
     chatConfirmDeleteId = '';
+    closeMessageContextMenu();
     agendaEditMsgId = '';
     agendaConfirmDeleteId = '';
     agendaView = 'day';
@@ -3686,8 +4101,7 @@ export function mountLabChatView(container, options = {}) {
     scopePrefix = '';
     localSessionId = '';
     readCursors = {};
-    const comp = q('chat-composer-input');
-    if (comp) comp.value = '';
+    clearComposerEditor();
     const agIn = q('chat-agenda-input');
     if (agIn) agIn.value = '';
     const agSearch = q('chat-agenda-search');
@@ -3697,6 +4111,7 @@ export function mountLabChatView(container, options = {}) {
   }
 
   buildSkeleton();
+  bindViewportSync();
   window.addEventListener('pharmasoins:langchange', () => {
     render();
   });

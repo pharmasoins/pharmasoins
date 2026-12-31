@@ -1,5 +1,6 @@
-// Pure-DOM rich-text formatting, textarea toolbar helpers, and bilingual (FR/EN) searchable
-// emoji catalog for Pharmasoins Clavardage. Zero innerHTML, zero inline styles, Trusted Types safe.
+// Pure-DOM rich-text formatting, WYSIWYG editor serialization/deserialization, textarea toolbar
+// helpers, and bilingual (FR/EN) searchable emoji catalog for Pharmasoins Clavardage.
+// Zero innerHTML, zero inline styles, Trusted Types safe.
 
 export const QUICK_REACTIONS = Object.freeze(['👍', '✅', '👀', '❤️']);
 
@@ -223,6 +224,7 @@ export function formatClasses(format) {
 
 // Inline token rules ordered longest/most-specific delimiter first.
 const INLINE_RULES = [
+  { open: '***', close: '***', tag: 'strong', nestedTag: 'em' },
   { open: '**', close: '**', tag: 'strong' },
   { open: '__', close: '__', tag: 'u' },
   { open: '~~', close: '~~', tag: 's' },
@@ -283,9 +285,13 @@ export function appendFormattedInline(doc, parent, text, depth = 0) {
       const inner = str.slice(contentStart, closeIdx);
       if (!inner) continue;
       flush();
-      const node = doc.createElement(rule.tag);
+      let node = doc.createElement(rule.tag);
       if (rule.tag === 'code') node.className = 'chat-inline-code';
-      if (rule.literal) {
+      if (rule.nestedTag) {
+        const nested = doc.createElement(rule.nestedTag);
+        appendFormattedInline(doc, nested, inner, depth + 1);
+        node.append(nested);
+      } else if (rule.literal) {
         node.textContent = inner;
       } else {
         appendFormattedInline(doc, node, inner, depth + 1);
@@ -455,4 +461,293 @@ export function insertAtCursor(textarea, snippet) {
   const nextPos = start + text.length;
   textarea.focus?.();
   textarea.setSelectionRange?.(nextPos, nextPos);
+}
+
+// ---- WYSIWYG contenteditable editor helpers (pure DOM, zero HTML sinks) ----
+
+function childNodesOf(node) {
+  const list = node?.childNodes;
+  if (list && typeof list.length === 'number') return Array.from(list);
+  if (Array.isArray(node?.children)) return node.children;
+  return [];
+}
+
+function tagNameOf(node) {
+  if (!node || Number(node.nodeType) !== 1) return '';
+  return String(node.tagName || '').toUpperCase();
+}
+
+function isBlockTag(tag) {
+  return tag === 'DIV' || tag === 'P' || tag === 'UL' || tag === 'OL';
+}
+
+/** Serialize an inline DOM subtree into the safe legacy markup tokens. */
+function serializeInlineNode(node) {
+  if (!node) return '';
+  const type = Number(node.nodeType);
+  if (type === 3) return String(node.nodeValue ?? node.textContent ?? '');
+  if (type !== 1) return '';
+  const tag = tagNameOf(node);
+  if (tag === 'BR') return '\n';
+  if (tag === 'SCRIPT' || tag === 'STYLE') return '';
+  const childNodes = childNodesOf(node);
+  const inner = childNodes.length > 0
+    ? childNodes.map(serializeInlineNode).join('')
+    : String(node.textContent ?? '');
+  if (!inner) return '';
+  if (tag === 'STRONG' || tag === 'B') return `**${inner}**`;
+  if (tag === 'EM' || tag === 'I') return `*${inner}*`;
+  if (tag === 'U') return `__${inner}__`;
+  if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') return `~~${inner}~~`;
+  if (tag === 'CODE') return `\`${inner}\``;
+  return inner;
+}
+
+function serializeListLines(node, lines) {
+  const tag = tagNameOf(node);
+  let idx = 0;
+  for (const child of childNodesOf(node)) {
+    if (tagNameOf(child) !== 'LI') continue;
+    idx += 1;
+    const parts = [];
+    for (const liChild of childNodesOf(child)) {
+      const liTag = tagNameOf(liChild);
+      if (liTag === 'UL' || liTag === 'OL') continue;
+      parts.push(serializeInlineNode(liChild));
+    }
+    const text = parts.join('').replace(/\n+/g, ' ').trim();
+    lines.push(`${tag === 'OL' ? `${idx}.` : '-'} ${text}`);
+  }
+}
+
+function serializeBlockNode(node, lines) {
+  const tag = tagNameOf(node);
+  if (tag === 'UL' || tag === 'OL') {
+    serializeListLines(node, lines);
+    return;
+  }
+  if (tag === 'DIV' || tag === 'P') {
+    const childNodes = childNodesOf(node);
+    const hasNestedBlock = childNodes.some((child) => isBlockTag(tagNameOf(child)));
+    if (hasNestedBlock) {
+      let inlineBuf = '';
+      for (const child of childNodes) {
+        const childTag = tagNameOf(child);
+        if (isBlockTag(childTag)) {
+          if (inlineBuf) {
+            lines.push(inlineBuf);
+            inlineBuf = '';
+          }
+          serializeBlockNode(child, lines);
+        } else {
+          inlineBuf += serializeInlineNode(child);
+        }
+      }
+      if (inlineBuf) lines.push(inlineBuf);
+      return;
+    }
+    const text = serializeInlineNode(node).replace(/\n+$/g, '');
+    if (childNodes.length === 1 && tagNameOf(childNodes[0]) === 'BR') {
+      lines.push('');
+    } else {
+      lines.push(text);
+    }
+    return;
+  }
+  lines.push(serializeInlineNode(node));
+}
+
+/**
+ * Serialize a contenteditable editor DOM into the existing safe token markup
+ * (`**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, `- ` / `1. ` lists).
+ * Pure tree walk — no HTML parsing, no innerHTML.
+ */
+export function serializeEditorToMarkup(root) {
+  if (!root) return '';
+  const lines = [];
+  let inlineBuf = '';
+  const flushInline = () => {
+    if (inlineBuf !== '') {
+      lines.push(inlineBuf);
+      inlineBuf = '';
+    }
+  };
+  for (const child of childNodesOf(root)) {
+    const tag = tagNameOf(child);
+    if (isBlockTag(tag)) {
+      flushInline();
+      serializeBlockNode(child, lines);
+    } else {
+      inlineBuf += serializeInlineNode(child);
+    }
+  }
+  flushInline();
+  let out = lines.join('\n').replace(/\r\n?/g, '\n');
+  out = out.replace(/^\n+/, '').replace(/\n+$/, '');
+  return out;
+}
+
+/**
+ * Deserialize safe token markup into pure DOM nodes suitable for a contenteditable editor.
+ * Uses createElement/textContent only (never innerHTML) so markup stays inert text.
+ */
+export function buildEditorNodesFromMarkup(doc, markup) {
+  const nodes = [];
+  if (!doc) return nodes;
+  const raw = String(markup ?? '').replace(/\r\n?/g, '\n');
+  if (!raw.trim()) return nodes;
+  const lines = raw.split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line === '') {
+      const div = doc.createElement('div');
+      div.className = 'chat-editor-line';
+      div.append(doc.createElement('br'));
+      nodes.push(div);
+      i += 1;
+      continue;
+    }
+    const bulletMatch = BULLET_LINE_RE.exec(line);
+    if (bulletMatch) {
+      const ul = doc.createElement('ul');
+      ul.className = 'chat-rich-list';
+      while (i < lines.length) {
+        const m = BULLET_LINE_RE.exec(lines[i]);
+        if (!m) break;
+        const li = doc.createElement('li');
+        appendFormattedInline(doc, li, m[1], 0);
+        ul.append(li);
+        i += 1;
+      }
+      nodes.push(ul);
+      continue;
+    }
+    const orderedMatch = ORDERED_LINE_RE.exec(line);
+    if (orderedMatch) {
+      const ol = doc.createElement('ol');
+      ol.className = 'chat-rich-list';
+      while (i < lines.length) {
+        const m = ORDERED_LINE_RE.exec(lines[i]);
+        if (!m) break;
+        const li = doc.createElement('li');
+        appendFormattedInline(doc, li, m[1], 0);
+        ol.append(li);
+        i += 1;
+      }
+      nodes.push(ol);
+      continue;
+    }
+    const div = doc.createElement('div');
+    div.className = 'chat-editor-line';
+    appendFormattedInline(doc, div, line, 0);
+    nodes.push(div);
+    i += 1;
+  }
+  return nodes;
+}
+
+export function deserializeMarkupToEditor(editor, markup) {
+  if (!editor) return;
+  const doc = editor.ownerDocument || globalThis.document;
+  if (!doc) return;
+  const nodes = buildEditorNodesFromMarkup(doc, markup);
+  if (typeof editor.replaceChildren === 'function') {
+    editor.replaceChildren(...nodes);
+  } else {
+    editor.textContent = '';
+    if (typeof editor.append === 'function') editor.append(...nodes);
+  }
+}
+
+export function isEditorEmpty(editor) {
+  if (!editor) return true;
+  const text = String(editor.textContent ?? '').replace(/\u200B/g, '');
+  if (text.trim() !== '') return false;
+  return typeof editor.querySelector !== 'function' || !editor.querySelector('li');
+}
+
+function editorSelectionRange(editor) {
+  const doc = editor?.ownerDocument || globalThis.document;
+  const sel = globalThis.getSelection?.() || doc?.getSelection?.();
+  if (!sel || !sel.rangeCount) return null;
+  try {
+    const range = sel.getRangeAt(0);
+    if (editor.contains?.(range.commonAncestorContainer) || range.commonAncestorContainer === editor) {
+      return { sel, range };
+    }
+  } catch {
+    // ignore invalid ranges
+  }
+  return null;
+}
+
+/** Insert plain text at the current contenteditable caret, preserving line breaks as <br>. */
+export function insertPlainTextIntoEditor(editor, text) {
+  if (!editor) return;
+  const doc = editor.ownerDocument || globalThis.document;
+  if (!doc) return;
+  const clean = String(text ?? '').replace(/\r\n?/g, '\n');
+  if (!clean) return;
+  const parts = clean.split('\n');
+  editor.focus?.();
+  const found = editorSelectionRange(editor);
+  if (!found) {
+    const nodes = [];
+    parts.forEach((part, idx) => {
+      if (idx > 0) nodes.push(doc.createElement('br'));
+      if (part) nodes.push(doc.createTextNode(part));
+    });
+    editor.append(...nodes);
+    return;
+  }
+  const { sel, range } = found;
+  range.deleteContents();
+  const nodes = [];
+  parts.forEach((part, idx) => {
+    if (idx > 0) nodes.push(doc.createElement('br'));
+    if (part) nodes.push(doc.createTextNode(part));
+  });
+  if (!nodes.length) return;
+  const frag = typeof doc.createDocumentFragment === 'function' ? doc.createDocumentFragment() : null;
+  if (frag) {
+    nodes.forEach((n) => frag.append(n));
+    range.insertNode(frag);
+  } else {
+    for (let i = nodes.length - 1; i >= 0; i -= 1) range.insertNode(nodes[i]);
+  }
+  const last = nodes[nodes.length - 1];
+  if (last && typeof doc.createRange === 'function') {
+    const after = doc.createRange();
+    after.setStartAfter(last);
+    after.collapse(true);
+    sel.removeAllRanges?.();
+    sel.addRange?.(after);
+  }
+}
+
+/** Insert a short snippet (e.g. an emoji) at the contenteditable caret, appending as fallback. */
+export function insertIntoEditor(editor, snippet) {
+  if (!editor) return;
+  const text = String(snippet ?? '');
+  if (!text) return;
+  const doc = editor.ownerDocument || globalThis.document;
+  if (!doc) return;
+  editor.focus?.();
+  const found = editorSelectionRange(editor);
+  if (!found) {
+    editor.append(doc.createTextNode(text));
+    return;
+  }
+  const { sel, range } = found;
+  range.deleteContents();
+  const node = doc.createTextNode(text);
+  range.insertNode(node);
+  if (typeof doc.createRange === 'function') {
+    const after = doc.createRange();
+    after.setStartAfter(node);
+    after.collapse(true);
+    sel.removeAllRanges?.();
+    sel.addRange?.(after);
+  }
 }

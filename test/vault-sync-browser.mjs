@@ -2798,7 +2798,7 @@ try {
   await ws1.locator('#vault-staff-create-confirm').click();
   await ws1.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   assert.match(await ws1.locator('#chat-session-author').innerText(), /Marie Tech/);
-  assert.equal(await ws1.locator('#chat-composer-input').inputValue(), 'Brouillon à garder');
+  assert.equal((await ws1.locator('#chat-composer-input').innerText()).trim(), 'Brouillon à garder');
 
   // Switch back to Alex Pharm through the session dialog.
   await ws1.locator('#chat-session-switch-btn').click();
@@ -2807,7 +2807,7 @@ try {
   await ws1.locator('#vault-staff-select-confirm').click();
   await ws1.locator('#vault-staff-dialog[open]').waitFor({ state: 'detached' });
   assert.match(await ws1.locator('#chat-session-author').innerText(), /Alex Pharm/);
-  assert.equal(await ws1.locator('#chat-composer-input').inputValue(), 'Brouillon à garder');
+  assert.equal((await ws1.locator('#chat-composer-input').innerText()).trim(), 'Brouillon à garder');
 
   // Attach Consultation, Suivi, and Vaccination records + pin Consultation to thread header.
   await ws1.locator('#chat-attach-toggle').click();
@@ -3038,6 +3038,9 @@ try {
   await ws2.locator('#followup-action-dialog[open]').waitFor({ state: 'detached' });
 
   await ws2.locator('button[data-panel="chat"]').click();
+  if (await ws2.locator('#incoming-toast').isVisible().catch(() => false)) {
+    await ws2.locator('#incoming-toast-dismiss').click().catch(() => {});
+  }
 
   // Clavardage own-message inline Edit + 2-step Delete confirmation + Rich Labo/Avis MD document cross-link jump.
   await ws2.locator('#chat-attach-toggle').click();
@@ -3048,6 +3051,7 @@ try {
   await ws2.locator('#chat-send-btn').click();
   const ownMsg = ws2.locator('#chat-messages-list .chat-message', { hasText: 'Imprimer bilan rénal pour suivi' });
   await ownMsg.waitFor({ state: 'visible' });
+  await ownMsg.hover();
   await ownMsg.locator('.chat-msg-edit-btn').click();
   await ws2.locator('#chat-messages-list .chat-msg-edit-input').fill('Imprimer bilan rénal (SCr + DFGe) urgent');
   await ws2.locator('#chat-messages-list .chat-msg-edit-save').click();
@@ -3065,6 +3069,7 @@ try {
   // Delete own message via 2-step confirmation.
   await ws2.locator('button[data-panel="chat"]').click();
   const editedMsgBack = ws2.locator('#chat-messages-list .chat-message', { hasText: 'Imprimer bilan rénal (SCr + DFGe) urgent' });
+  await editedMsgBack.hover();
   await editedMsgBack.locator('.chat-msg-delete-btn').click();
   await editedMsgBack.locator('.chat-msg-delete-confirm').waitFor({ state: 'visible' });
   await editedMsgBack.locator('.chat-msg-delete-confirm-yes').click();
@@ -3127,12 +3132,13 @@ try {
   await reactPill.click();
   await reactPill.waitFor({ state: 'detached' });
 
-  // GIF picker loads built-in animated GIFs out of the box (with optional GIPHY/KLIPY hint),
+  // GIF picker loads built-in animated GIFs out of the box (without setup/hint clutter),
   // supports Esc close, search, selection, and renders the animated GIF inside a chat bubble.
   await ws2.locator('#chat-gif-toggle').click();
   await ws2.locator('#chat-gif-popover').waitFor({ state: 'visible' });
   await ws2.locator('#chat-gif-body .chat-gif-tile').first().waitFor({ state: 'visible' });
-  await ws2.locator('#chat-gif-body .chat-gif-fallback').waitFor({ state: 'visible' });
+  assert.equal(await ws2.locator('#chat-gif-body .chat-gif-fallback').count(), 0, 'optional GIPHY/KLIPY setup hint must stay removed');
+  assert.doesNotMatch(await ws2.locator('#chat-gif-popover').innerText(), /GIFs animés intégrés|GIPHY_API_KEY/i);
   await ws2.locator('#chat-gif-search').press('Escape');
   await ws2.locator('#chat-gif-popover').waitFor({ state: 'hidden' });
 
@@ -3148,6 +3154,8 @@ try {
   await gifBubbleImg.waitFor({ state: 'visible' });
   const gifLoaded = await gifBubbleImg.evaluate((img) => img.complete && img.naturalWidth > 0);
   assert.equal(gifLoaded, true, 'sent chat GIF must load cleanly under strict CSP');
+  const gifBubble = ws2.locator('#chat-messages-list .chat-message.is-gif-only').last();
+  assert.equal(await gifBubble.locator('.chat-msg-agenda-btn').count(), 0, 'pure GIF bubble must not show + Agenda');
 
   // Streamlined AI Assistant tab E2E across BOTH desktop (ws1 1440x900) and mobile (ws2 390x844):
   // exact viewport fit (no vertical or horizontal overflow), decluttered header/footer, drop-up

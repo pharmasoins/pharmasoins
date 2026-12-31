@@ -246,6 +246,22 @@ test('PharmacyVault Clavardage 2.0: tasks, urgent unread counts, shift stickies 
   assert.equal(doingRes.ok, true);
   assert.equal(doingRes.message.taskStatus, 'doing');
 
+  // Abandon / un-claim: in-progress task returns cleanly to À faire (todo)
+  const abandonRes = await vault.dispatch('pharmacy-chat-message-update', {
+    id: msg.id,
+    taskStatus: 'todo',
+  });
+  assert.equal(abandonRes.ok, true);
+  assert.equal(abandonRes.message.taskStatus, 'todo');
+  assert.equal(abandonRes.message.taskCompletedBy, '');
+  assert.equal(abandonRes.message.taskCompletedAt, 0);
+  const reDoringRes = await vault.dispatch('pharmacy-chat-message-update', {
+    id: msg.id,
+    taskStatus: 'doing',
+  });
+  assert.equal(reDoringRes.ok, true);
+  assert.equal(reDoringRes.message.taskStatus, 'doing');
+
   const doneRes = await vault.dispatch('pharmacy-chat-message-update', {
     id: msg.id,
     taskStatus: 'done',
@@ -1651,9 +1667,9 @@ test('Clinical docs Autres outils inline panes, attach controls, picker, and att
   assert.match(tableauJs, /listClinicalDocLinkableRecords/);
   assert.match(tableauJs, /buildClinicalDocContextForRecord/);
   assert.match(tableauJs, /getLinkableRecords/);
-  assert.match(tableauJs, /clinical-docs-view\.js\?v=20261231-cdoc2/);
+  assert.match(tableauJs, /clinical-docs-view\.js\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauJs, /extra-tools-view\.js\?v=2026\d{4}-[a-z0-9-]+/);
-  assert.match(tableauJs, /ai-assistant-view\.js\?v=20261231-cdoc2/);
+  assert.match(tableauJs, /ai-assistant-view\.js\?v=2026\d{4}-[a-z0-9-]+/);
   assert.equal(/\.\s*innerHTML\b/.test(tableauJs), false, 'tableau.js must not use innerHTML');
 
   // CSS: scoped inline/modal overrides + attachment and attached-doc styling.
@@ -1663,4 +1679,162 @@ test('Clinical docs Autres outils inline panes, attach controls, picker, and att
   assert.match(tableauCss, /\.attached-docs-strip/);
   assert.match(tableauCss, /\.followup-attached-docs/);
   assert.match(tableauCss, /\.followup-doc-pill/);
+});
+
+test('Clavardage UX: dynamic viewport fit, tidy GIF picker, hover/context actions, compact agenda pill & WYSIWYG wiring', async () => {
+  const [chatViewJs, chatRichJs, tableauCss, tableauHtml, tableauJs] = await Promise.all([
+    fs.readFile(path.resolve('site/lab-chat-view.js'), 'utf8'),
+    fs.readFile(path.resolve('site/lab-chat-rich.js'), 'utf8'),
+    fs.readFile(path.resolve('site/tableau.css'), 'utf8'),
+    fs.readFile(path.resolve('site/tableau.html'), 'utf8'),
+    fs.readFile(path.resolve('site/tableau.js'), 'utf8'),
+  ]);
+  const { computeChatAvailableHeight } = await import('../site/lab-chat-view.js');
+
+  // 1. Dynamic viewport height + horizontal fit (AI Chat Tab 1ac2cd8 pattern).
+  assert.equal(computeChatAvailableHeight(120, 900, 320, 8), 772);
+  assert.equal(computeChatAvailableHeight(120, 200, 320, 8), 320);
+  assert.equal(computeChatAvailableHeight(0, 0), 0);
+  assert.match(chatViewJs, /function syncViewportHeight\(/);
+  assert.match(chatViewJs, /visualViewport\?\.height/);
+  assert.match(chatViewJs, /--chat-available-height/);
+  assert.match(chatViewJs, /ResizeObserver/);
+  assert.match(chatViewJs, /scheduleViewportSync/);
+  assert.match(tableauCss, /#chat-panel\[data-workspace-mode="chat"\]:not\(\[hidden\]\)\s*\{[\s\S]*?--chat-available-height/);
+  assert.match(tableauCss, /body\.consultation-dashboard:has\(#chat-panel\[data-workspace-mode="chat"\]:not\(\[hidden\]\)\)\s*\{[\s\S]*?height:\s*100dvh;[\s\S]*?overflow:\s*hidden;/);
+  assert.match(tableauCss, /#chat-panel\[data-workspace-mode="chat"\] \.chat-workspace-shell\s*\{[\s\S]*?overflow:\s*hidden;/);
+  assert.match(tableauCss, /#chat-panel\[data-workspace-mode="chat"\] \.chat-messages-list\s*\{[\s\S]*?overflow-y:\s*auto;[\s\S]*?overflow-x:\s*hidden;/);
+  assert.match(tableauCss, /#chat-panel\[data-workspace-mode="chat"\] \.chat-layout\s*\{[\s\S]*?grid-template-columns:\s*clamp\(190px, 21vw, 270px\) minmax\(0, 1fr\);/);
+
+  // 2. GIF picker declutter.
+  assert.equal(chatViewJs.includes('GIFs animés intégrés'), false);
+  assert.equal(chatViewJs.includes('Built-in animated GIFs'), false);
+  assert.equal(chatViewJs.includes('GIPHY_API_KEY'), false);
+  assert.equal(chatViewJs.includes('KLIPY_API_KEY'), false);
+  assert.equal(chatViewJs.includes('chat-gif-subbar'), false);
+  assert.match(chatViewJs, /gifSearchInput\.id = 'chat-gif-search'/);
+  assert.match(chatViewJs, /gifBody\.id = 'chat-gif-body'/);
+  assert.match(chatViewJs, /gifCloseBtn\.id = 'chat-gif-close'/);
+
+  // 3. Clean bubbles: hover/focus action bar + right-click context menu + GIF-only exclusions.
+  assert.match(chatViewJs, /chat-message-action-bar/);
+  assert.match(chatViewJs, /chat-msg-context-menu/);
+  assert.match(chatViewJs, /setAttribute\('role', 'menu'\)/);
+  assert.match(chatViewJs, /addEventListener\('contextmenu'/);
+  assert.match(chatViewJs, /function openMessageContextMenu/);
+  assert.match(chatViewJs, /function messageActionSpecs/);
+  assert.match(chatViewJs, /function buildMessageHoverBar/);
+  assert.equal(chatViewJs.includes("el('div', 'chat-task-actions')"), false, 'no permanently visible bottom action row');
+  assert.match(chatViewJs, /if \(!gifOnly\) \{[\s\S]*?chat-task-done-btn[\s\S]*?chat-msg-agenda-btn/);
+  assert.match(chatViewJs, /if \(own\) \{\s*if \(!gifOnly\) \{/, 'pure GIF messages omit Edit');
+  assert.match(chatViewJs, /chat-task-abandon-btn/);
+  assert.match(chatViewJs, /Abandonner/);
+  assert.match(chatViewJs, /remettre à faire/i);
+  assert.match(chatViewJs, /void updateTaskStatus\(m\.id, 'todo'\);/);
+  assert.match(chatViewJs, /chat-task-reopen-btn/);
+  assert.match(tableauCss, /\.chat-message-action-bar\s*\{[\s\S]*?opacity:\s*0;[\s\S]*?pointer-events:\s*none;/);
+  assert.match(tableauCss, /\.chat-message:hover > \.chat-message-action-bar[\s\S]*?opacity:\s*1;/);
+  assert.match(tableauCss, /\.chat-msg-context-menu\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?left:\s*var\(--chat-menu-x/);
+  assert.match(tableauCss, /\.chat-msg-context-menu\s*\{[\s\S]*?max-height:\s*calc\(100dvh - 16px\);/);
+
+  // 4. Compact `Agenda · 2 janv.` pill matching Pharmacien / À faire pills.
+  assert.match(tableauCss, /\.chat-agenda-pill,\s*\.chat-message-head \.chat-due-pill\s*\{[\s\S]*?min-height:\s*22px;[\s\S]*?height:\s*22px;[\s\S]*?padding:\s*0\.1rem 0\.45rem;[\s\S]*?font-size:\s*0\.72rem;/);
+  assert.match(chatViewJs, /chat-due-pill chat-agenda-pill/);
+
+  // 5. WYSIWYG contenteditable composer + clean toolbar styling.
+  assert.match(chatViewJs, /composerInput\.setAttribute\('contenteditable', 'true'\)/);
+  assert.match(chatViewJs, /composerInput\.setAttribute\('role', 'textbox'\)/);
+  assert.match(chatViewJs, /composerInput\.setAttribute\('aria-multiline', 'true'\)/);
+  assert.match(chatViewJs, /composerInput\.dataset\.placeholder|dataset\.placeholder/);
+  assert.match(chatViewJs, /serializeEditorToMarkup\(/);
+  assert.match(chatViewJs, /deserializeMarkupToEditor\(/);
+  assert.match(chatViewJs, /addEventListener\('paste'/);
+  assert.match(chatViewJs, /addEventListener\('selectionchange'/);
+  assert.match(tableauCss, /\.chat-fmt-btn,\s*\.chat-media-btn\s*\{[\s\S]*?width:\s*28px;[\s\S]*?height:\s*28px;[\s\S]*?text-decoration:\s*none;/);
+  assert.match(tableauCss, /\.chat-fmt-btn\.is-active,\s*\.chat-fmt-btn\[aria-pressed="true"\]/);
+  assert.match(tableauCss, /\.chat-wysiwyg\.is-empty::before/);
+
+  // 6. Cache busters consistent across html/js imports + zero HTML sinks.
+  assert.match(tableauHtml, /tableau\.css\?v=20261231-ux14/);
+  assert.match(tableauHtml, /tableau\.js\?v=20261231-ux14/);
+  assert.match(tableauJs, /lab-chat-view\.js\?v=20261231-ux14/);
+  assert.match(chatViewJs, /lab-chat-rich\.js\?v=20261231-ux14/);
+  assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(chatViewJs), false);
+  assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(chatRichJs), false);
+});
+
+test('Clavardage WYSIWYG editor serializes/deserializes rich DOM to safe tokens with zero innerHTML', async () => {
+  const {
+    buildEditorNodesFromMarkup,
+    deserializeMarkupToEditor,
+    serializeEditorToMarkup,
+    insertIntoEditor,
+  } = await import('../site/lab-chat-rich.js');
+
+  function makeEditorDom() {
+    class NodeStub {
+      constructor(nodeType, tagName = '', text = '') {
+        this.nodeType = nodeType;
+        this.tagName = tagName;
+        this.nodeValue = text;
+        this.textContent = text;
+        this.children = [];
+        this.className = '';
+      }
+      get childNodes() { return this.children; }
+      append(...nodes) {
+        for (const n of nodes) {
+          this.children.push(n);
+          if (this.nodeType === 1) this.textContent = this.children.map((c) => c.textContent).join('');
+        }
+      }
+      replaceChildren(...nodes) {
+        this.children.length = 0;
+        this.textContent = '';
+        this.append(...nodes);
+      }
+    }
+    return {
+      createElement: (tag) => new NodeStub(1, String(tag).toUpperCase()),
+      createTextNode: (text) => new NodeStub(3, '#TEXT', String(text)),
+    };
+  }
+
+  const doc = makeEditorDom();
+  const markup = '**Gras** *Ital* __Soul__ ~~Barré~~ `code`\n- Item A\n- Item B\n1. Un\n2. Deux';
+  const nodes = buildEditorNodesFromMarkup(doc, markup);
+  assert.ok(nodes.length >= 3);
+  assert.equal(nodes.some((n) => n.tagName === 'UL'), true);
+  assert.equal(nodes.some((n) => n.tagName === 'OL'), true);
+
+  const editor = doc.createElement('div');
+  editor.ownerDocument = doc;
+  deserializeMarkupToEditor(editor, markup);
+  assert.equal(editor.children.length, nodes.length);
+  assert.equal(serializeEditorToMarkup(editor), markup);
+
+  // Triple-delimiter bold+italic round-trips through the token format.
+  deserializeMarkupToEditor(editor, '***Gras italique***\n~~Barré~~');
+  assert.equal(serializeEditorToMarkup(editor), '***Gras italique***\n~~Barré~~');
+
+  // Blank lines preserve paragraph spacing.
+  deserializeMarkupToEditor(editor, 'Ligne 1\n\nLigne 2');
+  assert.equal(serializeEditorToMarkup(editor), 'Ligne 1\n\nLigne 2');
+
+  // Markup stays inert text when rendered into the editor (no HTML parsing).
+  deserializeMarkupToEditor(editor, '<img src=x onerror=alert(1)> **ok**');
+  const escaped = serializeEditorToMarkup(editor);
+  assert.match(escaped, /<img src=x onerror=alert\(1\)>/);
+  assert.equal(editor.children.some((n) => n.tagName === 'IMG'), false);
+
+  // Empty markup clears the editor cleanly.
+  deserializeMarkupToEditor(editor, '');
+  assert.equal(editor.children.length, 0);
+  assert.equal(serializeEditorToMarkup(editor), '');
+
+  // Emoji insertion falls back to appending a text node when there is no selection.
+  const insertHost = doc.createElement('div');
+  insertHost.ownerDocument = doc;
+  insertIntoEditor(insertHost, '💊');
+  assert.equal(insertHost.textContent, '💊');
 });

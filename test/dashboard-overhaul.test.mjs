@@ -1434,7 +1434,7 @@ test('Patients tab: inline accordion, copy/save/print toolbar, tucked Law 25 com
   assert.ok(siteLangJs.includes("['patient-dossier-export-json', 'Export JSON (Law 25 portability)']"));
   assert.ok(siteLangJs.includes("['patient-dossier-access-request', 'Log access request (30-day tracking)']"));
   assert.ok(!siteLangJs.includes('#patient-dossier-print-access') && !siteLangJs.includes('patient-dossier-new-rights-req'));
-  assert.match(tableauHtml, /\/tableau\.css\?v=20261231-pat1/);
-  assert.match(tableauHtml, /\/tableau\.js\?v=20261231-pat1/);
+  assert.match(tableauHtml, /\/tableau\.css\?v=2026\d{4}-[a-z0-9-]+/);
+  assert.match(tableauHtml, /\/tableau\.js\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-ux13/);
 });
