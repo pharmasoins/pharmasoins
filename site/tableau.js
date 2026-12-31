@@ -16414,11 +16414,11 @@ function syncVaultGateModeCopy() {
     text('vault-remote-locked-switch', en ? 'Switch pharmacy (forget this device)' : 'Changer de pharmacie (oublier cet appareil)');
   } else {
     if (eyebrow) eyebrow.textContent = en ? 'Pharmacy space · No web account' : 'Espace pharmacie · Sans compte web';
-    text('vault-gate-title', en ? 'Open your pharmacy folder' : 'Ouvrir le dossier de votre pharmacie');
+    text('vault-gate-title', en ? 'Create or open your pharmacy folder' : 'Créer ou ouvrir le dossier de votre pharmacie');
     if (lead) {
       lead.textContent = en
-        ? 'Select the shared folder on your pharmacy server to access consultations and follow-ups.'
-        : 'Sélectionnez le dossier partagé sur le serveur de votre pharmacie pour accéder à vos consultations et suivis.';
+        ? 'Create a new shared folder (or choose an existing one) on your pharmacy server, then allow data editing: all workstations that open this same folder sync automatically.'
+        : 'Créez un nouveau dossier partagé (ou choisissez un dossier existant) sur le serveur de votre pharmacie, puis autorisez la modification des données : tous vos postes qui ouvrent ce même dossier se synchronisent automatiquement.';
     }
     if (unlockHeading) unlockHeading.textContent = en ? 'Open dashboard' : 'Ouvrir le tableau de bord';
     text('vault-unlock-hint', en
@@ -16713,7 +16713,7 @@ async function handleVaultLock(reason = 'manual') {
     if ($('vault-create-form')) $('vault-create-form').hidden = true;
     if ($('vault-reconnect-form')) $('vault-reconnect-form').hidden = true;
     if ($('vault-pick-dir')) {
-      $('vault-pick-dir').textContent = isDashEn() ? 'Open my pharmacy folder' : 'Ouvrir le dossier de ma pharmacie';
+      $('vault-pick-dir').textContent = isDashEn() ? 'Create or choose my pharmacy folder' : 'Créer ou choisir le dossier de ma pharmacie';
       $('vault-pick-dir').classList?.add?.('primary');
       $('vault-pick-dir').classList?.remove?.('secondary');
     }
@@ -16749,6 +16749,7 @@ async function initVaultGate() {
 
   const url = new URL(location.href);
   const pickedFromEntry = url.searchParams.get('picked') === '1';
+  const launchDemoFromEntry = url.searchParams.get('demo') === '1';
   const preGrantedHandle = globalThis.__psPreGrantedVaultHandle || null;
   const preGrantedPicked = Boolean(globalThis.__psPreGrantedVaultPicked);
   delete globalThis.__psPreGrantedVaultHandle;
@@ -16759,6 +16760,42 @@ async function initVaultGate() {
     SharedDirectoryAdapter, LanVaultAdapter, RemoteCloudAdapter, PharmacyVault,
     hasDirectoryPickerSupport, loadSavedDirectoryHandle, saveDirectoryHandle, saveDirectoryMeta, inspectAndOpenBackup,
   } = mods;
+
+  const openBrowserDemoMode = async () => {
+    try {
+      const demoAdapter = new BrowserOnlyAdapter('test-sandbox');
+      const existingMeta = await demoAdapter.readMeta().catch(() => null);
+      if (existingMeta) {
+        await prepareAdapter(demoAdapter, { autoOpenDirect: true });
+        return;
+      }
+      const { vault } = await PharmacyVault.create({
+        adapter: demoAdapter,
+        pharmacy: { name: isDashEn() ? 'Demo Pharmacy' : 'Pharmacie Démo' },
+        passphrase: '',
+        accessMode: 'direct',
+        acknowledgeDirectOpenRisk: true,
+        idleTimeoutMs: 0,
+        publicInboxClient: createPublicInboxClient(mods),
+        onStatus: updateVaultSyncUi,
+        onChange: handleVaultChange,
+        onInboxReceived: handleVaultInboxReceived,
+        onLock: (reason) => { void handleVaultLock(reason); },
+        onMutation: () => handleVaultMutation(),
+      });
+      selectedAdapter = demoAdapter;
+      activeVault = vault;
+      if ($('vault-backend-badge')) {
+        $('vault-backend-badge').textContent = demoAdapter.label;
+        $('vault-backend-badge').hidden = false;
+      }
+      void queueUsageEvent('test_mode_started', { isTestMode: true });
+      activeVault.startSyncLoop(3000);
+      await launchDashboard(activeVault.meta.pharmacy);
+    } catch {
+      text('vault-gate-message', isDashEn() ? 'Unable to open demo mode in this browser.' : 'Impossible d’ouvrir le mode démo dans ce navigateur.');
+    }
+  };
 
   const refreshGateCheckpoints = async () => {
     const wrap = $('vault-gate-checkpoints-wrap');
@@ -16881,6 +16918,7 @@ async function initVaultGate() {
         text('vault-gate-message', 'Impossible d’ouvrir le mode test dans ce navigateur.');
       }
     });
+    $('vault-gate-demo-btn')?.addEventListener('click', () => { void openBrowserDemoMode(); });
 
     $('vault-gate-restore-open')?.addEventListener('click', () => {
       pendingGateRestore = null;
@@ -17113,7 +17151,7 @@ async function initVaultGate() {
       if ($('vault-create-form')) $('vault-create-form').hidden = true;
       if ($('vault-reconnect-form')) $('vault-reconnect-form').hidden = true;
       if ($('vault-pick-dir')) {
-        $('vault-pick-dir').textContent = isDashEn() ? 'Open my pharmacy folder' : 'Ouvrir le dossier de ma pharmacie';
+        $('vault-pick-dir').textContent = isDashEn() ? 'Create or choose my pharmacy folder' : 'Créer ou choisir le dossier de ma pharmacie';
         $('vault-pick-dir').classList?.add?.('primary');
         $('vault-pick-dir').classList?.remove?.('secondary');
       }
@@ -17343,10 +17381,10 @@ async function initVaultGate() {
     if ($('vault-opening-card')) $('vault-opening-card').hidden = false;
   }
   try {
-    if (handoff && await tryAutoUnlockSession(handoff)) return;
+    if (!launchDemoFromEntry && handoff && await tryAutoUnlockSession(handoff)) return;
   } catch { /* session handoff optional */ }
   try {
-    if (activeSess && await tryAutoUnlockSession(activeSess)) return;
+    if (!launchDemoFromEntry && activeSess && await tryAutoUnlockSession(activeSess)) return;
   } catch { /* active session optional */ }
 
   let remoteStatus = null;
@@ -17356,7 +17394,7 @@ async function initVaultGate() {
   } catch { /* remote check optional */ }
 
   if ($('vault-opening-card')) $('vault-opening-card').hidden = true;
-  if (remoteStatus?.configured && remoteStatus?.authenticated) {
+  if (!launchDemoFromEntry && remoteStatus?.configured && remoteStatus?.authenticated) {
     setVaultGateMode('remote');
     if ($('vault-gate')) $('vault-gate').hidden = false;
     try {
@@ -17372,6 +17410,12 @@ async function initVaultGate() {
 
   setVaultGateMode('local');
   if ($('vault-gate')) $('vault-gate').hidden = false;
+  if (launchDemoFromEntry) {
+    url.searchParams.delete('demo');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    await openBrowserDemoMode();
+    return;
+  }
   if ($('vault-gate-remote-link')) {
     $('vault-gate-remote-link').hidden = !remoteVaultConfigured;
     if (pending) $('vault-gate-remote-link').href = '/connexion' + claimHashSuffix(pending);

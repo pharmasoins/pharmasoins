@@ -136,8 +136,6 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     ['lab', 'Analyse de sang'],
     ['dispill', 'Calendrier pilulier (Dispill)'],
     ['timesheet', 'Horaire d’équipe'],
-    ['doctor', 'Avis médecin'],
-    ['lab', 'Analyse de sang / Labo'],
   ];
 
   const paneMap = new Map();

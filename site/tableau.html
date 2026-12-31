@@ -71,8 +71,8 @@
     <section id="vault-gate" class="dashboard-card vault-gate" aria-labelledby="vault-gate-title" hidden>
       <header id="vault-gate-header" class="vault-gate-header">
         <p class="eyebrow">Espace pharmacie · Sans compte web</p>
-        <h2 id="vault-gate-title">Ouvrir le dossier de votre pharmacie</h2>
-        <p class="vault-gate-lead">Choisissez un dossier (vide ou existant) sur le serveur partagé de votre pharmacie : tous vos postes qui ouvrent ce même dossier se synchronisent automatiquement.</p>
+        <h2 id="vault-gate-title">Créer ou ouvrir le dossier de votre pharmacie</h2>
+        <p class="vault-gate-lead">Créez un nouveau dossier partagé (ou choisissez un dossier existant) sur le serveur de votre pharmacie, puis autorisez la modification des données : tous vos postes qui ouvrent ce même dossier se synchronisent automatiquement.</p>
       </header>
 
       <div id="vault-remote-locked-actions" class="actions vault-remote-locked-actions" hidden>
@@ -97,7 +97,7 @@
               <button type="submit" id="vault-reconnect-dir" class="primary">Rouvrir mon dossier local partagé</button>
               <p id="vault-reconnect-tip" class="hint small">Astuce Chrome / Edge / Brave : choisissez « Autoriser à chaque visite » lors de la demande d’autorisation pour rouvrir ce poste directement.</p>
             </form>
-            <button type="button" id="vault-pick-dir" class="primary">Ouvrir le dossier de ma pharmacie</button>
+            <button type="button" id="vault-pick-dir" class="primary">Créer ou choisir le dossier de ma pharmacie</button>
             <div id="vault-browser-guide" class="note vault-browser-guide" hidden><p id="vault-browser-guide-text" class="small"></p><button type="button" id="vault-copy-brave-flag" class="secondary small-button" hidden>Copier brave://flags/#file-system-access-api</button></div>
           </div>
         </div>
@@ -110,6 +110,7 @@
           <div class="vault-mode-actions">
             <a id="vault-gate-remote-link" class="button secondary" href="/connexion" hidden>Se connecter à distance</a>
             <button type="button" id="vault-gate-restore-open" class="secondary">Restaurer une sauvegarde (.psbackup.enc)</button>
+            <button type="button" id="vault-gate-demo-btn" class="secondary">Mode démo (dans ce navigateur)</button>
             <button type="button" id="vault-use-lan" class="secondary" hidden>Serveur local de la pharmacie (réseau interne)</button>
           </div>
           <div id="vault-legacy-browser-notice" class="note vault-legacy-notice" hidden>
@@ -2149,6 +2150,7 @@
                       <a id="byok-cql-owner-sheet-link" class="secondary compact-btn" href="/fiche-proprietaire" target="_blank" rel="noopener noreferrer">Fiche propriétaire</a>
                     </div>
                     <p id="byok-cql-dpa-note" class="hint small">Un seul courriel à <code>privacy@cql.ca</code> suffit pour recevoir le PDF prêt à signer (page 5) sur <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">cql.ca</a>.</p>
+                    <p id="byok-cql-independence-note" class="hint small">Pharmasoins n’a aucune affiliation commerciale ni commission avec <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">cql.ca</a> (suggéré pour son hébergement canadien ZDR, son entente directe Loi 25 / LRSSS et son coût d’environ 0,002 $/consultation).</p>
                     <p id="cql-helper-privacy-badge" class="cql-helper-privacy-badge small" role="note">Ces infos restent dans votre navigateur et ne sont jamais envoyées à Pharmasoins.</p>
                     <div id="cql-onboarding-helper-fields" class="cql-helper-grid">
                       <label class="field">
@@ -2633,6 +2635,7 @@
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-ai" checked> <span>IA souveraine CQL directe (<code>direct.api.cql.ca</code>, Colombie-Britannique, sans conservation) ou serveur auto-hébergé</span></label>
                       <label class="inline-check small"><input type="checkbox" id="vault-art77-scope-sms" checked> <span>Envoi SMS direct sans renseignement médical ni personnel (ou copie / code QR local)</span></label>
                     </fieldset>
+                    <p id="vault-art77-cql-independence" class="hint small"><strong>Indépendance (CQL Canada) :</strong> aucune affiliation commerciale ni commission avec <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">cql.ca</a> (~0,002 $/consultation, ZDR au Canada, entente directe Loi 25 / LRSSS ; IA locale ou mode sans IA toujours offerts).</p>
                     <p><label class="inline-check small"><input type="checkbox" id="vault-art77-ack"> <span>Au nom de la pharmacie, je confirme être autorisé(e) à signer (pharmacien propriétaire / RPRP), accepter les <a href="/conditions" target="_blank" rel="noopener noreferrer">Conditions de participation</a> et l’<a href="/contrat-art77" target="_blank" rel="noopener noreferrer">Entente bilatérale de conformité (v. 2026-12-29-v3)</a> (Pharmacie + Pharmasoins), et comprendre que la pharmacie assume son EFVP (art. 106/78 LRSSS, art. 17 Loi 25), ses ententes directes (CQL / SMS) et ses registres internes (art. 107/265).</span></label></p>
                     <div class="actions">
                       <button type="button" id="vault-art77-accept-btn" class="primary compact-btn">Signer électroniquement (Pharmacie + Pharmasoins)</button>
@@ -3049,6 +3052,8 @@
           <p class="hint small">Lors de votre signature, le serveur québécois de Pharmasoins émet et conserve un reçu bilatéral horodaté et scellé par HMAC-SHA256, imprimable en PDF pour votre cartable RPRP.</p>
         </div>
       </div>
+
+      <p id="compliance-sign-cql-independence" class="hint small"><strong>Indépendance (CQL Canada) :</strong> Pharmasoins n’a aucune affiliation commerciale ni commission avec <a href="https://cql.ca" target="_blank" rel="noopener noreferrer">cql.ca</a>. CQL est proposé uniquement comme fournisseur canadien économique (~0,002 $/consultation), sans conservation des données et doté d’un parcours d’entente directe Loi 25 / LRSSS adapté aux dossiers de santé ; vous pouvez en tout temps utiliser une IA locale hors ligne (Ollama / LM Studio) ou fonctionner sans IA.</p>
 
       <div class="compliance-ack-stack">
         <label class="inline-check small"><input type="checkbox" id="compliance-sign-ack-terms"> <span>Je confirme être le pharmacien propriétaire ou le représentant autorisé (RPRP) de cette pharmacie et j’accepte électroniquement les <a href="/conditions" target="_blank" rel="noopener noreferrer">Conditions de participation (v. 2026-12-04-v1)</a>, la <a href="/documents#confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> et l’<a href="/contrat-art77" target="_blank" rel="noopener noreferrer">Entente bilatérale de conformité (v. 2026-12-29-v3)</a>.</span></label>
