@@ -122,9 +122,7 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const headText = node('div');
   const titleEl = node('h2', '', 'Autres outils');
   titleEl.id = 'tools-panel-title';
-  const subEl = node('p', 'muted small tools-panel-subtitle', 'Transfert, avis médecin, analyse de sang, calendrier pilulier et horaire — conservés dans votre dossier local.');
-  subEl.id = 'tools-panel-subtitle';
-  headText.append(titleEl, subEl);
+  headText.append(titleEl);
   headerBar.append(headText);
 
   const subTabs = node('div', 'tools-subtabs');
@@ -138,6 +136,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     ['lab', 'Analyse de sang'],
     ['dispill', 'Calendrier pilulier (Dispill)'],
     ['timesheet', 'Horaire d’équipe'],
+    ['doctor', 'Avis médecin'],
+    ['lab', 'Analyse de sang / Labo'],
   ];
 
   const paneMap = new Map();
@@ -1704,9 +1704,6 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   function applyToolsLang() {
     const en = isToolsEn();
     const set = (el, txt) => { if (el) el.textContent = txt; };
-    set(subEl, en
-      ? 'Transfer, doctor notice, blood work, blister calendar, and team schedule — kept in your local pharmacy folder.'
-      : 'Transfert, avis médecin, analyse de sang, calendrier pilulier et horaire — conservés dans votre dossier local.');
     set(tabBtnMap.get('transfer'), en ? 'Transfer' : 'Transfert');
     set(tabBtnMap.get('doctor'), en ? 'Doctor notice' : 'Avis médecin');
     set(tabBtnMap.get('lab'), en ? 'Blood work' : 'Analyse de sang');

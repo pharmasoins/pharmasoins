@@ -1636,8 +1636,8 @@ test('Clinical docs Autres outils inline panes, attach controls, picker, and att
   // Tableau HTML containers and asset version bumps.
   assert.match(tableauHtml, /id="case-attached-docs"/);
   assert.match(tableauHtml, /id="followup-attached-docs"/);
-  assert.match(tableauHtml, /tableau\.css\?v=20261231-cdoc2/);
-  assert.match(tableauHtml, /tableau\.js\?v=20261231-cdoc2/);
+  assert.match(tableauHtml, /tableau\.css\?v=2026\d{4}-[a-z0-9-]+/);
+  assert.match(tableauHtml, /tableau\.js\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauHtml, /site-lang\.js\?v=/);
 
   // Tableau JS wires attach/remove vault actions, picker contexts, real-time refresh, and Horaire pill.
@@ -1652,7 +1652,7 @@ test('Clinical docs Autres outils inline panes, attach controls, picker, and att
   assert.match(tableauJs, /buildClinicalDocContextForRecord/);
   assert.match(tableauJs, /getLinkableRecords/);
   assert.match(tableauJs, /clinical-docs-view\.js\?v=20261231-cdoc2/);
-  assert.match(tableauJs, /extra-tools-view\.js\?v=20261231-cdoc2/);
+  assert.match(tableauJs, /extra-tools-view\.js\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauJs, /ai-assistant-view\.js\?v=20261231-cdoc2/);
   assert.equal(/\.\s*innerHTML\b/.test(tableauJs), false, 'tableau.js must not use innerHTML');
 

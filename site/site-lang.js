@@ -2014,7 +2014,6 @@ function applyTableauPage(lang) {
 
   if (byId('tools-panel-title')) {
     setText(byId('tools-panel-title'), 'Other tools', lang);
-    setText(byId('tools-panel-subtitle'), 'Transfer, doctor notice, blood work, blister calendar, and team schedule — kept in your local pharmacy folder.', lang);
     for (const [id, val] of [
       ['tools-tab-transfer', 'Transfer'],
       ['tools-tab-doctor', 'Doctor notice'],
