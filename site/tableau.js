@@ -2649,7 +2649,7 @@ async function ensureVaccinationMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261228-w12');
+  if (!vaccModulePromise) vaccModulePromise = import('/vaccination-view.js?v=20261231-vacc1');
   const mod = await vaccModulePromise;
   if (!vaccController && mod?.mountVaccinationView) {
     vaccController = mod.mountVaccinationView(host, {

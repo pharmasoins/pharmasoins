@@ -1731,7 +1731,7 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     const list = $('#vacc-interestList');
     const visible = visibleInterests();
     const pending = interests.filter((interest) => interestScheduleState(interest) === 'a_appeler');
-    const inventory = vaccineInventoryCounts(pending);
+    const inventory = vaccineInventoryCounts(visible, { countSelectedPneumonia: true });
     const unspecified = $('#vacc-interestGrippeUnspecified');
     $('#vacc-interestCount').textContent = String(pending.length);
     $('#vacc-interestVisibleCount').textContent = `${visible.length} patient${visible.length === 1 ? '' : 's'}`;
@@ -1747,6 +1747,8 @@ export function mountVaccinationView(root, { api, getRole, isVisible, beforeRest
     $('#vacc-interestCovidTotal').textContent = String(inventory.covid);
     $('#vacc-interestCapvaxiveTotal').textContent = String(inventory.capvaxive);
     $('#vacc-interestVrsTotal').textContent = String(inventory.vrs);
+    $('#vacc-interestZonaTotal').textContent = String(inventory.zona);
+    $('#vacc-interestOtherTotal').textContent = String(inventory.other);
     MANUAL_VACCINE_KEYS.forEach((key) => {
       $(`#vacc-interest${vaccineFieldName(key)}Total`).textContent = String(inventory[key]);
     });
