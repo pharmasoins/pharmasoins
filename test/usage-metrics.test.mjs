@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import * as vaultCrypto from '../clinical/shared/vault-crypto.mjs';
+import { ART77_MANDATE_SHA256, ART77_MANDATE_VERSION } from '../clinical/shared/privacy-governance.mjs';
 import { createD1RemoteVaultStore, handleRemoteVaultRequest } from '../cloudflare/worker/remote-vault-core.mjs';
 import { resetPagesRateLimits } from '../cloudflare/worker/pages-guard.mjs';
 import {
@@ -139,6 +140,32 @@ test('existing Pages Functions piggyback usage metrics with zero extra endpoints
     TELNYX_API_KEY: 'KEY_test_telnyx_123456',
     TELNYX_FROM: '+15145550199',
   };
+
+  // Sign bilateral compliance agreement before opening a public-inbox session (required gate).
+  const compRes = await handleRemoteVaultRequest(
+    new Request(`${publicOrigin}/api/remote-vault/compliance/sign`, {
+      method: 'POST',
+      headers: { origin: publicOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        vaultId,
+        version: ART77_MANDATE_VERSION,
+        sha256: ART77_MANDATE_SHA256,
+        termsVersion: '2026-12-04-v1',
+        accepted: true,
+        declaredAuthority: true,
+        pharmacyName: 'Pharmacie Test Métriques',
+        rprpName: 'Dre Jeanne RPRP',
+        rprpTitle: 'Pharmacienne propriétaire / RPRP',
+        rprpEmail: 'rprp@pharmacie.example',
+        neq: '1234567890',
+        scopes: { hostedAi: true, smsLink: true, zeroKnowledgeRelay: true },
+        acceptedAt: new Date().toISOString(),
+      }),
+    }),
+    env,
+    { store },
+  );
+  assert.equal(compRes.status, 200);
 
   // 1. Pharmacy ECDH public-inbox session -> pharmacy_active
   const chalRes = await handleRemoteVaultRequest(

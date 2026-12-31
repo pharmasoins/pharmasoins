@@ -5211,17 +5211,29 @@ body.consultation-dashboard .dossier-section-followup .stage-step-num {
   gap: 0.45rem;
 }
 .capture-dropzone-slim .capture-dropzone-row {
+  flex-wrap: nowrap;
   min-height: 30px;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .capture-dropzone-slim .capture-dropzone-label {
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .capture-dropzone-slim .capture-actions {
   display: inline-flex;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
+}
+.capture-dropzone-slim .capture-actions .compact-btn {
+  white-space: nowrap;
+  padding: 0.25rem 0.55rem !important;
+  font-size: 0.78rem !important;
 }
 .capture-dropzone-slim .capture-preview,
 .capture-dropzone-slim .capture-thumb,

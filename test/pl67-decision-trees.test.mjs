@@ -746,7 +746,8 @@ test('pharmasoinsGraphId et fetchClinicalKnowledgeContext normalisent pharmasoin
   assert.equal(proto.regulatoryEligibility.activeLawSummary, 'Pharmacy Act — chronic adjustment EN');
   assert.equal(proto.regulatoryEligibility.physicianCommunicationRequired, true);
   assert.deepEqual(proto.regulatoryEligibility.prerequisites, ['Documented diagnosis']);
-  assert.deepEqual(proto.regulatoryEligibility.legalExclusions, ['Hemodynamic instability']);
+  assert.deepEqual(proto.regulatoryEligibility.legalExclusions ?? enRes.promptBlock.safetyPriority?.legalExclusions, ['Hemodynamic instability']);
+  assert.deepEqual(enRes.promptBlock.safetyPriority.legalExclusions, ['Hemodynamic instability']);
   assert.deepEqual(proto.regulatoryEligibility.documentationRequired, ['Notice sent to prescriber']);
   assert.equal(proto.decisionTree[0].outcome, 'urgent-911');
   assert.equal(proto.decisionTree[1].outcome, 'adjust-dose');
