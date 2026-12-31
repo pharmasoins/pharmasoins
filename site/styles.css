@@ -3969,11 +3969,17 @@ details.faq-item summary:hover {
   padding: 26px 28px;
 }
 .pro-community-section .pro-section-lede {
-  max-width: 74ch;
+  max-width: none;
 }
 .pro-community-section .fine {
   margin: 12px 0 0;
   max-width: none;
+}
+.pro-ramq-footnote {
+  margin: 22px 0 0;
+  max-width: none;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .pro-community-grid {
   gap: 24px;

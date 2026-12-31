@@ -212,7 +212,7 @@ export const SITE_PAGE_EN = Object.freeze({
     b4Desc: 'AI assistant on the Pharmasoins clinical graph with CQL Canada (about $0.002 per consultation, no commercial affiliation with cql.ca) or offline local AI (Ollama, LM Studio).',
     commEyebrow: 'Open project · Co-designed with pharmacists',
     commHeading: 'Share your feedback or contribute directly on GitHub',
-    commLede: 'Pharmasoins is built with and for community pharmacy teams. Any pharmacist or pharmacy staff member is welcome to share feedback, suggest clinical or UI/UX improvements, or even submit changes directly on the Pharmasoins GitHub repository.',
+    commLede: 'Pharmasoins is built for community pharmacy teams. Any pharmacist or pharmacy staff member is welcome to share feedback, suggest clinical or UI/UX improvements, or even submit changes directly on the Pharmasoins GitHub repository.',
     comm1Title: 'Share field feedback',
     comm1Desc: 'Flag any counter friction, wording to clarify, or workflow to streamline for your team.',
     comm2Title: 'Suggest improvements',

@@ -1057,9 +1057,10 @@ test('20261208 a11y refresh: patient workspace vocabulary, signup/pro trust bann
   assert.match(inscriptionHtml, /Pourquoi créer votre espace pharmacie/);
   assert.doesNotMatch(inscriptionHtml, /\bcoffre\b/i);
 
-  // The professional page shows the trust banner and the same pharmacy-space framing.
-  assert.match(professionnelHtml, /id="pro-trust-banner"/);
-  assert.match(professionnelHtml, /Pourquoi créer votre espace pharmacie/);
+  // The professional page exposes the hero trust strip and pharmacy-space framing without duplicating the retired trust banner.
+  assert.match(professionnelHtml, /id="pharmacy-access-summary"[^>]*class="trust-strip pro-trust-strip"/);
+  assert.doesNotMatch(professionnelHtml, /id="pro-trust-banner"/);
+  assert.match(professionnelHtml, /Espace pharmacie/);
 
   // Patient intake uses native browser autocomplete rather than external Google Places lookups.
   assert.doesNotMatch(intakeJs, /places-autocomplete\.js/);
@@ -1458,5 +1459,5 @@ test('Patients tab: inline accordion, copy/save/print toolbar, tucked Law 25 com
   assert.ok(!siteLangJs.includes('#patient-dossier-print-access') && !siteLangJs.includes('patient-dossier-new-rights-req'));
   assert.match(tableauHtml, /\/tableau\.css\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauHtml, /\/tableau\.js\?v=2026\d{4}-[a-z0-9-]+/);
-  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-pro1/);
+  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-pro2/);
 });

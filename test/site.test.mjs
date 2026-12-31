@@ -194,7 +194,7 @@ test('agent workflow keeps patient documents outside the knowledge service and b
     assert.match(text, /réglages sécurisés/);
   }
   assert.match(html, /site\.js\?v=20261225-ux12/);
-  assert.match(html, /styles\.css\?v=20261231-pro1/);
+  assert.match(html, /styles\.css\?v=20261231-pro2/);
 });
 
 test('home offers patient and pharmacist choices on the same lane and keeps the status inventory on the professional page', async () => {
@@ -325,7 +325,7 @@ test('audience pages carry the current stylesheet and site script versions', asy
   // professionnel.html and patient.html load the 20261208 a11y revision that ships the
   // enlarged-text toggle styles; the other audience pages remain on their earlier revision.
   const expectedStyles = {
-    index: '20261231-pro1', patient: '20261231-pro1', professionnel: '20261231-pro1', agent: '20261231-pro1',
+    index: '20261231-pro2', patient: '20261231-pro2', professionnel: '20261231-pro2', agent: '20261231-pro2',
   };
   const scripts = new Set();
   for (const [name, html] of pages) {

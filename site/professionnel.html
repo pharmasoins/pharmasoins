@@ -96,9 +96,9 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261231-pro1">
+  <link rel="stylesheet" href="/styles.css?v=20261231-pro2">
   <script src="/theme.js?v=20261225-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261231-pro1"></script>
+  <script type="module" src="/site-lang.js?v=20261231-pro2"></script>
 </head>
 <body class="home">
   <a class="skip" href="#main">Aller au contenu</a>
@@ -205,15 +205,6 @@
           </article>
         </div>
       </div>
-      <aside id="pro-trust-banner" class="signup-trust-banner pro-trust-banner" aria-labelledby="pro-trust-title">
-        <h2 id="pro-trust-title">Pourquoi créer votre espace pharmacie ?</h2>
-        <ul>
-          <li><strong>Dossiers chez vous :</strong> chiffrés localement avec le mot de passe d’équipe, jamais sur Pharmasoins.ca.</li>
-          <li><strong>Zéro installation :</strong> fonctionne dans Chrome, Edge ou Brave, sans compte web.</li>
-          <li><strong>Gratuit et ouvert :</strong> aucun abonnement; votre compte IA ou SMS demeure optionnel.</li>
-        </ul>
-      </aside>
-      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif.</span> <span>Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</span></p>
       <details id="pro-tech-details" class="pro-tech-details">
         <summary id="pro-tech-details-summary">Détails techniques (RPRP / TI)</summary>
         <p id="pro-tech-details-body">Chiffrement local AES-256-GCM dans le navigateur (dérivation PBKDF2-SHA-256 à 600 000 itérations), sauvegardes locales chiffrées, logiciel libre sous licence GNU GPLv3 fourni tel quel (AS-IS), non certifié par Santé Québec. En mode connexion directe, les appels partent directement du poste vers votre fournisseur (zéro transit de dossiers patients par nos serveurs). <a id="pro-tech-art77-link" href="/contrat-art77">Consulter le guide RPRP et le modèle sans intermédiaire</a>.</p>
@@ -223,7 +214,7 @@
       <section id="communaute-github" class="pro-community-section" aria-labelledby="communaute-heading">
         <p id="communaute-eyebrow" class="eyebrow">Projet ouvert · Co-conçu avec les pharmaciens</p>
         <h2 id="communaute-heading">Partagez vos retours ou contribuez directement sur GitHub</h2>
-        <p id="communaute-lede" class="pro-section-lede">Pharmasoins est bâti avec et pour les équipes en pharmacie communautaire. Tout pharmacien ou membre d’équipe est le bienvenu pour partager ses commentaires, suggérer des améliorations cliniques ou d’interface, ou même soumettre directement des modifications sur la page GitHub de Pharmasoins.</p>
+        <p id="communaute-lede" class="pro-section-lede">Pharmasoins est bâti pour les équipes en pharmacie communautaire. Tout pharmacien ou membre d’équipe est le bienvenu pour partager ses commentaires, suggérer des améliorations cliniques ou d’interface, ou même soumettre directement des modifications sur la page GitHub de Pharmasoins.</p>
         <div class="pro-community-grid">
           <article class="pro-community-item">
             <h3 id="comm-1-h">Partager votre expérience</h3>
@@ -243,7 +234,7 @@
           <a id="communaute-facebook-btn" class="button secondary" href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span id="communaute-facebook-label">Suivre sur Facebook</span></a>
           <a id="communaute-issues-btn" class="text-link" href="https://github.com/pharmasoins/pharmasoins/issues" target="_blank" rel="noopener noreferrer">Suggérer une amélioration →</a>
         </div>
-        <p class="fine"><span id="communaute-email-prefix">Vous préférez nous écrire par courriel ?</span> <!--email_off--><a href="mailto:contact@pharmasoins.ca">contact@pharmasoins.ca</a><!--/email_off--> <span id="communaute-email-suffix">(aucun renseignement patient).</span></p>
+        <p class="fine"><span id="communaute-email-prefix">Vous préférez nous écrire par courriel ?</span> <!--email_off--><a href="mailto:contact@pharmasoins.ca">contact@pharmasoins.ca</a><!--/email_off--></p>
       </section>
       <div class="pro-cta-band" aria-labelledby="pro-cta-heading">
         <div>
@@ -255,6 +246,7 @@
           <a class="button secondary" id="pro-cta-remote-link" href="/connexion" hidden>Se connecter à distance</a>
         </div>
       </div>
+      <p id="espace-ramq-note" class="fine pro-ramq-note pro-ramq-footnote"><span>Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif.</span> <span>Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</span></p>
     </section>
     <dialog id="pro-shot-lightbox" class="pro-lightbox" aria-labelledby="pro-lightbox-title">
       <div class="pro-lightbox-head">
@@ -276,6 +268,6 @@
   </main>
   <footer class="footer"><span class="footer-brand">Pharmasoins <span>· Québec</span></span><a href="/">Accueil</a><a href="/#a-propos">À propos</a><a href="/soins">Guides de soins</a><a href="/documents">Documents</a><a href="/faq">FAQ</a><a href="/conformite" data-i18n="footerRprpHub">Centre de conformité</a><a href="/commentaires?role=pharmacist&amp;from=professionnel">Commentaires</a><a href="/documents#confidentialite">Confidentialité</a><a href="/conditions">Conditions</a><a href="https://github.com/pharmasoins/pharmasoins" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.facebook.com/profile.php?id=61597707914292" target="_blank" rel="noopener noreferrer">Facebook</a><span><strong data-i18n="footerRprpTitle">Responsable de la protection des renseignements personnels (RPRP) — Pharmacien</strong> · <!--email_off--><a href="mailto:confidentialite@pharmasoins.ca">confidentialite@pharmasoins.ca</a><!--/email_off--> · <a href="/conformite-loi25" data-i18n="footerRprpLaw25">Loi 25 — adoption en pharmacie</a> · <a href="/conformite-efvp" data-i18n="footerRprpEfvp">EFVP — liste des fournisseurs</a> · <a href="/conformite-incidents" data-i18n="footerRprpIncident">Guide — incidents de confidentialité</a></span></footer>
   <script type="module" src="/pro-lightbox.js?v=20261224-ux11"></script>
-  <script type="module" src="/pharmacy-access.js?v=20261231-pro1"></script>
+  <script type="module" src="/pharmacy-access.js?v=20261231-pro2"></script>
 </body>
 </html>
