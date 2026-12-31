@@ -1336,3 +1336,331 @@ test('Same-origin GIF search & media proxy enforces allowlist, rate limits, KLIP
   });
   assert.equal(badMethod.status, 405);
 });
+
+test('PharmacyVault clinical document attachments: attach/update/remove on consultations & follow-ups, encrypted reload, session authorship, and Law 25 cleanup', async () => {
+  const store = createSharedMemoryStore();
+  const adapter = new MemoryVaultAdapter(store, 'Poste Docs A');
+  const modules = { crypto: vaultCrypto, metrics: clinicalMetrics, definitions: { fr: standaloneDefinition('fr') } };
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Docs' },
+    passphrase: 'TestPass1234!Docs',
+    iterations: 310_000,
+    modules,
+    deviceId: 'ws-doc-a',
+    idleTimeoutMs: 0,
+  });
+  const pharmA = await vault.upsertStaffMember({ name: 'Dre Sophie Gagnon', role: 'pharmacist', initials: 'SG', licenseNumber: '212345' });
+  await vault.selectStaffMember(pharmA.id);
+
+  const caseRes = await vault.dispatch('pharmacy-case-create', {
+    category: 'consultation',
+    reason: 'Ajustement ramipril / bilan',
+    firstName: 'Claire',
+    lastName: 'TestDoc',
+    phone: '514-555-0123',
+  });
+  assert.equal(caseRes.ok, true);
+  const caseId = caseRes.id;
+  assert.ok(caseId);
+
+  const fuRes = await vault.dispatch('pharmacy-followup-create', {
+    caseId,
+    ramq: 'TEST80010112',
+    firstName: 'Claire',
+    lastName: 'TestDoc',
+    phone: '514-555-0123',
+    firstDueOn: '2027-01-15',
+    actType: 'suivi-clinique',
+    note: 'Contrôle tension',
+  });
+  assert.equal(fuRes.ok, true);
+  const followUpId = fuRes.followUps?.[0]?.id;
+  assert.ok(followUpId);
+
+  // Attach an Avis médecin to the consultation; spoofed author fields must be ignored in favour of the session actor.
+  const doctorAttach = await vault.dispatch('pharmacy-clinical-doc-attach', {
+    targetKind: 'consultation',
+    targetId: caseId,
+    doc: {
+      kind: 'doctor',
+      source: 'consultation',
+      title: 'Prolongation — Ramipril 5 mg',
+      summary: 'Prolongation de 30 jours en attente de réévaluation.',
+      patientName: 'Claire TestDoc',
+      patientRamq: 'TEST 8001 0112',
+      patientDob: '1980-01-01',
+      createdBy: 'Nom Usurpé',
+      createdByLicense: '000000',
+      payload: {
+        noticeType: 'prolongation',
+        prescriberName: 'Dre Exemple',
+        prescriberFax: '514-555-0198',
+        subject: 'Prolongation — Ramipril 5 mg',
+        body: 'Prolongation de 30 jours en attente de réévaluation médicale.',
+        includeFollowUp: true,
+        nextDueOn: '2027-01-15',
+      },
+    },
+  });
+  assert.equal(doctorAttach.ok, true);
+  const doctorDoc = doctorAttach.doc;
+  assert.ok(doctorDoc && doctorDoc.id);
+  assert.deepEqual(
+    Object.keys(doctorDoc).sort(),
+    ['id', 'kind', 'createdAt', 'updatedAt', 'createdBy', 'createdByLicense', 'source', 'title', 'summary', 'patientName', 'patientRamq', 'patientDob', 'payload'].sort(),
+  );
+  assert.equal(doctorDoc.kind, 'doctor');
+  assert.equal(doctorDoc.source, 'consultation');
+  assert.equal(doctorDoc.createdBy, 'Dre Sophie Gagnon');
+  assert.equal(doctorDoc.createdByLicense, '212345');
+  assert.equal(doctorDoc.payload.noticeType, 'prolongation');
+  assert.equal(doctorDoc.payload.prescriberFax, '514-555-0198');
+  assert.equal(doctorDoc.payload.includeFollowUp, true);
+  assert.equal(doctorDoc.payload.nextDueOn, '2027-01-15');
+  assert.equal(vault.cases.get(caseId).clinical.attachedDocs.length, 1);
+
+  // Attach a Requête labo to the follow-up.
+  const labAttach = await vault.dispatch('pharmacy-clinical-doc-attach', {
+    targetKind: 'followup',
+    targetId: followUpId,
+    doc: {
+      kind: 'lab',
+      source: 'followup',
+      title: 'Créatinine, Ionogramme',
+      summary: 'Contrôle rénal sous ramipril. À jeun · URGENT',
+      patientName: 'Claire TestDoc',
+      patientRamq: 'TEST 8001 0112',
+      patientDob: '1980-01-01',
+      createdBy: 'Nom Usurpé',
+      createdByLicense: '000000',
+      payload: {
+        selectedIds: ['CREAT', 'IONO', 'CREAT'],
+        otherText: 'Vitamine D',
+        urgency: 'urgent',
+        fasting: true,
+        clinicalIndication: 'Contrôle rénal sous ramipril',
+        copyPrescriber: true,
+        copyPrescriberFax: '514-555-0198',
+      },
+    },
+  });
+  assert.equal(labAttach.ok, true);
+  const labDoc = labAttach.doc;
+  assert.ok(labDoc && labDoc.id);
+  assert.equal(labDoc.kind, 'lab');
+  assert.equal(labDoc.source, 'followup');
+  assert.equal(labDoc.createdBy, 'Dre Sophie Gagnon');
+  assert.equal(labDoc.createdByLicense, '212345');
+  assert.deepEqual(labDoc.payload.selectedIds, ['CREAT', 'IONO']);
+  assert.equal(labDoc.payload.otherText, 'Vitamine D');
+  assert.equal(labDoc.payload.urgency, 'urgent');
+  assert.equal(labDoc.payload.fasting, true);
+  assert.equal(labDoc.payload.clinicalIndication, 'Contrôle rénal sous ramipril');
+  assert.equal(labDoc.payload.copyPrescriber, true);
+  assert.equal(labDoc.payload.copyPrescriberFax, '514-555-0198');
+  assert.equal(vault.followUps.get(followUpId).attachedDocs.length, 1);
+
+  // Update the Avis médecin under a different logged-in session actor: authorship is re-stamped from the session.
+  const pharmB = await vault.upsertStaffMember({ name: 'Marc Tremblay', role: 'pharmacist', initials: 'MT', licenseNumber: '334455' });
+  await vault.selectStaffMember(pharmB.id);
+  const doctorUpdate = await vault.dispatch('pharmacy-clinical-doc-attach', {
+    targetKind: 'consultation',
+    targetId: caseId,
+    doc: {
+      id: doctorDoc.id,
+      kind: 'doctor',
+      source: 'consultation',
+      title: 'Prolongation — Ramipril 10 mg',
+      summary: 'Ajustement de dose validé avec la pharmacie.',
+      patientName: 'Claire TestDoc',
+      patientRamq: 'TEST 8001 0112',
+      patientDob: '1980-01-01',
+      createdBy: 'Autre Usurpateur',
+      createdByLicense: '999999',
+      payload: {
+        noticeType: 'ajustement',
+        prescriberName: 'Dre Exemple',
+        prescriberFax: '514-555-0198',
+        subject: 'Ajustement — Ramipril 10 mg',
+        body: 'Ajustement de dose proposé avec suivi rapproché.',
+        includeFollowUp: true,
+        nextDueOn: '2027-02-01',
+      },
+    },
+  });
+  assert.equal(doctorUpdate.ok, true);
+  const updatedDoc = doctorUpdate.doc;
+  assert.equal(updatedDoc.id, doctorDoc.id);
+  assert.equal(updatedDoc.createdAt, doctorDoc.createdAt);
+  assert.ok(updatedDoc.updatedAt >= doctorDoc.updatedAt);
+  assert.equal(updatedDoc.createdBy, 'Marc Tremblay');
+  assert.equal(updatedDoc.createdByLicense, '334455');
+  assert.equal(updatedDoc.payload.noticeType, 'ajustement');
+  assert.equal(updatedDoc.payload.subject, 'Ajustement — Ramipril 10 mg');
+  assert.equal(vault.cases.get(caseId).clinical.attachedDocs.length, 1, 'updating a doc must not duplicate it');
+
+  // Compaction / snapshot serialization + encrypted reload keeps both records' docs intact.
+  await vault.compactNow({ quiet: true });
+  const adapterReload = new MemoryVaultAdapter(store, 'Poste Docs B');
+  const reloaded = await PharmacyVault.unlock({
+    adapter: adapterReload,
+    secret: 'TestPass1234!Docs',
+    modules,
+    deviceId: 'ws-doc-b',
+    idleTimeoutMs: 0,
+  });
+  const reloadedCaseDoc = reloaded.cases.get(caseId)?.clinical?.attachedDocs?.[0];
+  const reloadedFuDoc = reloaded.followUps.get(followUpId)?.attachedDocs?.[0];
+  assert.equal(reloadedCaseDoc?.id, doctorDoc.id);
+  assert.equal(reloadedCaseDoc?.payload?.subject, 'Ajustement — Ramipril 10 mg');
+  assert.equal(reloadedCaseDoc?.createdBy, 'Marc Tremblay');
+  assert.equal(reloadedFuDoc?.id, labDoc.id);
+  assert.deepEqual(reloadedFuDoc?.payload?.selectedIds, ['CREAT', 'IONO']);
+  const reloadedActor = reloaded.staffRoster.find((member) => member.name === 'Marc Tremblay');
+  assert.ok(reloadedActor);
+  await reloaded.selectStaffMember(reloadedActor.id);
+
+  // Remove both docs through vault actions and verify persistence.
+  const removeCaseDoc = await reloaded.dispatch('pharmacy-clinical-doc-remove', {
+    targetKind: 'consultation',
+    targetId: caseId,
+    docId: doctorDoc.id,
+  });
+  assert.equal(removeCaseDoc.ok, true);
+  assert.equal((reloaded.cases.get(caseId)?.clinical?.attachedDocs ?? []).length, 0);
+  const removeFuDoc = await reloaded.dispatch('pharmacy-clinical-doc-remove', {
+    targetKind: 'followup',
+    targetId: followUpId,
+    docId: labDoc.id,
+  });
+  assert.equal(removeFuDoc.ok, true);
+  assert.equal((reloaded.followUps.get(followUpId)?.attachedDocs ?? []).length, 0);
+  const missingRemove = await reloaded.dispatch('pharmacy-clinical-doc-remove', {
+    targetKind: 'consultation',
+    targetId: caseId,
+    docId: doctorDoc.id,
+  });
+  assert.equal(missingRemove.ok, false);
+
+  // Attach docs again, then delete the case (Law 25 art. 23) — attached clinical docs are destroyed with the case/follow-up.
+  await reloaded.dispatch('pharmacy-clinical-doc-attach', {
+    targetKind: 'consultation',
+    targetId: caseId,
+    doc: {
+      kind: 'doctor',
+      title: 'Avis avant suppression',
+      patientName: 'Claire TestDoc',
+      patientRamq: 'TEST 8001 0112',
+      patientDob: '1980-01-01',
+      payload: { noticeType: 'opinion', subject: 'Avis avant suppression', body: 'Contenu clinique.' },
+    },
+  });
+  await reloaded.dispatch('pharmacy-clinical-doc-attach', {
+    targetKind: 'followup',
+    targetId: followUpId,
+    doc: {
+      kind: 'lab',
+      title: 'Labo avant suppression',
+      patientName: 'Claire TestDoc',
+      patientRamq: 'TEST 8001 0112',
+      patientDob: '1980-01-01',
+      payload: { selectedIds: ['HBA1C'], clinicalIndication: 'Contrôle glycémique' },
+    },
+  });
+  assert.equal(reloaded.cases.get(caseId).clinical.attachedDocs.length, 1);
+  assert.equal(reloaded.followUps.get(followUpId).attachedDocs.length, 1);
+  const delRes = await reloaded.dispatch('pharmacy-case-delete', { id: caseId });
+  assert.equal(delRes.ok, true);
+  assert.equal(reloaded.cases.has(caseId), false);
+  assert.equal(reloaded.followUps.has(followUpId), false);
+  assert.equal(JSON.stringify(reloaded.exportPlainState()).includes('Claire TestDoc'), false, 'deleted attached docs must not remain in serialized vault state');
+
+  // Fresh unlock from encrypted storage after deletion confirms cleanup persists.
+  const adapterAfterDelete = new MemoryVaultAdapter(store, 'Poste Docs C');
+  const afterDelete = await PharmacyVault.unlock({
+    adapter: adapterAfterDelete,
+    secret: 'TestPass1234!Docs',
+    modules,
+    deviceId: 'ws-doc-c',
+    idleTimeoutMs: 0,
+  });
+  assert.equal(afterDelete.cases.has(caseId), false);
+  assert.equal(afterDelete.followUps.has(followUpId), false);
+  assert.equal(JSON.stringify(afterDelete.exportPlainState()).includes('Claire TestDoc'), false);
+});
+
+test('Clinical docs Autres outils inline panes, attach controls, picker, and attached-docs containers are wired with zero DOM/HTML sinks', async () => {
+  const extraToolsJs = await fs.readFile(path.resolve('site/extra-tools-view.js'), 'utf8');
+  const docsViewJs = await fs.readFile(path.resolve('site/clinical-docs-view.js'), 'utf8');
+  const tableauHtml = await fs.readFile(path.resolve('site/tableau.html'), 'utf8');
+  const tableauJs = await fs.readFile(path.resolve('site/tableau.js'), 'utf8');
+  const tableauCss = await fs.readFile(path.resolve('site/tableau.css'), 'utf8');
+
+  for (const [name, src] of [['extra-tools-view.js', extraToolsJs], ['clinical-docs-view.js', docsViewJs]]) {
+    assert.equal(/\.\s*innerHTML\b/.test(src), false, `${name} must not use innerHTML`);
+    assert.equal(/\.\s*outerHTML\b/.test(src), false, `${name} must not use outerHTML`);
+    assert.equal(/insertAdjacentHTML\b/.test(src), false, `${name} must not use insertAdjacentHTML`);
+    assert.equal(/\.style\./.test(src), false, `${name} must not mutate inline styles`);
+    assert.equal(/\beval\s*\(/.test(src), false, `${name} must not use eval`);
+    assert.equal(/new\s+Function\s*\(/.test(src), false, `${name} must not use new Function`);
+  }
+
+  // Autres outils: doctor/lab sub-tabs sit right after Transfert and are wired to the shared inline clinical-docs workspace.
+  assert.match(extraToolsJs, /\['transfer',\s*'Transfert'\]/);
+  assert.match(extraToolsJs, /\['doctor',\s*'Avis médecin'\]/);
+  assert.match(extraToolsJs, /\['lab',\s*'Analyse de sang'\]/);
+  assert.match(extraToolsJs, /\['dispill',\s*'Calendrier pilulier \(Dispill\)'\]/);
+  assert.match(extraToolsJs, /\['timesheet',\s*'Horaire d’équipe'\]/);
+  assert.match(extraToolsJs, /tools-tab-doctor/);
+  assert.match(extraToolsJs, /tools-tab-lab/);
+  assert.match(extraToolsJs, /tools-pane-doctor/);
+  assert.match(extraToolsJs, /tools-pane-lab/);
+  assert.match(extraToolsJs, /mountClinicalDocsInline/);
+  assert.match(extraToolsJs, /Doctor notice/);
+  assert.match(extraToolsJs, /Blood work/);
+
+  // Shared view exports both modal + inline mounts, scoped data-cdoc-field queries, picker, and attach controls.
+  assert.match(docsViewJs, /export function mountClinicalDocsModal/);
+  assert.match(docsViewJs, /export function mountClinicalDocsInline/);
+  assert.match(docsViewJs, /data-cdoc-field/);
+  assert.match(docsViewJs, /cdoc-link-picker/);
+  assert.match(docsViewJs, /Lier à un patient \/ dossier/);
+  assert.match(docsViewJs, /Joindre au dossier/);
+  assert.match(docsViewJs, /Mettre à jour la pièce jointe/);
+  assert.match(docsViewJs, /Joint au dossier/);
+  assert.match(docsViewJs, /onAttachDoc/);
+  assert.match(docsViewJs, /existingDoc/);
+  assert.equal((docsViewJs.match(/document\.getElementById\('cdoc-/g) || []).length, 0, 'clinical docs fields must be container-scoped, not global id lookups');
+
+  // Tableau HTML containers and asset version bumps.
+  assert.match(tableauHtml, /id="case-attached-docs"/);
+  assert.match(tableauHtml, /id="followup-attached-docs"/);
+  assert.match(tableauHtml, /tableau\.css\?v=20261231-cdoc2/);
+  assert.match(tableauHtml, /tableau\.js\?v=20261231-cdoc2/);
+  assert.match(tableauHtml, /site-lang\.js\?v=/);
+
+  // Tableau JS wires attach/remove vault actions, picker contexts, real-time refresh, and Horaire pill.
+  assert.match(tableauJs, /pharmacy-clinical-doc-attach/);
+  assert.match(tableauJs, /pharmacy-clinical-doc-remove/);
+  assert.match(tableauJs, /renderCaseAttachedDocs/);
+  assert.match(tableauJs, /renderFollowUpAttachedDocs/);
+  assert.match(tableauJs, /attached-doc-open-btn/);
+  assert.match(tableauJs, /attached-doc-rm-btn/);
+  assert.match(tableauJs, /followup-doc-pill/);
+  assert.match(tableauJs, /listClinicalDocLinkableRecords/);
+  assert.match(tableauJs, /buildClinicalDocContextForRecord/);
+  assert.match(tableauJs, /getLinkableRecords/);
+  assert.match(tableauJs, /clinical-docs-view\.js\?v=20261231-cdoc2/);
+  assert.match(tableauJs, /extra-tools-view\.js\?v=20261231-cdoc2/);
+  assert.match(tableauJs, /ai-assistant-view\.js\?v=20261231-cdoc2/);
+  assert.equal(/\.\s*innerHTML\b/.test(tableauJs), false, 'tableau.js must not use innerHTML');
+
+  // CSS: scoped inline/modal overrides + attachment and attached-doc styling.
+  assert.match(tableauCss, /\.cdoc-inline\s*\{/);
+  assert.match(tableauCss, /#tools-panel \.cdoc-inline button:not\(\.chip\)/);
+  assert.match(tableauCss, /\.cdoc-link-picker\s*\{/);
+  assert.match(tableauCss, /\.attached-docs-strip/);
+  assert.match(tableauCss, /\.followup-attached-docs/);
+  assert.match(tableauCss, /\.followup-doc-pill/);
+});

@@ -26,7 +26,72 @@ const ALLOWED_ACTION_TYPES = new Set([
   'agenda.update',
   'chat.post',
   'chat.sticky_add',
+  'clinical_doc.draft_doctor',
+  'clinical_doc.draft_lab',
 ]);
+
+// Static allowlist synchronized with clinical/shared/clinical-docs.mjs (LAB_TESTS / DOCTOR_NOTICE_TYPES).
+// Kept local so this module stays dependency-free and loads identically in Node tests and the browser.
+const LAB_TEST_DEFS = Object.freeze({
+  CREAT: { fr: 'Créatinine + DFGe', en: 'Creatinine + eGFR', trough: false },
+  IONO: { fr: 'Électrolytes (Na, K, Cl)', en: 'Electrolytes (Na, K, Cl)', trough: false },
+  UREE: { fr: 'Urée', en: 'Urea (BUN)', trough: false },
+  CA_ALB: { fr: 'Calcium + Albumine', en: 'Calcium + Albumin', trough: false },
+  MG: { fr: 'Magnésium', en: 'Magnesium', trough: false },
+  PO4: { fr: 'Phosphore', en: 'Phosphate', trough: false },
+  AU: { fr: 'Acide urique', en: 'Uric acid', trough: false },
+  GLUJ: { fr: 'Glycémie à jeun', en: 'Fasting glucose', trough: false },
+  HBA1C: { fr: 'HbA1c', en: 'HbA1c', trough: false },
+  LIPID: { fr: 'Bilan lipidique', en: 'Lipid panel', trough: false },
+  TSH: { fr: 'TSH', en: 'TSH', trough: false },
+  T4L: { fr: 'T4 libre', en: 'Free T4', trough: false },
+  ALT: { fr: 'ALT', en: 'ALT', trough: false },
+  AST: { fr: 'AST', en: 'AST', trough: false },
+  ALP: { fr: 'Phosphatase alcaline (ALP)', en: 'Alkaline phosphatase (ALP)', trough: false },
+  GGT: { fr: 'GGT', en: 'GGT', trough: false },
+  BILI: { fr: 'Bilirubine totale', en: 'Total bilirubin', trough: false },
+  FSC: { fr: 'FSC (Formule sanguine complète)', en: 'CBC (Complete blood count)', trough: false },
+  RETIC: { fr: 'Réticulocytes', en: 'Reticulocytes', trough: false },
+  FERR: { fr: 'Ferritine', en: 'Ferritin', trough: false },
+  FER: { fr: 'Fer sérique + TIBC / sat.', en: 'Serum iron + TIBC / TSAT', trough: false },
+  B12: { fr: 'Vitamine B12', en: 'Vitamin B12', trough: false },
+  FOL: { fr: 'Folates sériques', en: 'Serum folate', trough: false },
+  INR: { fr: 'INR / Temps de prothrombine', en: 'INR / PT', trough: false },
+  TCA: { fr: 'TCA (PTT)', en: 'aPTT', trough: false },
+  LITH: { fr: 'Lithium (12 h post-dose)', en: 'Lithium (12h post-dose)', trough: true },
+  DIGOX: { fr: 'Digoxine (≥ 6–8 h post-dose)', en: 'Digoxin (≥ 6–8h post-dose)', trough: true },
+  VALP: { fr: 'Acide valproïque (creux)', en: 'Valproic acid (trough)', trough: true },
+  CARB: { fr: 'Carbamazépine (creux)', en: 'Carbamazepine (trough)', trough: true },
+  PHEN: { fr: 'Phénytoïne (creux + albumine)', en: 'Phenytoin (trough + albumin)', trough: true },
+  TACRO: { fr: 'Tacrolimus / Cyclosporine (creux)', en: 'Tacrolimus / Cyclosporine (trough)', trough: true },
+  SMU: { fr: 'Analyse d’urine + microscopie', en: 'Urinalysis + microscopy', trough: false },
+  CURI: { fr: 'Culture d’urine + antibiogramme', en: 'Urine culture & sensitivity', trough: false },
+  RAC: { fr: 'Ratio albumine/créatinine urinaire (RAC)', en: 'Urine albumin/creatinine ratio (uACR)', trough: false },
+  GORGE: { fr: 'Culture de gorge (Strep A)', en: 'Throat culture (Strep A)', trough: false },
+  HPYLO: { fr: 'Antigène H. pylori (selles)', en: 'H. pylori stool antigen', trough: false },
+  ITSS: { fr: 'TAAN ITSS (Chlamydia / Gonorrhée)', en: 'STI NAAT (Chlamydia / Gonorrhea)', trough: false },
+  CMYCO: { fr: 'Culture mycologique (ongles / peau)', en: 'Fungal culture (nail / skin)', trough: false },
+});
+export const ASSISTANT_LAB_TEST_IDS = Object.freeze(Object.keys(LAB_TEST_DEFS));
+const LAB_TEST_ID_SET = new Set(ASSISTANT_LAB_TEST_IDS);
+
+const DOCTOR_NOTICE_DEFS = Object.freeze({
+  prolongation: { fr: 'Prolongation', en: 'Extension', headingFr: 'Avis de prolongation d’ordonnance', headingEn: 'Prescription Extension Notice' },
+  ajustement: { fr: 'Ajustement', en: 'Adjustment', headingFr: 'Avis d’ajustement thérapeutique', headingEn: 'Therapy Adjustment Notice' },
+  initiation: { fr: 'Initiation', en: 'Initiation', headingFr: 'Avis d’initiation de traitement', headingEn: 'Treatment Initiation Notice' },
+  substitution: { fr: 'Substitution', en: 'Substitution', headingFr: 'Avis de substitution médicamenteuse', headingEn: 'Medication Substitution Notice' },
+  opinion: { fr: 'Opinion', en: 'Opinion', headingFr: 'Opinion pharmaceutique', headingEn: 'Pharmaceutical Opinion' },
+  reference: { fr: 'Référence', en: 'Referral', headingFr: 'Référence médicale', headingEn: 'Medical Referral' },
+});
+export const ASSISTANT_DOCTOR_NOTICE_TYPE_IDS = Object.freeze(Object.keys(DOCTOR_NOTICE_DEFS));
+const DOCTOR_NOTICE_ALIASES = Object.freeze({
+  adjustment: 'ajustement',
+  prescription: 'initiation',
+  extension: 'prolongation',
+  referral: 'reference',
+  general: 'opinion',
+  avis: 'opinion',
+});
 
 const ACTION_BLOCK_RE = /```pharmasoins-actions\s*([\s\S]*?)```/i;
 
@@ -115,10 +180,15 @@ export function buildAssistantSystemPrompt(privacySession, {
     '    { "type": "agenda.add", "dueDate": "2026-12-31", "shiftSlot": "am", "urgent": false, "text": "..." },',
     '    { "type": "agenda.update", "taskAlias": "TASK-1", "dueDate": "2026-12-31", "taskStatus": "done" },',
     '    { "type": "chat.post", "tabAlias": "TAB-1", "text": "...", "isTask": true, "urgent": false },',
-    '    { "type": "chat.sticky_add", "color": "amber", "text": "..." }',
+    '    { "type": "chat.sticky_add", "color": "amber", "text": "..." },',
+    '    { "type": "clinical_doc.draft_doctor", "caseAlias": "CASE-1", "noticeType": "ajustement", "prescriberName": "...", "prescriberFax": "...", "subject": "...", "body": "Prose clinique concise entre professionnels (3 à 5 phrases, sans en-tête SOAP ni mesures de confort; utilise les alias [P-01] pour le patient)", "includeFollowUp": true, "nextDueOn": "2027-01-15" },',
+    '    { "type": "clinical_doc.draft_lab", "followupAlias": "FU-1", "testIds": ["CREAT", "IONO"], "otherText": "", "urgency": "routine", "fasting": false, "clinicalIndication": "Suivi rénal sous IECA.", "copyPrescriber": true, "copyPrescriberFax": "..." }',
     '  ]',
     '}',
     '```',
+    'CLINICAL DOCUMENTS — utilise ces actions quand le pharmacien demande de préparer un avis médecin ou une requête d’analyse de sang / labo (caseAlias/followupAlias/patientAlias sont optionnels pour un brouillon autonome) :',
+    '- clinical_doc.draft_doctor : noticeType uniquement parmi prolongation, ajustement, initiation, substitution, opinion, reference. Rédige un objet court et UN paragraphe de prose clinique directe entre professionnels (jamais SOAP, jamais de puces, jamais de mesures de confort ou conseils au patient).',
+    `- clinical_doc.draft_lab : testIds uniquement parmi ces codes OPTiLAB valides : ${ASSISTANT_LAB_TEST_IDS.join(', ')}. Ne coche que les analyses cliniquement justifiées; ajoute otherText si une analyse hors catalogue est nécessaire.`,
     'Utilise UNIQUEMENT les alias présents dans le contexte ci-dessous. Pour les questions purement informatives ou cliniques sans modification demandée, n’inclus PAS de bloc pharmasoins-actions.',
     '',
     'ÉTAT PSEUDONYMISÉ DU TABLEAU DE BORD LOCAL (JSON) :',
@@ -231,6 +301,147 @@ export function resolveAssistantAutoRoute({
     labelFr: 'Instantané',
     labelEn: 'Instant',
   };
+}
+
+/**
+ * Resolve a pseudonymized consultation/follow-up/patient alias into a local clinical-documents
+ * context. Real identifiers stay in local browser memory and are never sent back to any model.
+ */
+function resolveClinicalDocTarget(privacySession, raw = {}) {
+  const followupAlias = cleanStr(raw.followupAlias || raw.followUpAlias || raw.fuAlias, 80);
+  const caseAlias = cleanStr(raw.caseAlias || raw.caseId, 80);
+  const patientAlias = cleanStr(raw.patientAlias || raw.patient, 80);
+  let resolvedFollowUp = null;
+  let resolvedCase = null;
+  let resolvedPatient = null;
+
+  if (followupAlias) {
+    resolvedFollowUp = privacySession?.resolveFollowUp?.(followupAlias);
+    if (!resolvedFollowUp) return { error: 'followup-not-found' };
+    resolvedCase = resolvedFollowUp.linkedCase
+      || (resolvedFollowUp.raw?.caseId ? privacySession?.resolveCase?.(resolvedFollowUp.raw.caseId) : null)
+      || null;
+    resolvedPatient = resolvedFollowUp.patient || resolvedCase?.patient || null;
+  } else if (caseAlias) {
+    resolvedCase = privacySession?.resolveCase?.(caseAlias);
+    if (!resolvedCase) return { error: 'case-not-found' };
+    resolvedPatient = resolvedCase.patient || null;
+  } else if (patientAlias) {
+    resolvedPatient = privacySession?.resolvePatient?.(patientAlias);
+    if (!resolvedPatient) return { error: 'patient-not-found' };
+  }
+
+  let context;
+  if (resolvedFollowUp) {
+    const fu = resolvedFollowUp.raw || {};
+    const linkedCase = resolvedCase?.raw || null;
+    const identity = linkedCase?.form?.identity || {};
+    const fullName = `${cleanStr(fu.patientFirstName || identity.firstName, 60)} ${cleanStr(fu.patientLastName || identity.lastName, 60)}`.trim()
+      || cleanStr(linkedCase?.patientName, 120)
+      || resolvedPatient?.fullName
+      || '';
+    context = {
+      source: 'followup',
+      followupId: resolvedFollowUp.id || fu.id || '',
+      caseId: cleanStr(fu.caseId || resolvedCase?.id, 80),
+      patientName: fullName,
+      patientDob: cleanStr(fu.patientDob || identity.dob || identity.dateOfBirth, 20),
+      patientRamq: cleanStr(fu.patientRamq || identity.ramq || resolvedPatient?.ramq, 24),
+      patientPhone: cleanStr(fu.patientPhone || identity.phone || resolvedPatient?.phone, 40),
+      act: cleanStr(fu.actType, 120) || 'suivi-clinique',
+      outcome: cleanStr(fu.outcome, 40),
+      urgency: cleanStr(fu.urgency, 24) || 'non-urgent',
+      dueOn: cleanStr(fu.dueOn, 16),
+      origNote: cleanStr(fu.note, 1200),
+      note: cleanStr(fu.interventionNote, 1200),
+      medications: [fu.rxNumber ? `Rx ${fu.rxNumber}` : '', cleanStr(fu.note, 200)].filter(Boolean).join(' · '),
+      nextDueOn: cleanStr(fu.dueOn, 16),
+      nextNote: '',
+    };
+  } else if (resolvedCase) {
+    const c = resolvedCase.raw || {};
+    const identity = c.form?.identity || {};
+    const answers = c.form?.answers || {};
+    const fullName = `${cleanStr(identity.firstName, 60)} ${cleanStr(identity.lastName, 60)}`.trim()
+      || cleanStr(identity.fullName || c.patientName, 120)
+      || resolvedPatient?.fullName
+      || '';
+    context = {
+      source: 'consultation',
+      followupId: '',
+      caseId: cleanStr(resolvedCase.id || c.id, 80),
+      patientName: fullName,
+      patientDob: cleanStr(identity.dob || identity.dateOfBirth, 20),
+      patientRamq: cleanStr(identity.ramq || resolvedPatient?.ramq, 24),
+      patientPhone: cleanStr(identity.phone || c.phone || resolvedPatient?.phone, 40),
+      act: cleanStr(c.clinical?.intervention?.actType, 120) || 'consultation',
+      category: cleanStr(c.category || c.form?.category, 48),
+      urgency: cleanStr(c.urgency, 24) || 'non-urgent',
+      reason: cleanStr(c.reason || answers.reason || c.form?.reason || answers.mainSymptom, 500),
+      assessment: cleanStr(c.clinical?.evaluation?.assessment, 1200),
+      patientSummary: cleanStr(c.clinical?.intervention?.patientSummary, 1200),
+      note: cleanStr(c.clinical?.intervention?.summary || c.clinical?.pharmacistNote, 1200),
+      medications: [
+        answers.currentMeds,
+        answers.medications,
+        answers.requestedMed,
+        c.clinical?.pharmacistClarification,
+      ].filter(Boolean).join(' · '),
+      nextDueOn: '',
+      nextNote: '',
+    };
+  } else if (resolvedPatient) {
+    context = {
+      source: 'tools',
+      followupId: '',
+      caseId: '',
+      patientName: resolvedPatient.fullName || `${resolvedPatient.firstName || ''} ${resolvedPatient.lastName || ''}`.trim(),
+      patientDob: '',
+      patientRamq: resolvedPatient.ramq || '',
+      patientPhone: resolvedPatient.phone || '',
+      reason: '',
+      medications: '',
+    };
+  } else {
+    context = {
+      source: 'tools',
+      followupId: '',
+      caseId: '',
+      patientName: '',
+      patientDob: '',
+      patientRamq: '',
+      patientPhone: '',
+      reason: '',
+      medications: '',
+    };
+  }
+
+  const targetKind = context.source === 'followup' && context.followupId
+    ? 'followup'
+    : (context.source === 'consultation' && context.caseId ? 'consultation' : '');
+  const targetId = targetKind === 'followup' ? context.followupId : (targetKind === 'consultation' ? context.caseId : '');
+  return { context, targetKind, targetId };
+}
+
+function fillPatientFromAliasToken(privacySession, context, rawText) {
+  if (context.patientName) return context;
+  const token = String(rawText || '').match(/\[P-\d{2,3}\]/)?.[0];
+  if (!token) return context;
+  const pat = privacySession?.getPatientByAlias?.(token) || privacySession?.resolvePatient?.(token) || null;
+  if (!pat) return context;
+  return {
+    ...context,
+    patientName: pat.fullName || `${pat.firstName || ''} ${pat.lastName || ''}`.trim(),
+    patientRamq: context.patientRamq || pat.ramq || '',
+    patientPhone: context.patientPhone || pat.phone || '',
+  };
+}
+
+function normalizeNoticeType(rawValue) {
+  const raw = String(rawValue ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  if (!raw) return 'opinion';
+  if (DOCTOR_NOTICE_DEFS[raw]) return raw;
+  return DOCTOR_NOTICE_ALIASES[raw] || '';
 }
 
 /**
@@ -622,6 +833,205 @@ export function parseAndValidateActionPlan(rawText, privacySession, { language =
         detail: cleanStr(textVal, 110),
         payload: { text: textVal, color },
       });
+      continue;
+    }
+
+    if (type === 'clinical_doc.draft_doctor') {
+      const target = resolveClinicalDocTarget(privacySession, raw);
+      if (target.error) {
+        rejected.push({
+          type,
+          reason: target.error === 'followup-not-found'
+            ? (en ? 'Follow-up reference not found' : 'Référence de suivi introuvable')
+            : (target.error === 'case-not-found'
+              ? (en ? 'Consultation not found' : 'Consultation introuvable')
+              : (en ? 'Patient reference not found' : 'Référence patient introuvable')),
+        });
+        continue;
+      }
+      const noticeType = normalizeNoticeType(raw.noticeType);
+      if (!noticeType) {
+        rejected.push({ type, reason: en ? 'Invalid doctor notice type' : 'Type d’avis médecin invalide' });
+        continue;
+      }
+      const subjectRaw = privacySession.rehydrateDisplayText(cleanStr(raw.subject, 160));
+      const body = privacySession.rehydrateDisplayText(cleanMultiline(raw.body || raw.text || raw.message, 4000));
+      if (!body) {
+        rejected.push({ type, reason: en ? 'Missing doctor notice body' : 'Texte d’avis médecin manquant' });
+        continue;
+      }
+      const nextDueRaw = cleanStr(raw.nextDueOn || raw.dueOn, 16);
+      if (nextDueRaw && !isValidIsoDate(nextDueRaw)) {
+        rejected.push({ type, reason: en ? 'Invalid follow-up date' : 'Date de suivi invalide' });
+        continue;
+      }
+      const context = fillPatientFromAliasToken(
+        privacySession,
+        target.context,
+        `${raw.subject || ''} ${raw.body || ''} ${raw.text || ''} ${raw.message || ''}`,
+      );
+      const noticeDef = DOCTOR_NOTICE_DEFS[noticeType];
+      const subject = subjectRaw || (en ? noticeDef.headingEn : noticeDef.headingFr);
+      const prescriberName = cleanStr(raw.prescriberName, 120);
+      const prescriberFax = cleanStr(raw.prescriberFax, 40);
+      const prescriberClinic = cleanStr(raw.prescriberClinic, 140);
+      const rawFollowUp = privacySession.rehydrateDisplayText(cleanStr(raw.followUp, 300));
+      const includeFollowUp = raw.includeFollowUp === undefined
+        ? Boolean(rawFollowUp)
+        : Boolean(raw.includeFollowUp);
+      const followUp = rawFollowUp || (includeFollowUp
+        ? (nextDueRaw
+          ? (en ? `Planned pharmacy follow-up on ${nextDueRaw}.` : `Suivi prévu en pharmacie le ${nextDueRaw}.`)
+          : (en ? 'Follow-up ensured at the pharmacy; please notify us of any change.' : 'Suivi assuré en pharmacie; merci de nous aviser de toute modification.'))
+        : '');
+      const includeReplyBox = raw.includeReplyBox !== undefined
+        ? Boolean(raw.includeReplyBox)
+        : ['opinion', 'reference', 'substitution'].includes(noticeType);
+      const draftPayload = {
+        noticeType,
+        prescriberName,
+        prescriberFax,
+        prescriberClinic,
+        subject,
+        body,
+        followUp,
+        includeFollowUp: includeFollowUp || Boolean(followUp),
+        nextDueOn: nextDueRaw,
+        includeReplyBox,
+        logToArt265: true,
+      };
+      const draftDoc = {
+        kind: 'doctor',
+        source: context.source,
+        title: subject,
+        summary: cleanStr(body, 500),
+        patientName: context.patientName || '',
+        patientRamq: context.patientRamq || '',
+        patientDob: context.patientDob || '',
+        payload: draftPayload,
+      };
+      const patLabel = context.patientName || (en ? 'Patient' : 'Patient');
+      const typeLabel = en ? noticeDef.en : noticeDef.fr;
+      pushValid({
+        type,
+        label: en
+          ? `Prepare doctor notice — ${patLabel} (${typeLabel})`
+          : `Préparer un avis médecin — ${patLabel} (${typeLabel})`,
+        detail: cleanStr(`${subject}${body ? ` · ${body}` : ''}`, 140),
+        payload: {
+          targetKind: target.targetKind,
+          targetId: target.targetId,
+          caseId: context.caseId || '',
+          followupId: context.followupId || '',
+          source: context.source,
+          doc: draftDoc,
+          context,
+        },
+      });
+      continue;
+    }
+
+    if (type === 'clinical_doc.draft_lab') {
+      const target = resolveClinicalDocTarget(privacySession, raw);
+      if (target.error) {
+        rejected.push({
+          type,
+          reason: target.error === 'followup-not-found'
+            ? (en ? 'Follow-up reference not found' : 'Référence de suivi introuvable')
+            : (target.error === 'case-not-found'
+              ? (en ? 'Consultation not found' : 'Consultation introuvable')
+              : (en ? 'Patient reference not found' : 'Référence patient introuvable')),
+        });
+        continue;
+      }
+      const rawIds = Array.isArray(raw.testIds)
+        ? raw.testIds
+        : (Array.isArray(raw.tests) ? raw.tests : []);
+      const testIds = [...new Set(
+        rawIds
+          .map((item) => cleanStr(item, 48).toUpperCase())
+          .filter((id) => LAB_TEST_ID_SET.has(id)),
+      )];
+      const otherText = privacySession.rehydrateDisplayText(cleanStr(raw.otherText ?? raw.otherTests ?? raw.other, 220));
+      if (testIds.length === 0 && !otherText) {
+        rejected.push({
+          type,
+          reason: en
+            ? 'No valid lab test selected (use only OPTiLAB catalog IDs or otherText)'
+            : 'Aucune analyse valide sélectionnée (utiliser seulement les codes OPTiLAB ou Autres analyses)',
+        });
+        continue;
+      }
+      const context = fillPatientFromAliasToken(
+        privacySession,
+        target.context,
+        `${raw.clinicalIndication || ''} ${raw.indication || ''} ${raw.otherText || ''} ${raw.otherTests || ''}`,
+      );
+      const urgency = cleanStr(raw.urgency || raw.urgent, 16).toLowerCase() === 'urgent' || raw.urgent === true
+        ? 'urgent'
+        : 'routine';
+      const fasting = Boolean(raw.fasting);
+      const trough = Boolean(raw.trough) || testIds.some((id) => Boolean(LAB_TEST_DEFS[id]?.trough));
+      const clinicalIndication = privacySession.rehydrateDisplayText(
+        cleanMultiline(raw.clinicalIndication || raw.indication, 300),
+      );
+      const copyPrescriber = Boolean(raw.copyPrescriber);
+      const copyPrescriberFax = cleanStr(raw.copyPrescriberFax, 40);
+      const labels = testIds.map((id) => (en ? LAB_TEST_DEFS[id].en : LAB_TEST_DEFS[id].fr));
+      const title = labels.slice(0, 3).join(', ') || otherText || (en ? 'Lab requisition' : 'Requête labo');
+      const flagBits = [
+        fasting ? (en ? 'Fasting' : 'À jeun') : '',
+        trough ? (en ? 'Trough' : 'Creux') : '',
+        urgency === 'urgent' ? 'URGENT' : '',
+      ].filter(Boolean).join(' · ');
+      const summary = cleanStr(
+        [clinicalIndication, flagBits, otherText].filter(Boolean).join(' · ') || title,
+        500,
+      );
+      const draftPayload = {
+        selectedIds: testIds,
+        otherText,
+        urgency,
+        fasting,
+        trough,
+        clinicalIndication,
+        copyPrescriber,
+        copyPrescriberFax,
+        date: cleanStr(context.nextDueOn || raw.targetDate || raw.date, 40),
+        urgent: urgency === 'urgent',
+      };
+      const draftDoc = {
+        kind: 'lab',
+        source: context.source,
+        title,
+        summary,
+        patientName: context.patientName || '',
+        patientRamq: context.patientRamq || '',
+        patientDob: context.patientDob || '',
+        payload: draftPayload,
+      };
+      const patLabel = context.patientName || (en ? 'Patient' : 'Patient');
+      const detailBits = [...labels];
+      if (otherText) detailBits.push(otherText);
+      if (flagBits) detailBits.push(flagBits);
+      if (clinicalIndication) detailBits.push(clinicalIndication);
+      pushValid({
+        type,
+        label: en
+          ? `Prepare lab requisition — ${patLabel}`
+          : `Préparer une requête labo — ${patLabel}`,
+        detail: cleanStr(detailBits.join(' · '), 140),
+        payload: {
+          targetKind: target.targetKind,
+          targetId: target.targetId,
+          caseId: context.caseId || '',
+          followupId: context.followupId || '',
+          source: context.source,
+          doc: draftDoc,
+          context,
+        },
+      });
+      continue;
     }
   }
 
@@ -654,6 +1064,7 @@ export async function executeApprovedActions(actions, { api, activeActor = null 
   for (const act of actions) {
     if (!act || act.checked === false || act.status === 'done') continue;
     let reply = null;
+    let openDocDraft = null;
     try {
       if (act.type === 'followup.update') {
         reply = await api('pharmacy-followup-update', act.payload);
@@ -713,6 +1124,39 @@ export async function executeApprovedActions(actions, { api, activeActor = null 
           authorRole: actorRole,
         });
         touchedPanels.add('chat');
+      } else if (act.type === 'clinical_doc.draft_doctor' || act.type === 'clinical_doc.draft_lab') {
+        const p = act.payload || {};
+        const draft = p.doc && typeof p.doc === 'object' ? p.doc : null;
+        if (!draft) {
+          reply = { ok: false, code: 'invalid-draft' };
+        } else if (p.targetKind && p.targetId) {
+          reply = await api('pharmacy-clinical-doc-attach', {
+            targetKind: p.targetKind,
+            targetId: p.targetId,
+            ...(p.caseId ? { caseId: p.caseId } : {}),
+            ...(p.followupId ? { followupId: p.followupId } : {}),
+            kind: draft.kind,
+            source: draft.source,
+            title: draft.title,
+            summary: draft.summary,
+            patientName: draft.patientName,
+            patientRamq: draft.patientRamq,
+            patientDob: draft.patientDob,
+            payload: draft.payload,
+          });
+          if (reply?.ok) {
+            touchedPanels.add(p.targetKind === 'followup' ? 'schedule' : 'cases');
+          }
+        } else {
+          reply = { ok: true };
+        }
+        if (reply?.ok) {
+          openDocDraft = {
+            tab: draft.kind === 'lab' ? 'lab' : 'doctor',
+            context: p.context && typeof p.context === 'object' ? p.context : {},
+            existingDoc: reply.doc && typeof reply.doc === 'object' ? reply.doc : draft,
+          };
+        }
       } else {
         reply = { ok: false, code: 'action-unsupported' };
       }
@@ -724,6 +1168,7 @@ export async function executeApprovedActions(actions, { api, activeActor = null 
       id: act.id,
       ok: Boolean(reply?.ok),
       error: reply?.ok ? '' : (reply?.code || 'action-failed'),
+      ...(openDocDraft ? { openClinicalDoc: openDocDraft } : {}),
     });
   }
 
@@ -775,6 +1220,126 @@ export function buildOfflineAssistantReply(userText, privacySession, { language 
     lines.push(JSON.stringify({
       summary: en ? `Reschedule ${overdue.length} overdue follow-up(s) to ${tomorrow}` : `Reporter ${overdue.length} suivi(s) en retard au ${tomorrow}`,
       actions: [{ type: 'followup.bulk_reschedule', filter: 'overdue', targetDate: tomorrow }],
+    }, null, 2));
+    lines.push('```');
+    return { text: lines.join('\n'), offline: true };
+  }
+
+  // Offline starter drafts for doctor notice / lab requisition requests
+  const foldedPrompt = String(userText || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const scrubbedPrompt = privacySession?.scrubPrompt
+    ? privacySession.scrubPrompt(String(userText || '')).text
+    : String(userText || '');
+  const tokenPatient = scrubbedPrompt.match(/\[P-\d{2,3}\]/)?.[0] || '';
+  const caseTok = scrubbedPrompt.match(/\bCASE-\d+\b/i)?.[0] || '';
+  const fuTok = scrubbedPrompt.match(/\bFU-\d+\b/i)?.[0] || '';
+  const targetFields = fuTok
+    ? { followupAlias: fuTok }
+    : (caseTok ? { caseAlias: caseTok } : (tokenPatient ? { patientAlias: tokenPatient } : {}));
+
+  const asksDoctorNotice = /(?:avis|lettre|note|communication)\b[^\n]{0,40}\b(?:medecin|prescripteur|md)\b|\b(?:doctor|physician|md)\s+(?:notice|letter|fax)\b/i.test(foldedPrompt);
+  if (asksDoctorNotice) {
+    const noticeType = /\b(prolong|renouvel|extension)\b/.test(foldedPrompt)
+      ? 'prolongation'
+      : (/\b(substitut|rupture|remplac|penurie|shortage)\b/.test(foldedPrompt)
+        ? 'substitution'
+        : (/\b(ajust|titrat|dose|posologie)\b/.test(foldedPrompt)
+          ? 'ajustement'
+          : (/\b(initi|prescri|commencer)\b/.test(foldedPrompt)
+            ? 'initiation'
+            : (/\b(refer|orient|evaluation medicale)\b/.test(foldedPrompt) ? 'reference' : 'opinion'))));
+    const patientRef = tokenPatient || (en ? 'the patient' : 'ce patient');
+    const body = en
+      ? `I would like to discuss ${patientRef}'s current pharmacotherapy with you and confirm the appropriate next step. Please let me know your decision below.`
+      : `J’aimerais valider avec vous la pharmacothérapie actuelle de ${patientRef} et confirmer la conduite appropriée. Merci de nous indiquer votre décision ci-dessous.`;
+    const action = {
+      type: 'clinical_doc.draft_doctor',
+      noticeType,
+      subject: en ? 'Pharmaceutical opinion' : 'Opinion pharmaceutique',
+      body,
+      includeFollowUp: true,
+      nextDueOn: addDaysToIso(ctx.today, 7),
+      ...targetFields,
+    };
+    lines.push(en
+      ? 'Here is a starter doctor notice draft. Review and approve it to open the form pre-filled:'
+      : 'Voici une ébauche d’avis médecin. Vérifiez et approuvez-la pour ouvrir le formulaire pré-rempli :');
+    lines.push('');
+    lines.push('```pharmasoins-actions');
+    lines.push(JSON.stringify({
+      summary: en ? 'Prepare a doctor notice draft' : 'Préparer une ébauche d’avis médecin',
+      actions: [action],
+    }, null, 2));
+    lines.push('```');
+    return { text: lines.join('\n'), offline: true };
+  }
+
+  const asksLabRequisition = /\b(?:analyses?\s+(?:de\s+)?sang|requete\s+(?:de\s+)?labo(?:ratoire)?|requete\s+labo|bilan\s+sanguin|prise\s+de\s+sang|blood\s+work|lab\s+(?:req|requisition)|laboratory\s+requisition)\b/i.test(foldedPrompt);
+  if (asksLabRequisition) {
+    const keywordTests = [
+      [/\b(creatinine|dfge|egfr|renal|rein)\b/, 'CREAT'],
+      [/\b(electrolyte|electrolytes|sodium|potassium|iono|kaliemie|natremie)\b/, 'IONO'],
+      [/\b(uree|bun|urea)\b/, 'UREE'],
+      [/\b(calcium|calcemie|albumine)\b/, 'CA_ALB'],
+      [/\b(magnesium|magnesiemie)\b/, 'MG'],
+      [/\b(phosphore|phosphate)\b/, 'PO4'],
+      [/\b(acide urique|uricemie|goutte)\b/, 'AU'],
+      [/\b(glycemie a jeun|glucose|glycemie)\b/, 'GLUJ'],
+      [/\b(hba1c|a1c|hemoglobine glyquee)\b/, 'HBA1C'],
+      [/\b(lipid|lipides|cholesterol)\b/, 'LIPID'],
+      [/\b(tsh|thyroide)\b/, 'TSH'],
+      [/\b(t4 libre|t4l)\b/, 'T4L'],
+      [/\b(alt|alanine)\b/, 'ALT'],
+      [/\b(ast|aspartate)\b/, 'AST'],
+      [/\b(alp|phosphatase alcaline)\b/, 'ALP'],
+      [/\b(ggt)\b/, 'GGT'],
+      [/\b(bilirubine|bilirubin)\b/, 'BILI'],
+      [/\b(fsc|cbc|formule sanguine|hemogramme)\b/, 'FSC'],
+      [/\b(ferritine|ferritin)\b/, 'FERR'],
+      [/\b(b12|vitamine b12)\b/, 'B12'],
+      [/\b(folates?|folate)\b/, 'FOL'],
+      [/\b(inr|rni)\b/, 'INR'],
+      [/\b(tca|ptt)\b/, 'TCA'],
+      [/\b(lithium)\b/, 'LITH'],
+      [/\b(digoxine|digoxin)\b/, 'DIGOX'],
+      [/\b(valproate|valproique)\b/, 'VALP'],
+      [/\b(carbamazepine)\b/, 'CARB'],
+      [/\b(phenytoine)\b/, 'PHEN'],
+      [/\b(tacrolimus|cyclosporine)\b/, 'TACRO'],
+      [/\b(urine|urinaire|smu)\b/, 'SMU'],
+      [/\b(culture d urine|culture urinaire|curi|itu|uti)\b/, 'CURI'],
+      [/\b(rac|microalbuminurie)\b/, 'RAC'],
+      [/\b(gorge|strep)\b/, 'GORGE'],
+      [/\b(pylori)\b/, 'HPYLO'],
+      [/\b(itss|chlamydia|gonorrhee)\b/, 'ITSS'],
+      [/\b(mycose|ongles|champignon)\b/, 'CMYCO'],
+    ];
+    const picked = [];
+    for (const [re, id] of keywordTests) {
+      if (re.test(foldedPrompt) && !picked.includes(id)) picked.push(id);
+    }
+    const testIds = picked.length ? picked : ['CREAT', 'IONO'];
+    const action = {
+      type: 'clinical_doc.draft_lab',
+      testIds,
+      otherText: '',
+      urgency: /\b(urgent|stat|immediat|rapide)\b/.test(foldedPrompt) ? 'urgent' : 'routine',
+      fasting: /\b(a jeun|fasting)\b/.test(foldedPrompt),
+      clinicalIndication: en
+        ? 'Clinical follow-up requested by the pharmacist.'
+        : 'Suivi clinique demandé par le pharmacien.',
+      copyPrescriber: false,
+      copyPrescriberFax: '',
+      ...targetFields,
+    };
+    lines.push(en
+      ? 'Here is a starter lab requisition draft. Review and approve it to open the form pre-filled:'
+      : 'Voici une ébauche de requête d’analyses. Vérifiez et approuvez-la pour ouvrir le formulaire pré-rempli :');
+    lines.push('');
+    lines.push('```pharmasoins-actions');
+    lines.push(JSON.stringify({
+      summary: en ? 'Prepare a lab requisition draft' : 'Préparer une ébauche de requête labo',
+      actions: [action],
     }, null, 2));
     lines.push('```');
     return { text: lines.join('\n'), offline: true };

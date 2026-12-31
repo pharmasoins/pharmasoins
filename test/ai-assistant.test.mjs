@@ -13,6 +13,8 @@ import {
   retrieveRagContext,
 } from '../site/ai-assistant-rag.js';
 import {
+  ASSISTANT_DOCTOR_NOTICE_TYPE_IDS,
+  ASSISTANT_LAB_TEST_IDS,
   buildAssistantSystemPrompt,
   buildOfflineAssistantReply,
   executeApprovedActions,
@@ -20,6 +22,7 @@ import {
   parseAndValidateActionPlan,
   resolveAssistantAutoRoute,
 } from '../site/ai-assistant-tools.js';
+import { DOCTOR_NOTICE_TYPES, LAB_TESTS } from '../clinical/shared/clinical-docs.mjs';
 import { renderAssistantMarkdown } from '../site/ai-assistant-view.js';
 import {
   aggregateUsage,
@@ -280,6 +283,214 @@ test('Action validator blocks destructive/unauthorized actions and stages valid 
   assert.equal(offline.offline, true);
   const offlinePlan = parseAndValidateActionPlan(offline.text, session, { language: 'fr' });
   assert.equal(offlinePlan.plan?.actions?.length, 1);
+});
+
+test('AI Assistant clinical document drafts: catalog whitelist, local [P-xx] rehydration, vault attachment, and standalone openClinicalDoc returns', async () => {
+  // The static allowlists in ai-assistant-tools.js must stay synchronized with clinical-docs.mjs.
+  assert.deepEqual([...ASSISTANT_LAB_TEST_IDS].sort(), LAB_TESTS.map((t) => t.id).sort());
+  assert.deepEqual([...ASSISTANT_DOCTOR_NOTICE_TYPE_IDS].sort(), DOCTOR_NOTICE_TYPES.map((t) => t.id).sort());
+
+  const store = createSharedMemoryStore();
+  const adapter = new MemoryVaultAdapter(store, 'Poste Assistant Docs');
+  const modules = { crypto: vaultCrypto, qr: { encodeQrPayload: () => '' } };
+  const { vault } = await PharmacyVault.create({
+    adapter,
+    pharmacy: { name: 'Pharmacie Assistant Docs' },
+    passphrase: 'TestPass1234!AssistantDocs',
+    iterations: 310_000,
+    modules,
+    deviceId: 'ws-asst-docs-a',
+    idleTimeoutMs: 0,
+  });
+  const pharm = await vault.upsertStaffMember({ name: 'Dre Sophie Gagnon', role: 'pharmacist', initials: 'SG', licenseNumber: '212345' });
+  await vault.selectStaffMember(pharm.id);
+  await vault.appendEvent('case.upsert', 'case-doc1', {
+    case: {
+      id: 'case-doc1',
+      caseCode: 'PS-DOC-0001',
+      status: 'new',
+      urgency: 'non-urgent',
+      approach: 'counter',
+      form: {
+        identity: {
+          firstName: 'Claire',
+          lastName: 'TestDoc',
+          dob: '1980-01-01',
+          ramq: 'TEST80010112',
+          phone: '514-555-0123',
+        },
+        answers: { reason: 'Ajustement ramipril / bilan', medications: 'Ramipril 5 mg' },
+      },
+      clinical: {},
+      notes: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    },
+  });
+  const fuCreate = await vault.dispatch('pharmacy-followup-create-by-case', {
+    id: 'case-doc1',
+    firstDueOn: '2027-01-15',
+    urgency: 'non-urgent',
+    actType: 'suivi-clinique',
+    note: 'Contrôle tension',
+  });
+  assert.equal(fuCreate.ok, true);
+  const fuId = fuCreate.followUps[0].id;
+  const fuList = (await vault.dispatch('pharmacy-followups', {})).followUps;
+  const session = createVaultPrivacySession({
+    cases: [...vault.cases.values()],
+    followUps: fuList,
+    todayIso: '2026-12-30',
+  });
+
+  const sysPrompt = buildAssistantSystemPrompt(session, { language: 'fr' });
+  assert.match(sysPrompt, /clinical_doc\.draft_doctor/);
+  assert.match(sysPrompt, /clinical_doc\.draft_lab/);
+  assert.match(sysPrompt, /CREAT/);
+  assert.match(sysPrompt, /HBA1C/);
+  for (const forbidden of ['Chantal', 'Claire', 'TestDoc', 'TEST80010112', '514-555-0123']) {
+    assert.equal(sysPrompt.includes(forbidden), false, `system prompt leaked ${forbidden}`);
+  }
+
+  const modelOutput = [
+    '```pharmasoins-actions',
+    JSON.stringify({
+      summary: 'Préparer avis médecin et requêtes labo',
+      actions: [
+        {
+          type: 'clinical_doc.draft_doctor',
+          caseAlias: 'CASE-1',
+          noticeType: 'adjustment',
+          prescriberName: 'Dre Exemple',
+          prescriberFax: '514-555-0198',
+          subject: 'Ajustement — Ramipril 5 mg',
+          body: 'Pour [P-01], ajustement de ramipril à 10 mg avec contrôle rénal.',
+          includeFollowUp: true,
+          nextDueOn: '2027-01-15',
+        },
+        {
+          type: 'clinical_doc.draft_lab',
+          followupAlias: 'FU-1',
+          testIds: ['creat', 'BOGUS_TEST', 'IONO', 'CREAT', 'HBA1C'],
+          otherText: 'Vitamine D',
+          urgency: 'urgent',
+          fasting: true,
+          clinicalIndication: 'Contrôle rénal pour [P-01]',
+          copyPrescriber: true,
+          copyPrescriberFax: '514-555-0198',
+        },
+        {
+          type: 'clinical_doc.draft_lab',
+          caseAlias: 'CASE-1',
+          testIds: ['NOT_A_TEST', 'cbc'],
+        },
+        {
+          type: 'clinical_doc.draft_doctor',
+          caseAlias: 'CASE-1',
+          noticeType: 'invented',
+          body: 'Texte',
+        },
+        {
+          type: 'clinical_doc.draft_doctor',
+          noticeType: 'reference',
+          subject: 'Référence médicale',
+          body: 'Référence pour évaluation de [P-01].',
+          includeFollowUp: false,
+        },
+      ],
+    }),
+    '```',
+  ].join('\n');
+
+  const { plan, rejected } = parseAndValidateActionPlan(modelOutput, session, { language: 'fr' });
+  assert.equal(rejected.length, 2, 'unknown lab IDs and invented notice types must be rejected');
+  assert.equal(plan.actions.length, 3);
+
+  const doctorAct = plan.actions[0];
+  assert.equal(doctorAct.type, 'clinical_doc.draft_doctor');
+  assert.equal(doctorAct.payload.doc.payload.noticeType, 'ajustement');
+  assert.match(doctorAct.payload.doc.payload.body, /Claire TestDoc/);
+  assert.equal(doctorAct.payload.doc.payload.body.includes('[P-01]'), false);
+  assert.equal(doctorAct.payload.doc.payload.includeFollowUp, true);
+  assert.equal(doctorAct.payload.doc.payload.nextDueOn, '2027-01-15');
+  assert.equal(doctorAct.payload.context.patientName, 'Claire TestDoc');
+  assert.equal(doctorAct.payload.context.patientDob, '1980-01-01');
+  assert.equal(doctorAct.payload.context.caseId, 'case-doc1');
+
+  const labAct = plan.actions[1];
+  assert.equal(labAct.type, 'clinical_doc.draft_lab');
+  assert.deepEqual(labAct.payload.doc.payload.selectedIds, ['CREAT', 'IONO', 'HBA1C']);
+  assert.equal(labAct.payload.doc.payload.otherText, 'Vitamine D');
+  assert.equal(labAct.payload.doc.payload.urgency, 'urgent');
+  assert.equal(labAct.payload.doc.payload.fasting, true);
+  assert.match(labAct.payload.doc.payload.clinicalIndication, /Claire TestDoc/);
+  assert.equal(labAct.payload.doc.payload.copyPrescriber, true);
+  assert.equal(labAct.payload.context.followupId, fuId);
+  assert.equal(labAct.payload.context.source, 'followup');
+
+  const standaloneAct = plan.actions[2];
+  assert.equal(standaloneAct.type, 'clinical_doc.draft_doctor');
+  assert.equal(standaloneAct.payload.targetKind, '');
+  assert.equal(standaloneAct.payload.context.source, 'tools');
+  assert.equal(standaloneAct.payload.context.patientName, 'Claire TestDoc');
+  assert.match(standaloneAct.payload.doc.payload.body, /Claire TestDoc/);
+
+  const exec = await executeApprovedActions(plan.actions, {
+    api: (action, payload) => vault.dispatch(action, payload),
+    activeActor: { name: 'Dre Sophie Gagnon', role: 'pharmacist' },
+  });
+  assert.equal(exec.appliedCount, 3);
+  assert.equal(exec.failedCount, 0);
+  assert.ok(exec.touchedPanels.includes('cases'));
+  assert.ok(exec.touchedPanels.includes('schedule'));
+
+  const caseDocs = vault.cases.get('case-doc1').clinical.attachedDocs;
+  assert.equal(caseDocs.length, 1);
+  assert.equal(caseDocs[0].kind, 'doctor');
+  assert.equal(caseDocs[0].payload.noticeType, 'ajustement');
+  assert.match(caseDocs[0].payload.body, /Claire TestDoc/);
+  assert.equal(caseDocs[0].createdBy, 'Dre Sophie Gagnon');
+
+  const fuDocs = vault.followUps.get(fuId).attachedDocs;
+  assert.equal(fuDocs.length, 1);
+  assert.equal(fuDocs[0].kind, 'lab');
+  assert.deepEqual(fuDocs[0].payload.selectedIds, ['CREAT', 'IONO', 'HBA1C']);
+  assert.equal(fuDocs[0].payload.otherText, 'Vitamine D');
+  assert.equal(fuDocs[0].payload.urgency, 'urgent');
+  assert.equal(fuDocs[0].payload.fasting, true);
+  assert.match(fuDocs[0].payload.clinicalIndication, /Claire TestDoc/);
+  assert.equal(fuDocs[0].payload.copyPrescriber, true);
+
+  const doctorOpen = exec.results.find((r) => r.openClinicalDoc?.context?.caseId === 'case-doc1' && r.openClinicalDoc?.tab === 'doctor');
+  assert.ok(doctorOpen);
+  assert.ok(doctorOpen.openClinicalDoc.existingDoc.id);
+  assert.equal(doctorOpen.openClinicalDoc.context.source, 'consultation');
+  assert.equal(doctorOpen.openClinicalDoc.existingDoc.payload.subject, 'Ajustement — Ramipril 5 mg');
+
+  const labOpen = exec.results.find((r) => r.openClinicalDoc?.tab === 'lab');
+  assert.ok(labOpen);
+  assert.ok(labOpen.openClinicalDoc.existingDoc.id);
+  assert.equal(labOpen.openClinicalDoc.context.followupId, fuId);
+  assert.deepEqual(labOpen.openClinicalDoc.existingDoc.payload.selectedIds, ['CREAT', 'IONO', 'HBA1C']);
+
+  const standaloneOpen = exec.results.find((r) => r.openClinicalDoc?.context?.source === 'tools');
+  assert.ok(standaloneOpen);
+  assert.equal(standaloneOpen.openClinicalDoc.tab, 'doctor');
+  assert.equal(standaloneOpen.openClinicalDoc.existingDoc.id, undefined);
+  assert.match(standaloneOpen.openClinicalDoc.existingDoc.payload.body, /Claire TestDoc/);
+
+  // Offline deterministic fallback stages parsable starter drafts for both clinical document kinds.
+  const offlineDoctor = buildOfflineAssistantReply('Prépare un avis médecin', session, { language: 'fr' });
+  const offlineDoctorPlan = parseAndValidateActionPlan(offlineDoctor.text, session, { language: 'fr' });
+  assert.equal(offlineDoctorPlan.plan?.actions?.length, 1);
+  assert.equal(offlineDoctorPlan.plan.actions[0].type, 'clinical_doc.draft_doctor');
+  assert.ok(offlineDoctorPlan.plan.actions[0].payload.doc.payload.body.length > 0);
+
+  const offlineLab = buildOfflineAssistantReply('Prépare une requête d’analyse de sang : créatinine et HbA1c', session, { language: 'fr' });
+  const offlineLabPlan = parseAndValidateActionPlan(offlineLab.text, session, { language: 'fr' });
+  assert.equal(offlineLabPlan.plan?.actions?.length, 1);
+  assert.equal(offlineLabPlan.plan.actions[0].type, 'clinical_doc.draft_lab');
+  assert.deepEqual(offlineLabPlan.plan.actions[0].payload.doc.payload.selectedIds, ['CREAT', 'HBA1C']);
 });
 
 test('resolveAssistantAutoRoute deterministically selects all 4 Auto tiers without network access', () => {

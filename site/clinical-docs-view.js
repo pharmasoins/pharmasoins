@@ -1,7 +1,8 @@
-// Unified Clinical Outbound Documents modal for Pharmasoins (/tableau):
+// Unified Clinical Outbound Documents workspace for Pharmasoins (/tableau):
 // - Tab 1: Avis / Communication au prescripteur (fax-ready 1-page PDF + plain text)
 // - Tab 2: Requête d'analyses de laboratoire (hospital-style OPTiLAB 1-page PDF + deterministic & optional AI auto-populate)
 // - Tab 3: Plan d'action patient (Consultations & Suivis — printable 1-page PDF + plain-language text)
+// Mounted either inside #clinical-docs-dialog or inline in Autres outils (Avis médecin / Analyse de sang).
 // Strictly DOM-safe (createElement/textContent only, zero innerHTML, zero inline styles).
 
 import {
@@ -28,6 +29,20 @@ function el(tag, className = '', text = '') {
   if (className) node.className = className;
   if (text !== undefined && text !== null && text !== '') node.textContent = String(text);
   return node;
+}
+
+function setBilingual(node, fr, enStr) {
+  if (!node) return node;
+  node.dataset.fr = fr;
+  node.dataset.en = enStr;
+  node.textContent = isEn() ? enStr : fr;
+  return node;
+}
+
+function truncateText(value, max = 500) {
+  const clean = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
 }
 
 function openClinicalPrintHost(kind, contentNodes) {
@@ -93,12 +108,41 @@ function stripUnverifiedTraceMarkers(text) {
     .trim();
 }
 
-export function mountClinicalDocsModal(dialogEl, options = {}) {
-  if (!dialogEl) return null;
+function normalizeLinkRecords(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const pick = (list, kind) => (Array.isArray(list) ? list : [])
+    .filter((item) => item && typeof item === 'object' && item.id)
+    .map((item) => ({
+      ...item,
+      kind: item.kind || kind,
+      id: String(item.id),
+      label: String(item.label || ''),
+      meta: String(item.meta || ''),
+      searchText: String(item.searchText || ''),
+    }));
+  return {
+    consultations: pick(src.consultations, 'consultation'),
+    followups: pick(src.followups, 'followup'),
+    patients: pick(src.patients, 'patient'),
+  };
+}
 
-  let activeTab = 'doctor';
-  let singleMode = true; // 'doctor' | 'lab' | 'patient'
+function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
+  const prefix = config.prefix || 'cdoc';
+  const inline = Boolean(config.inline);
+  const inlineKind = inline ? (config.kind === 'lab' ? 'lab' : 'doctor') : null;
+  const tabs = Array.isArray(config.tabs) && config.tabs.length ? config.tabs : ['doctor', 'lab', 'patient'];
+
+  let activeTab = tabs[0];
+  let singleMode = true;
   let currentCtx = {};
+  let linkedTarget = null;
+  let existingDoc = null;
+  let pendingAttach = false;
+  let linkPickerOpen = false;
+  let linkSearch = '';
+  let linkRecords = { consultations: [], followups: [], patients: [] };
+  let selectedPatientKey = '';
   let docState = null;
   let labState = null;
   let planState = null;
@@ -107,7 +151,17 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
   let aiBusy = false;
   let docBodyEdited = false;
 
-  const q = (id) => dialogEl.querySelector(`#${id}`);
+  let attachBar = null;
+  let attachBtn = null;
+  let attachStatus = null;
+  let linkedTargetPill = null;
+  let linkTrigger = null;
+  let linkPicker = null;
+  let linkSearchInput = null;
+  let linkListEl = null;
+
+  const q = (key) => rootEl.querySelector(`[data-cdoc-field="${key}"]`);
+  const fieldId = (key) => `${prefix}-${String(key).replace(/^cdoc-/, '')}`;
 
   function todayIso() {
     return new Date().toISOString().slice(0, 10);
@@ -128,76 +182,148 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     if (node) node.textContent = msg || '';
   }
 
-  function buildDialogDom() {
-    dialogEl.replaceChildren();
+  function setAttachStatus(msg, isError = false) {
+    if (!attachStatus) return;
+    attachStatus.textContent = msg || '';
+    attachStatus.classList.toggle('is-error', Boolean(isError));
+    attachStatus.classList.toggle('is-ok', !isError && /^✓/.test(String(msg || '')));
+  }
 
-    const head = el('div', 'dashboard-topbar cdoc-head');
-    const titleWrap = el('div', 'cdoc-title-wrap');
-    const title = el('h2', '', 'Documents cliniques');
-    title.id = 'cdoc-title';
-    const ctxPill = el('span', 'small muted cdoc-ctx-pill', '');
-    ctxPill.id = 'cdoc-ctx-pill';
-    titleWrap.append(title, ctxPill);
-    const closeBtn = el('button', 'secondary', '×');
-    closeBtn.type = 'button';
-    closeBtn.id = 'cdoc-close';
-    closeBtn.setAttribute('aria-label', 'Fermer');
-    head.append(titleWrap, closeBtn);
+  function mkInput(key, labelFr, placeholder = '', maxLength = 120, labelEn = '') {
+    const wrap = el('label', 'field cdoc-compact-field');
+    const lbl = el('span', '', labelFr);
+    if (labelEn) { lbl.dataset.fr = labelFr; lbl.dataset.en = labelEn; }
+    wrap.append(lbl);
+    const inp = el('input', '');
+    inp.type = 'text';
+    inp.id = fieldId(key);
+    inp.dataset.cdocField = key;
+    inp.maxLength = maxLength;
+    inp.autocomplete = 'off';
+    if (placeholder) inp.placeholder = placeholder;
+    wrap.append(inp);
+    return wrap;
+  }
 
-    const tabsRow = el('div', 'cdoc-tabs');
-    tabsRow.id = 'cdoc-tabs';
-    tabsRow.setAttribute('role', 'tablist');
-    for (const [id, fr, enStr] of [
-      ['doctor', 'Avis médecin', 'Doctor notice'],
-      ['lab', 'Analyses labo', 'Lab requisition'],
-      ['patient', 'Plan patient', 'Patient plan'],
-    ]) {
-      const btn = el('button', 'cdoc-tab-btn', fr);
-      btn.type = 'button';
-      btn.id = `cdoc-tab-${id}`;
-      btn.dataset.cdocTab = id;
-      btn.dataset.labelFr = fr;
-      btn.dataset.labelEn = enStr;
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(id === activeTab));
-      tabsRow.append(btn);
+  function mkCheck(key, labelFr, labelEn = '', checked = false) {
+    const lbl = el('label', 'inline-check small');
+    const cb = el('input', '');
+    cb.type = 'checkbox';
+    cb.id = fieldId(key);
+    cb.dataset.cdocField = key;
+    cb.checked = Boolean(checked);
+    const txt = el('span', '', labelFr);
+    if (labelEn) { txt.dataset.fr = labelFr; txt.dataset.en = labelEn; }
+    lbl.append(cb, txt);
+    return lbl;
+  }
+
+  function mkTa(key, labelFr, rows = 3, labelEn = '') {
+    const wrap = el('label', 'field cdoc-compact-field');
+    const lbl = el('span', '', labelFr);
+    if (labelEn) { lbl.dataset.fr = labelFr; lbl.dataset.en = labelEn; }
+    wrap.append(lbl);
+    const ta = el('textarea', '');
+    ta.id = fieldId(key);
+    ta.dataset.cdocField = key;
+    ta.rows = rows;
+    wrap.append(ta);
+    return wrap;
+  }
+
+  function mkButton(key, className, fr, enStr = '') {
+    const btn = el('button', className, fr);
+    btn.type = 'button';
+    btn.id = fieldId(key);
+    btn.dataset.cdocField = key;
+    if (enStr) { btn.dataset.fr = fr; btn.dataset.en = enStr; }
+    return btn;
+  }
+
+  function buildAttachBar() {
+    const bar = el('div', 'cdoc-attach-bar');
+    bar.dataset.cdocField = 'cdoc-attach-bar';
+    const targetArea = el('div', 'cdoc-attach-target-area');
+    if (inline) {
+      linkTrigger = el('button', 'secondary compact-btn cdoc-link-trigger');
+      linkTrigger.type = 'button';
+      linkTrigger.id = fieldId('cdoc-link-trigger');
+      linkTrigger.dataset.cdocField = 'cdoc-link-trigger';
+      setBilingual(linkTrigger, 'Lier à un patient / dossier', 'Link to patient / record');
+      linkTrigger.setAttribute('aria-expanded', 'false');
+      linkTrigger.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (linkPickerOpen) closeLinkPicker();
+        else void openLinkPicker();
+      });
+      targetArea.append(linkTrigger);
+
+      linkPicker = el('div', 'cdoc-link-picker');
+      linkPicker.id = fieldId('cdoc-link-picker');
+      linkPicker.dataset.cdocField = 'cdoc-link-picker';
+      linkPicker.hidden = true;
+      const head = el('div', 'cdoc-link-picker-head');
+      linkSearchInput = el('input', 'cdoc-link-search');
+      linkSearchInput.type = 'search';
+      linkSearchInput.id = fieldId('cdoc-link-search');
+      linkSearchInput.dataset.cdocField = 'cdoc-link-search';
+      linkSearchInput.placeholder = isEn() ? 'Filter patients, consultations, follow-ups…' : 'Filtrer patients, consultations, suivis…';
+      linkSearchInput.setAttribute('aria-label', linkSearchInput.placeholder);
+      linkSearchInput.addEventListener('input', () => {
+        linkSearch = linkSearchInput.value;
+        renderLinkPickerList();
+      });
+      linkSearchInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          closeLinkPicker();
+        }
+      });
+      const pickerClose = el('button', 'ghost compact-btn cdoc-link-picker-close', '×');
+      pickerClose.type = 'button';
+      pickerClose.setAttribute('aria-label', isEn() ? 'Close' : 'Fermer');
+      pickerClose.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        closeLinkPicker();
+      });
+      head.append(linkSearchInput, pickerClose);
+      linkListEl = el('div', 'cdoc-link-list');
+      linkListEl.id = fieldId('cdoc-link-list');
+      linkListEl.dataset.cdocField = 'cdoc-link-list';
+      linkListEl.setAttribute('role', 'listbox');
+      linkPicker.append(head, linkListEl);
+      targetArea.append(linkPicker);
     }
+    linkedTargetPill = el('span', 'cdoc-linked-pill');
+    linkedTargetPill.id = fieldId('cdoc-linked-target');
+    linkedTargetPill.dataset.cdocField = 'cdoc-linked-target';
+    linkedTargetPill.hidden = true;
+    targetArea.append(linkedTargetPill);
 
-    // Compact collapsible local identity / pharmacist bar (auto-filled, editable in 1 click)
-    const idDetails = el('details', 'cdoc-id-details');
-    idDetails.id = 'cdoc-id-details';
-    const idSummary = el('summary', 'small cdoc-id-summary', 'Patient et pharmacien');
-    idSummary.id = 'cdoc-id-summary';
-    const idGrid = el('div', 'cdoc-id-grid');
-    const mkInput = (id, labelFr, placeholder = '', maxLength = 120, labelEn = '') => {
-      const wrap = el('label', 'field cdoc-compact-field');
-      const lbl = el('span', '', labelFr);
-      if (labelEn) { lbl.dataset.fr = labelFr; lbl.dataset.en = labelEn; }
-      wrap.append(lbl);
-      const inp = el('input', '');
-      inp.type = 'text';
-      inp.id = id;
-      inp.maxLength = maxLength;
-      inp.autocomplete = 'off';
-      if (placeholder) inp.placeholder = placeholder;
-      wrap.append(inp);
-      return wrap;
-    };
-    idGrid.append(
-      mkInput('cdoc-pat-name', 'Patient', 'Nom complet', 120, 'Patient'),
-      mkInput('cdoc-pat-dob', 'DDN', 'AAAA-MM-JJ', 20, 'DOB'),
-      mkInput('cdoc-pat-ramq', 'NAM / RAMQ', 'ABCD 1234 5678', 24, 'RAMQ #'),
-      mkInput('cdoc-pat-phone', 'Téléphone', '514-555-0199', 32, 'Phone'),
-      mkInput('cdoc-pharm-name', 'Pharmacien(ne)', 'Nom du pharmacien', 120, 'Pharmacist'),
-      mkInput('cdoc-pharm-license', 'Permis OPQ #', 'ex. 212345', 24, 'License #'),
-    );
-    idDetails.append(idSummary, idGrid);
+    attachBtn = el('button', 'primary compact-btn cdoc-attach-btn', 'Joindre au dossier');
+    attachBtn.type = 'button';
+    attachBtn.id = fieldId('cdoc-attach-btn');
+    attachBtn.dataset.cdocField = 'cdoc-attach-btn';
+    attachBtn.addEventListener('click', () => { void handleAttachClick(); });
 
-    // --- PANE 1: DOCTOR COMMUNICATION ---
+    attachStatus = el('span', 'small cdoc-attach-status');
+    attachStatus.id = fieldId('cdoc-attach-status');
+    attachStatus.dataset.cdocField = 'cdoc-attach-status';
+    attachStatus.setAttribute('role', 'status');
+    attachStatus.setAttribute('aria-live', 'polite');
+
+    bar.append(targetArea, attachBtn, attachStatus);
+    return bar;
+  }
+
+  function buildDoctorPane() {
     const paneDoc = el('div', 'cdoc-pane');
-    paneDoc.id = 'cdoc-pane-doctor';
+    paneDoc.dataset.cdocField = 'cdoc-pane-doctor';
+    paneDoc.id = fieldId('cdoc-pane-doctor');
+
     const typeChips = el('div', 'cdoc-type-chips');
-    typeChips.id = 'cdoc-doc-types';
+    typeChips.id = fieldId('cdoc-doc-types');
+    typeChips.dataset.cdocField = 'cdoc-doc-types';
     typeChips.setAttribute('role', 'radiogroup');
     for (const t of DOCTOR_NOTICE_TYPES) {
       const c = el('button', 'chip', t.labelFr);
@@ -219,95 +345,77 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     docBodyLbl.dataset.en = 'Clinical assessment / Recommendation';
     docBodyWrap.append(docBodyLbl);
     const docBody = el('textarea', '');
-    docBody.id = 'cdoc-md-body';
+    docBody.id = fieldId('cdoc-md-body');
+    docBody.dataset.cdocField = 'cdoc-md-body';
     docBody.rows = 5;
     docBodyWrap.append(docBody);
     const docFu = mkInput('cdoc-md-followup', 'Suivi prévu', 'ex. Contrôle TA dans 14 j', 240, 'Planned follow-up');
 
     const docChecksRow = el('div', 'cdoc-checks-row');
-    const replyCheckLbl = el('label', 'inline-check small');
-    const replyCheck = el('input', '');
-    replyCheck.type = 'checkbox';
-    replyCheck.id = 'cdoc-md-reply-box';
-    replyCheckLbl.append(replyCheck, el('span', '', 'Bloc réponse médecin'));
-    const art265Lbl = el('label', 'inline-check small');
-    const art265Check = el('input', '');
-    art265Check.type = 'checkbox';
-    art265Check.id = 'cdoc-md-log-art265';
-    art265Check.checked = true;
-    art265Lbl.append(art265Check, el('span', '', 'Consigner au registre'));
-    docChecksRow.append(replyCheckLbl, art265Lbl);
+    docChecksRow.append(
+      mkCheck('cdoc-md-reply-box', 'Bloc réponse médecin', 'Prescriber reply box'),
+      mkCheck('cdoc-md-log-art265', 'Consigner au registre', 'Log to communications register', true),
+    );
 
     const docActions = el('div', 'actions cdoc-actions');
-    const docPrintBtn = el('button', 'primary', 'Imprimer / PDF');
-    docPrintBtn.type = 'button';
-    docPrintBtn.id = 'cdoc-md-print';
-    const docCopyBtn = el('button', 'secondary', 'Copier texte');
-    docCopyBtn.type = 'button';
-    docCopyBtn.id = 'cdoc-md-copy';
-    const docAiBtn = el('button', 'ghost', 'Affiner (IA)');
-    docAiBtn.type = 'button';
-    docAiBtn.id = 'cdoc-md-ai';
-    const docAgendaBtn = el('button', 'secondary compact-btn', '+ Agenda');
-    docAgendaBtn.type = 'button';
-    docAgendaBtn.id = 'cdoc-md-agenda';
-    const docChatBtn = el('button', 'ghost compact-btn', 'Clavardage');
-    docChatBtn.type = 'button';
-    docChatBtn.id = 'cdoc-md-chat';
+    const docPrintBtn = mkButton('cdoc-md-print', 'primary', 'Imprimer / PDF', 'Print / PDF');
+    const docCopyBtn = mkButton('cdoc-md-copy', 'secondary', 'Copier texte', 'Copy text');
+    const docAiBtn = mkButton('cdoc-md-ai', 'ghost', 'Affiner (IA)', 'Refine (AI)');
+    const docAgendaBtn = mkButton('cdoc-md-agenda', 'secondary compact-btn', '+ Agenda', '+ Agenda');
+    const docChatBtn = mkButton('cdoc-md-chat', 'ghost compact-btn', 'Clavardage', 'Team chat');
     docActions.append(docPrintBtn, docCopyBtn, docAiBtn, docAgendaBtn, docChatBtn);
 
     paneDoc.append(typeChips, docPrescriberGrid, docSubj, docBodyWrap, docFu, docChecksRow, docActions);
+    return paneDoc;
+  }
 
-    // --- PANE 2: LAB REQUISITION (HOSPITAL-STYLE) ---
+  function buildLabPane() {
     const paneLab = el('div', 'cdoc-pane');
-    paneLab.id = 'cdoc-pane-lab';
+    paneLab.dataset.cdocField = 'cdoc-pane-lab';
+    paneLab.id = fieldId('cdoc-pane-lab');
     paneLab.hidden = true;
 
     const labTopBar = el('div', 'cdoc-lab-topbar');
     const labPanelsWrap = el('div', 'cdoc-lab-panels');
-    labPanelsWrap.id = 'cdoc-lab-panels';
+    labPanelsWrap.id = fieldId('cdoc-lab-panels');
+    labPanelsWrap.dataset.cdocField = 'cdoc-lab-panels';
     for (const panel of LAB_QUICK_PANELS) {
       const pBtn = el('button', 'chip cdoc-panel-chip', panel.labelFr);
       pBtn.type = 'button';
       pBtn.dataset.labPanel = panel.id;
+      pBtn.dataset.labelFr = panel.labelFr;
+      pBtn.dataset.labelEn = panel.labelEn;
       labPanelsWrap.append(pBtn);
     }
     const labToolsRow = el('div', 'cdoc-lab-tools');
     const labCountPill = el('span', 'cdoc-lab-count-pill', '0 analyse');
-    labCountPill.id = 'cdoc-lab-count';
-    const labAiBtn = el('button', 'secondary compact-btn', 'Suggérer (IA)');
-    labAiBtn.type = 'button';
-    labAiBtn.id = 'cdoc-lab-ai';
-    const labClearBtn = el('button', 'ghost compact-btn', 'Effacer');
-    labClearBtn.type = 'button';
-    labClearBtn.id = 'cdoc-lab-clear';
+    labCountPill.id = fieldId('cdoc-lab-count');
+    labCountPill.dataset.cdocField = 'cdoc-lab-count';
+    const labAiBtn = mkButton('cdoc-lab-ai', 'secondary compact-btn', 'Suggérer (IA)', 'Suggest (AI)');
+    const labClearBtn = mkButton('cdoc-lab-clear', 'ghost compact-btn', 'Effacer', 'Clear');
     labToolsRow.append(labCountPill, labAiBtn, labClearBtn);
     labTopBar.append(labPanelsWrap, labToolsRow);
 
     const labMetaRow = el('div', 'cdoc-lab-meta-row');
-    const mkFlag = (id, labelFr) => {
-      const l = el('label', 'inline-check small');
-      const cb = el('input', '');
-      cb.type = 'checkbox';
-      cb.id = id;
-      l.append(cb, el('span', '', labelFr));
-      return l;
-    };
     const labFlags = el('div', 'cdoc-lab-flags');
     labFlags.append(
-      mkFlag('cdoc-lab-fasting', 'À jeun (8–12 h)'),
-      mkFlag('cdoc-lab-trough', 'Creux / avant dose'),
-      mkFlag('cdoc-lab-urgent', 'Urgent'),
+      mkCheck('cdoc-lab-fasting', 'À jeun (8–12 h)', 'Fasting (8–12 h)'),
+      mkCheck('cdoc-lab-trough', 'Creux / avant dose', 'Trough / pre-dose'),
+      mkCheck('cdoc-lab-urgent', 'Urgent', 'Urgent'),
     );
-    const labDateIn = mkInput('cdoc-lab-date', 'Date / délai', 'ex. Dans 14 j ou AAAA-MM-JJ', 40);
-    const labIndIn = mkInput('cdoc-lab-indication', 'Renseignements cliniques / Médicaments', 'Indication concise…', 260);
+    const labDateIn = mkInput('cdoc-lab-date', 'Date / délai', 'ex. Dans 14 j ou AAAA-MM-JJ', 40, 'Date / timing');
+    const labIndIn = mkInput('cdoc-lab-indication', 'Renseignements cliniques / Médicaments', 'Indication concise…', 260, 'Clinical info / Medications');
     labMetaRow.append(labFlags, labDateIn, labIndIn);
 
     const labGrid = el('div', 'cdoc-lab-grid');
-    labGrid.id = 'cdoc-lab-grid';
+    labGrid.id = fieldId('cdoc-lab-grid');
+    labGrid.dataset.cdocField = 'cdoc-lab-grid';
     for (const dept of LAB_DEPARTMENTS) {
       const box = el('fieldset', 'cdoc-lab-dept');
-      box.append(el('legend', '', dept.labelFr));
+      const legend = el('legend', '', dept.labelFr);
+      legend.dataset.fr = dept.labelFr;
+      legend.dataset.en = dept.labelEn;
+      box.append(legend);
       const deptTests = LAB_TESTS.filter((t) => t.dept === dept.id);
       for (const test of deptTests) {
         const lbl = el('label', 'cdoc-lab-check');
@@ -316,6 +424,8 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
         cb.value = test.id;
         cb.dataset.labTestId = test.id;
         const nameSpan = el('span', 'cdoc-lab-test-name', test.labelFr);
+        nameSpan.dataset.fr = test.labelFr;
+        nameSpan.dataset.en = test.labelEn;
         const codeSpan = el('code', 'cdoc-lab-code', test.code);
         lbl.append(cb, nameSpan, codeSpan);
         box.append(lbl);
@@ -323,98 +433,194 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
       labGrid.append(box);
     }
 
-    const labOtherIn = mkInput('cdoc-lab-other', 'Autres analyses / Précisions de prélèvement', 'ex. Vitamine D, PSA, site anatomique…', 220);
+    const labOtherIn = mkInput('cdoc-lab-other', 'Autres analyses / Précisions de prélèvement', 'ex. Vitamine D, PSA, site anatomique…', 220, 'Other tests / Specimen notes');
 
     const labActions = el('div', 'actions cdoc-actions');
-    const labPrintBtn = el('button', 'primary', 'Imprimer / PDF');
-    labPrintBtn.type = 'button';
-    labPrintBtn.id = 'cdoc-lab-print';
-    const labCopyBtn = el('button', 'secondary', 'Copier la liste');
-    labCopyBtn.type = 'button';
-    labCopyBtn.id = 'cdoc-lab-copy';
-    const labAgendaBtn = el('button', 'secondary compact-btn', '+ Agenda');
-    labAgendaBtn.type = 'button';
-    labAgendaBtn.id = 'cdoc-lab-agenda';
-    const labChatBtn = el('button', 'ghost compact-btn', 'Clavardage');
-    labChatBtn.type = 'button';
-    labChatBtn.id = 'cdoc-lab-chat';
+    const labPrintBtn = mkButton('cdoc-lab-print', 'primary', 'Imprimer / PDF', 'Print / PDF');
+    const labCopyBtn = mkButton('cdoc-lab-copy', 'secondary', 'Copier la liste', 'Copy list');
+    const labAgendaBtn = mkButton('cdoc-lab-agenda', 'secondary compact-btn', '+ Agenda', '+ Agenda');
+    const labChatBtn = mkButton('cdoc-lab-chat', 'ghost compact-btn', 'Clavardage', 'Team chat');
     labActions.append(labPrintBtn, labCopyBtn, labAgendaBtn, labChatBtn);
 
     paneLab.append(labTopBar, labMetaRow, labGrid, labOtherIn, labActions);
+    return paneLab;
+  }
 
-    // --- PANE 3: PATIENT ACTION PLAN ---
+  function buildPatientPane() {
     const panePat = el('div', 'cdoc-pane');
-    panePat.id = 'cdoc-pane-patient';
+    panePat.dataset.cdocField = 'cdoc-pane-patient';
+    panePat.id = fieldId('cdoc-pane-patient');
     panePat.hidden = true;
 
-    const mkTa = (id, labelFr, rows = 3, _max = 0, labelEn = '') => {
-      const wrap = el('label', 'field cdoc-compact-field');
-      const lbl = el('span', '', labelFr);
-      if (labelEn) { lbl.dataset.fr = labelFr; lbl.dataset.en = labelEn; }
-      wrap.append(lbl);
-      const ta = el('textarea', '');
-      ta.id = id;
-      ta.rows = rows;
-      wrap.append(ta);
-      return wrap;
-    };
     const patTitleIn = mkInput('cdoc-plan-title', 'Sujet', 'ex. Traitement infection urinaire / Suivi pression', 140, 'Topic');
-    const patSummaryTa = mkTa('cdoc-plan-summary', '1. Votre plan aujourd’hui', 3, 1200, '1. Your plan today');
-    const patHowTa = mkTa('cdoc-plan-how', '2. Comment suivre votre traitement', 2, 700, '2. How to follow your treatment');
-    const patExpectTa = mkTa('cdoc-plan-expect', '3. À quoi vous attendre', 2, 500, '3. What to expect');
-    const patRedTa = mkTa('cdoc-plan-redflags', '4. Signaux d’alarme (911 / Info-Santé 811)', 2, 500, '4. Warning signs (911 / Info-Santé 811)');
+    const patSummaryTa = mkTa('cdoc-plan-summary', '1. Votre plan aujourd’hui', 3, '1. Your plan today');
+    const patHowTa = mkTa('cdoc-plan-how', '2. Comment suivre votre traitement', 2, '2. How to follow your treatment');
+    const patExpectTa = mkTa('cdoc-plan-expect', '3. À quoi vous attendre', 2, '3. What to expect');
+    const patRedTa = mkTa('cdoc-plan-redflags', '4. Signaux d’alarme (911 / Info-Santé 811)', 2, '4. Warning signs (911 / Info-Santé 811)');
     const patNextIn = mkInput('cdoc-plan-next', 'Prochain suivi', 'Date / consigne…', 240, 'Next follow-up');
 
     const patActions = el('div', 'actions cdoc-actions');
-    const patPrintBtn = el('button', 'primary', 'Imprimer / PDF');
-    patPrintBtn.type = 'button';
-    patPrintBtn.id = 'cdoc-plan-print';
-    const patCopyBtn = el('button', 'secondary', 'Copier texte simple');
-    patCopyBtn.type = 'button';
-    patCopyBtn.id = 'cdoc-plan-copy';
-    const patAiBtn = el('button', 'ghost', 'Simplifier (IA)');
-    patAiBtn.type = 'button';
-    patAiBtn.id = 'cdoc-plan-ai';
-    const patAgendaBtn = el('button', 'secondary compact-btn', '+ Agenda');
-    patAgendaBtn.type = 'button';
-    patAgendaBtn.id = 'cdoc-plan-agenda';
-    const patChatBtn = el('button', 'ghost compact-btn', 'Clavardage');
-    patChatBtn.type = 'button';
-    patChatBtn.id = 'cdoc-plan-chat';
+    const patPrintBtn = mkButton('cdoc-plan-print', 'primary', 'Imprimer / PDF', 'Print / PDF');
+    const patCopyBtn = mkButton('cdoc-plan-copy', 'secondary', 'Copier texte simple', 'Copy plain text');
+    const patAiBtn = mkButton('cdoc-plan-ai', 'ghost', 'Simplifier (IA)', 'Simplify (AI)');
+    const patAgendaBtn = mkButton('cdoc-plan-agenda', 'secondary compact-btn', '+ Agenda', '+ Agenda');
+    const patChatBtn = mkButton('cdoc-plan-chat', 'ghost compact-btn', 'Clavardage', 'Team chat');
     patActions.append(patPrintBtn, patCopyBtn, patAiBtn, patAgendaBtn, patChatBtn);
 
     panePat.append(patTitleIn, patSummaryTa, patHowTa, patExpectTa, patRedTa, patNextIn, patActions);
+    return panePat;
+  }
 
-    const unverifiedGate = el('div', 'cdoc-unverified-gate');
-    unverifiedGate.id = 'cdoc-unverified-gate';
-    unverifiedGate.setAttribute('role', 'alert');
-    unverifiedGate.hidden = true;
-    const unverifiedMsg = el('p', 'small cdoc-unverified-msg', '');
-    unverifiedMsg.id = 'cdoc-unverified-msg';
-    const unverifiedRow = el('div', 'cdoc-unverified-controls');
-    const unverifiedAckLbl = el('label', 'inline-check small');
-    const unverifiedAck = el('input', '');
-    unverifiedAck.type = 'checkbox';
-    unverifiedAck.id = 'cdoc-unverified-ack';
-    const unverifiedAckSpan = el('span', '', 'J’ai vérifié manuellement chaque référence non confirmée et j’approuve l’exportation.');
-    unverifiedAckSpan.id = 'cdoc-unverified-ack-label';
-    unverifiedAckLbl.append(unverifiedAck, unverifiedAckSpan);
-    const unverifiedCleanBtn = el('button', 'secondary compact-btn', 'Retirer les marqueurs');
-    unverifiedCleanBtn.type = 'button';
-    unverifiedCleanBtn.id = 'cdoc-unverified-clean';
-    unverifiedRow.append(unverifiedAckLbl, unverifiedCleanBtn);
-    unverifiedGate.append(unverifiedMsg, unverifiedRow);
+  function buildIdentityDetails() {
+    const idDetails = el('details', 'cdoc-id-details');
+    idDetails.id = fieldId('cdoc-id-details');
+    idDetails.dataset.cdocField = 'cdoc-id-details';
+    const idSummary = el('summary', 'small cdoc-id-summary', 'Patient et pharmacien');
+    idSummary.id = fieldId('cdoc-id-summary');
+    idSummary.dataset.cdocField = 'cdoc-id-summary';
+    idSummary.dataset.fr = 'Patient et pharmacien';
+    idSummary.dataset.en = 'Patient & pharmacist';
+    const idGrid = el('div', 'cdoc-id-grid');
+    idGrid.append(
+      mkInput('cdoc-pat-name', 'Patient', 'Nom complet', 120, 'Patient'),
+      mkInput('cdoc-pat-dob', 'DDN', 'AAAA-MM-JJ', 20, 'DOB'),
+      mkInput('cdoc-pat-ramq', 'NAM / RAMQ', 'ABCD 1234 5678', 24, 'RAMQ #'),
+      mkInput('cdoc-pat-phone', 'Téléphone', '514-555-0199', 32, 'Phone'),
+      mkInput('cdoc-pharm-name', 'Pharmacien(ne)', 'Nom du pharmacien', 120, 'Pharmacist'),
+      mkInput('cdoc-pharm-license', 'Permis OPQ #', 'ex. 212345', 24, 'License #'),
+    );
+    idDetails.append(idSummary, idGrid);
+    return idDetails;
+  }
 
+  function buildUnverifiedGate() {
+    const gate = el('div', 'cdoc-unverified-gate');
+    gate.id = fieldId('cdoc-unverified-gate');
+    gate.dataset.cdocField = 'cdoc-unverified-gate';
+    gate.setAttribute('role', 'alert');
+    gate.hidden = true;
+    const msg = el('p', 'small cdoc-unverified-msg', '');
+    msg.id = fieldId('cdoc-unverified-msg');
+    msg.dataset.cdocField = 'cdoc-unverified-msg';
+    const row = el('div', 'cdoc-unverified-controls');
+    const ackLbl = el('label', 'inline-check small');
+    const ack = el('input', '');
+    ack.type = 'checkbox';
+    ack.id = fieldId('cdoc-unverified-ack');
+    ack.dataset.cdocField = 'cdoc-unverified-ack';
+    const ackSpan = el('span', '', 'J’ai vérifié manuellement chaque référence non confirmée et j’approuve l’exportation.');
+    ackSpan.dataset.fr = 'J’ai vérifié manuellement chaque référence non confirmée et j’approuve l’exportation.';
+    ackSpan.dataset.en = 'I manually verified every unconfirmed reference and approve exporting this document.';
+    ackLbl.append(ack, ackSpan);
+    const cleanBtn = mkButton('cdoc-unverified-clean', 'secondary compact-btn', 'Retirer les marqueurs', 'Remove markers');
+    row.append(ackLbl, cleanBtn);
+    gate.append(msg, row);
+    return gate;
+  }
+
+  function buildDom() {
+    if (inline) {
+      rootEl.replaceChildren();
+      const shell = el('div', 'cdoc-inline cdoc-inline-' + inlineKind);
+      const head = el('div', 'cdoc-inline-head');
+      const title = el('h3', 'cdoc-inline-title');
+      title.dataset.cdocField = 'cdoc-inline-title';
+      const sub = el('p', 'small muted cdoc-inline-sub');
+      sub.dataset.cdocField = 'cdoc-inline-sub';
+      head.append(title, sub);
+      shell.append(head, buildAttachBar(), buildIdentityDetails());
+      shell.append(inlineKind === 'lab' ? buildLabPane() : buildDoctorPane());
+      shell.append(buildUnverifiedGate());
+      const statusBar = el('p', 'small status cdoc-status', '');
+      statusBar.id = fieldId('cdoc-status');
+      statusBar.dataset.cdocField = 'cdoc-status';
+      statusBar.setAttribute('role', 'status');
+      statusBar.setAttribute('aria-live', 'polite');
+      shell.append(statusBar);
+      rootEl.append(shell);
+      attachBar = q('cdoc-attach-bar');
+      bindEvents();
+      return;
+    }
+
+    rootEl.replaceChildren();
+
+    const head = el('div', 'dashboard-topbar cdoc-head');
+    const titleWrap = el('div', 'cdoc-title-wrap');
+    const title = el('h2', '', 'Documents cliniques');
+    title.id = fieldId('cdoc-title');
+    title.dataset.cdocField = 'cdoc-title';
+    const ctxPill = el('span', 'small muted cdoc-ctx-pill', '');
+    ctxPill.id = fieldId('cdoc-ctx-pill');
+    ctxPill.dataset.cdocField = 'cdoc-ctx-pill';
+    titleWrap.append(title, ctxPill);
+    const closeBtn = el('button', 'secondary', '×');
+    closeBtn.type = 'button';
+    closeBtn.id = fieldId('cdoc-close');
+    closeBtn.dataset.cdocField = 'cdoc-close';
+    closeBtn.setAttribute('aria-label', 'Fermer');
+    closeBtn.addEventListener('click', () => rootEl.close?.());
+    head.append(titleWrap, closeBtn);
+
+    const tabsRow = el('div', 'cdoc-tabs');
+    tabsRow.id = fieldId('cdoc-tabs');
+    tabsRow.dataset.cdocField = 'cdoc-tabs';
+    tabsRow.setAttribute('role', 'tablist');
+    for (const [id, fr, enStr] of [
+      ['doctor', 'Avis médecin', 'Doctor notice'],
+      ['lab', 'Analyses labo', 'Lab requisition'],
+      ['patient', 'Plan patient', 'Patient plan'],
+    ]) {
+      if (!tabs.includes(id)) continue;
+      const btn = el('button', 'cdoc-tab-btn', fr);
+      btn.type = 'button';
+      btn.id = fieldId(`cdoc-tab-${id}`);
+      btn.dataset.cdocTab = id;
+      btn.dataset.labelFr = fr;
+      btn.dataset.labelEn = enStr;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(id === activeTab));
+      tabsRow.append(btn);
+    }
+
+    attachBar = buildAttachBar();
+    const idDetails = buildIdentityDetails();
+    const paneDoc = tabs.includes('doctor') ? buildDoctorPane() : null;
+    const paneLab = tabs.includes('lab') ? buildLabPane() : null;
+    const panePat = tabs.includes('patient') ? buildPatientPane() : null;
+    const gate = buildUnverifiedGate();
     const statusBar = el('p', 'small status cdoc-status', '');
-    statusBar.id = 'cdoc-status';
+    statusBar.id = fieldId('cdoc-status');
+    statusBar.dataset.cdocField = 'cdoc-status';
     statusBar.setAttribute('role', 'status');
     statusBar.setAttribute('aria-live', 'polite');
 
-    dialogEl.append(head, tabsRow, idDetails, paneDoc, paneLab, panePat, unverifiedGate, statusBar);
+    const children = [head, tabsRow, attachBar, idDetails];
+    if (paneDoc) children.push(paneDoc);
+    if (paneLab) children.push(paneLab);
+    if (panePat) children.push(panePat);
+    children.push(gate, statusBar);
+    rootEl.append(...children);
     bindEvents();
   }
 
   function syncModalTitle() {
+    if (inline) {
+      const en = isEn();
+      const title = q('cdoc-inline-title');
+      const sub = q('cdoc-inline-sub');
+      if (title) title.textContent = inlineKind === 'lab'
+        ? (en ? 'Blood work / Lab req' : 'Analyse de sang / Labo')
+        : (en ? 'Doctor notice' : 'Avis médecin');
+      if (sub) sub.textContent = inlineKind === 'lab'
+        ? (en
+          ? 'Community pharmacy laboratory requisition (OPTiLAB) — attach it to a consultation or follow-up.'
+          : 'Requête d’analyses de laboratoire (OPTiLAB) — liez-la à une consultation ou à un suivi.')
+        : (en
+          ? 'Peer-to-peer physician notice — attach it to a consultation or follow-up.'
+          : 'Avis au prescripteur — liez-le à une consultation ou à un suivi.');
+      return;
+    }
     const en = isEn();
     const title = q('cdoc-title');
     if (!title) return;
@@ -430,51 +636,59 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     title.textContent = labels[activeTab] || (en ? 'Clinical Documents' : 'Documents cliniques');
   }
 
+  function syncCtxPill() {
+    const ctxPill = q('cdoc-ctx-pill');
+    if (!ctxPill) return;
+    const en = isEn();
+    const bits = [
+      patientMeta.name || (en ? 'Unnamed patient' : 'Patient non précisé'),
+      currentCtx.source === 'followup' ? (en ? 'Follow-up' : 'Suivi') : (en ? 'Consultation' : 'Consultation'),
+    ].filter(Boolean);
+    ctxPill.textContent = bits.join(' · ');
+  }
+
   function applyLang() {
     const en = isEn();
     syncModalTitle();
-    for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
-      btn.textContent = en ? btn.dataset.labelEn : btn.dataset.labelFr;
+    if (!inline) {
+      for (const btn of rootEl.querySelectorAll('.cdoc-tab-btn')) {
+        btn.textContent = en ? btn.dataset.labelEn : btn.dataset.labelFr;
+      }
     }
-    const idSum = q('cdoc-id-summary');
-    if (idSum) idSum.textContent = en ? 'Patient & pharmacist' : 'Patient et pharmacien';
-    for (const c of dialogEl.querySelectorAll('#cdoc-doc-types .chip')) {
-      const def = DOCTOR_NOTICE_TYPES.find((t) => t.id === c.dataset.noticeType);
-      if (def) c.textContent = en ? def.labelEn : def.labelFr;
-    }
-    for (const p of dialogEl.querySelectorAll('#cdoc-lab-panels .cdoc-panel-chip')) {
-      const def = LAB_QUICK_PANELS.find((x) => x.id === p.dataset.labPanel);
-      if (def) p.textContent = en ? def.labelEn : def.labelFr;
-    }
-    for (const span of dialogEl.querySelectorAll('[data-fr][data-en]')) {
+    for (const span of rootEl.querySelectorAll('[data-fr][data-en]')) {
       span.textContent = en ? span.dataset.en : span.dataset.fr;
     }
-    const mapText = (id, fr, enStr) => {
-      const n = q(id);
+    const docTypes = q('cdoc-doc-types');
+    if (docTypes) {
+      for (const c of docTypes.querySelectorAll('.chip')) {
+        const def = DOCTOR_NOTICE_TYPES.find((t) => t.id === c.dataset.noticeType);
+        if (def) c.textContent = en ? def.labelEn : def.labelFr;
+      }
+    }
+    const labPanels = q('cdoc-lab-panels');
+    if (labPanels) {
+      for (const p of labPanels.querySelectorAll('.cdoc-panel-chip')) {
+        const def = LAB_QUICK_PANELS.find((x) => x.id === p.dataset.labPanel);
+        if (def) p.textContent = en ? def.labelEn : def.labelFr;
+      }
+    }
+    const mapText = (key, fr, enStr) => {
+      const n = q(key);
       if (n) n.textContent = en ? enStr : fr;
     };
-    mapText('cdoc-md-print', 'Imprimer / PDF', 'Print / PDF');
-    mapText('cdoc-md-copy', 'Copier texte', 'Copy text');
-    mapText('cdoc-md-ai', 'Affiner (IA)', 'Refine (AI)');
-    mapText('cdoc-md-agenda', '+ Agenda', '+ Agenda');
-    mapText('cdoc-md-chat', 'Clavardage', 'Team chat');
-    mapText('cdoc-lab-ai', 'Suggérer (IA)', 'Suggest (AI)');
-    mapText('cdoc-lab-clear', 'Effacer', 'Clear');
-    mapText('cdoc-lab-print', 'Imprimer / PDF (Requête)', 'Print / PDF (Requisition)');
-    mapText('cdoc-lab-copy', 'Copier la liste', 'Copy list');
-    mapText('cdoc-lab-agenda', '+ Agenda', '+ Agenda');
-    mapText('cdoc-lab-chat', 'Clavardage', 'Team chat');
-    mapText('cdoc-plan-print', 'Imprimer / PDF', 'Print / PDF');
-    mapText('cdoc-plan-copy', 'Copier texte simple', 'Copy plain text');
-    mapText('cdoc-plan-ai', 'Simplifier (IA)', 'Simplify (AI)');
-    mapText('cdoc-plan-agenda', '+ Agenda', '+ Agenda');
-    mapText('cdoc-plan-chat', 'Clavardage', 'Team chat');
-    mapText(
-      'cdoc-unverified-ack-label',
-      'J’ai vérifié manuellement chaque référence non confirmée et j’approuve l’exportation.',
-      'I manually verified every unconfirmed reference and approve exporting this document.',
-    );
+    mapText('cdoc-lab-count', '0 analyse', '0 tests');
     mapText('cdoc-unverified-clean', 'Retirer les marqueurs', 'Remove markers');
+    if (linkSearchInput) {
+      linkSearchInput.placeholder = en ? 'Filter patients, consultations, follow-ups…' : 'Filtrer patients, consultations, suivis…';
+      linkSearchInput.setAttribute('aria-label', linkSearchInput.placeholder);
+    }
+    if (linkPicker) {
+      const closeBtn = linkPicker.querySelector('.cdoc-link-picker-close');
+      if (closeBtn) closeBtn.setAttribute('aria-label', en ? 'Close' : 'Fermer');
+    }
+    syncLabCount();
+    syncAttachUi();
+    if (linkPickerOpen) renderLinkPickerList();
   }
 
   function activeTabTextFieldIds() {
@@ -518,22 +732,28 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
   }
 
   function setActiveTab(tab) {
-    activeTab = ['doctor', 'lab', 'patient'].includes(tab) ? tab : 'doctor';
+    const next = tabs.includes(tab) ? tab : tabs[0];
+    activeTab = next;
     const tabsRow = q('cdoc-tabs');
     if (tabsRow) tabsRow.hidden = Boolean(singleMode);
-    for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
+    for (const btn of rootEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.setAttribute('aria-selected', String(btn.dataset.cdocTab === activeTab));
     }
-    q('cdoc-pane-doctor').hidden = activeTab !== 'doctor';
-    q('cdoc-pane-lab').hidden = activeTab !== 'lab';
-    q('cdoc-pane-patient').hidden = activeTab !== 'patient';
+    for (const k of ['doctor', 'lab', 'patient']) {
+      const pane = q(`cdoc-pane-${k}`);
+      if (pane) pane.hidden = k !== activeTab;
+    }
+    if (attachBar) attachBar.hidden = activeTab === 'patient';
     syncModalTitle();
     syncUnverifiedGateUi();
     setStatus('');
   }
 
   function syncLabCount() {
-    const selected = [...dialogEl.querySelectorAll('#cdoc-lab-grid input[type="checkbox"]:checked')].map((cb) => cb.value);
+    const grid = q('cdoc-lab-grid');
+    const selected = grid
+      ? [...grid.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => cb.value)
+      : [];
     const pill = q('cdoc-lab-count');
     const en = isEn();
     if (pill) {
@@ -545,8 +765,10 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
   }
 
   function applyLabChecks(testIds = []) {
-    const set = new Set(testIds);
-    for (const cb of dialogEl.querySelectorAll('#cdoc-lab-grid input[type="checkbox"]')) {
+    const grid = q('cdoc-lab-grid');
+    if (!grid) return;
+    const set = new Set(Array.isArray(testIds) ? testIds : []);
+    for (const cb of grid.querySelectorAll('input[type="checkbox"]')) {
       cb.checked = set.has(cb.value);
     }
     syncLabCount();
@@ -554,7 +776,9 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
 
   function syncNoticeTypeUi() {
     const current = docState?.noticeType || 'opinion';
-    for (const btn of dialogEl.querySelectorAll('#cdoc-doc-types .chip')) {
+    const types = q('cdoc-doc-types');
+    if (!types) return;
+    for (const btn of types.querySelectorAll('.chip')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.noticeType === current));
     }
   }
@@ -598,7 +822,20 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
       body: q('cdoc-md-body')?.value?.trim() || '',
       followUp: q('cdoc-md-followup')?.value?.trim() || '',
       includeReplyBox: Boolean(q('cdoc-md-reply-box')?.checked),
-      logToArt265: Boolean(q('cdoc-md-log-art265')?.checked),
+      logToArt265: q('cdoc-md-log-art265') ? Boolean(q('cdoc-md-log-art265').checked) : true,
+    };
+  }
+
+  function readLabFromInputs() {
+    const selectedIds = syncLabCount();
+    return {
+      selectedIds,
+      other: q('cdoc-lab-other')?.value?.trim() || '',
+      fasting: Boolean(q('cdoc-lab-fasting')?.checked),
+      trough: Boolean(q('cdoc-lab-trough')?.checked),
+      urgent: Boolean(q('cdoc-lab-urgent')?.checked),
+      date: q('cdoc-lab-date')?.value?.trim() || '',
+      indication: q('cdoc-lab-indication')?.value?.trim() || '',
     };
   }
 
@@ -611,6 +848,297 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
       redFlags: q('cdoc-plan-redflags')?.value?.trim() || '',
       nextFollowUp: q('cdoc-plan-next')?.value?.trim() || '',
     };
+  }
+
+  function populateDoctorFields() {
+    if (!q('cdoc-pane-doctor')) return;
+    syncNoticeTypeUi();
+    if (q('cdoc-md-name')) q('cdoc-md-name').value = docState?.prescriberName || '';
+    if (q('cdoc-md-fax')) q('cdoc-md-fax').value = docState?.prescriberFax || '';
+    if (q('cdoc-md-clinic')) q('cdoc-md-clinic').value = docState?.prescriberClinic || '';
+    if (q('cdoc-md-subject')) q('cdoc-md-subject').value = docState?.subject || '';
+    if (q('cdoc-md-body')) q('cdoc-md-body').value = docState?.body || '';
+    if (q('cdoc-md-followup')) q('cdoc-md-followup').value = docState?.followUp || '';
+    if (q('cdoc-md-reply-box')) q('cdoc-md-reply-box').checked = Boolean(docState?.includeReplyBox);
+    if (q('cdoc-md-log-art265')) q('cdoc-md-log-art265').checked = docState?.logToArt265 !== false;
+  }
+
+  function populateLabFields(ctx = {}, snapshot = null) {
+    if (!q('cdoc-pane-lab')) return;
+    const payload = snapshot?.payload && typeof snapshot.payload === 'object' ? snapshot.payload : null;
+    const testIds = payload && Array.isArray(payload.selectedIds) ? payload.selectedIds : (labState?.testIds || []);
+    applyLabChecks(testIds);
+    if (q('cdoc-lab-fasting')) q('cdoc-lab-fasting').checked = payload ? Boolean(payload.fasting) : Boolean(labState?.fasting);
+    if (q('cdoc-lab-trough')) q('cdoc-lab-trough').checked = payload ? Boolean(payload.trough) : Boolean(labState?.trough);
+    if (q('cdoc-lab-urgent')) {
+      q('cdoc-lab-urgent').checked = payload
+        ? (payload.urgency === 'urgent' || payload.urgent === true)
+        : Boolean(labState?.urgent);
+    }
+    if (q('cdoc-lab-date')) {
+      q('cdoc-lab-date').value = payload
+        ? String(payload.date || payload.targetDate || ctx.nextDueOn || ctx.dueOn || '')
+        : String(ctx.nextDueOn || ctx.dueOn || '');
+    }
+    if (q('cdoc-lab-indication')) {
+      q('cdoc-lab-indication').value = payload
+        ? String(payload.clinicalIndication ?? payload.indication ?? '')
+        : String(labState?.indication || '');
+    }
+    if (q('cdoc-lab-other')) {
+      q('cdoc-lab-other').value = payload
+        ? String(payload.otherText ?? payload.otherTests ?? '')
+        : String(labState?.otherTests || '');
+    }
+  }
+
+  function populatePlanFields() {
+    if (!q('cdoc-pane-patient')) return;
+    if (q('cdoc-plan-title')) q('cdoc-plan-title').value = planState?.title || '';
+    if (q('cdoc-plan-summary')) q('cdoc-plan-summary').value = planState?.summary || '';
+    if (q('cdoc-plan-how')) q('cdoc-plan-how').value = planState?.howToTake || '';
+    if (q('cdoc-plan-expect')) q('cdoc-plan-expect').value = planState?.whatToExpect || '';
+    if (q('cdoc-plan-redflags')) q('cdoc-plan-redflags').value = planState?.redFlags || '';
+    if (q('cdoc-plan-next')) q('cdoc-plan-next').value = planState?.nextFollowUp || '';
+  }
+
+  function populateIdentityInputs() {
+    if (q('cdoc-pat-name')) q('cdoc-pat-name').value = patientMeta.name || '';
+    if (q('cdoc-pat-dob')) q('cdoc-pat-dob').value = patientMeta.dob || '';
+    if (q('cdoc-pat-ramq')) q('cdoc-pat-ramq').value = patientMeta.ramq || '';
+    if (q('cdoc-pat-phone')) q('cdoc-pat-phone').value = patientMeta.phone || '';
+    if (q('cdoc-pharm-name')) q('cdoc-pharm-name').value = pharmMeta.name || '';
+    if (q('cdoc-pharm-license')) q('cdoc-pharm-license').value = pharmMeta.license || '';
+    if (q('cdoc-id-details')) q('cdoc-id-details').open = !patientMeta.name;
+  }
+
+  function syncAttachUi() {
+    const en = isEn();
+    if (linkedTargetPill) {
+      linkedTargetPill.replaceChildren();
+      if (linkedTarget) {
+        const kindLabel = linkedTarget.kind === 'followup' ? (en ? 'Follow-up' : 'Suivi') : (en ? 'Consultation' : 'Consultation');
+        const text = el('span', 'cdoc-linked-pill-text', `${kindLabel} · ${linkedTarget.label || ''}`.trim());
+        linkedTargetPill.append(text);
+        if (inline) {
+          const rm = el('button', 'ghost compact-btn cdoc-linked-pill-rm', '×');
+          rm.type = 'button';
+          rm.title = en ? 'Unlink record' : 'Délier le dossier';
+          rm.setAttribute('aria-label', rm.title);
+          rm.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            linkedTarget = null;
+            existingDoc = null;
+            pendingAttach = false;
+            setAttachStatus('');
+            syncAttachUi();
+          });
+          linkedTargetPill.append(rm);
+        }
+        linkedTargetPill.hidden = false;
+      } else {
+        linkedTargetPill.hidden = true;
+      }
+    }
+    if (attachBtn) {
+      const isAttached = Boolean(existingDoc);
+      attachBtn.textContent = isAttached
+        ? (en ? 'Update attachment' : 'Mettre à jour la pièce jointe')
+        : (en ? 'Attach to record' : 'Joindre au dossier');
+      attachBtn.classList.toggle('is-attached', isAttached);
+      attachBtn.disabled = !inline && !linkedTarget;
+      attachBtn.title = inline && !linkedTarget
+        ? (en ? 'Choose a consultation or follow-up first' : 'Choisir une consultation ou un suivi d’abord')
+        : '';
+    }
+    if (linkTrigger) linkTrigger.setAttribute('aria-expanded', String(linkPickerOpen));
+  }
+
+  function renderLinkPickerList() {
+    if (!linkListEl) return;
+    const en = isEn();
+    const needle = linkSearch.trim().toLowerCase();
+    const matches = (item) => !needle || `${item.label} ${item.meta} ${item.searchText}`.toLowerCase().includes(needle);
+    let { consultations, followups, patients } = linkRecords;
+    if (selectedPatientKey) {
+      consultations = consultations.filter((item) => (
+        (item.patientKey && item.patientKey === selectedPatientKey)
+        || (item.patientLinkId && item.patientLinkId === selectedPatientKey)
+      ));
+      followups = followups.filter((item) => item.patientKey && item.patientKey === selectedPatientKey);
+      patients = [];
+    }
+    const rows = [];
+    if (selectedPatientKey) {
+      const resetBtn = el('button', 'ghost compact-btn cdoc-link-reset', en ? '← All records' : '← Tous les dossiers');
+      resetBtn.type = 'button';
+      resetBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectedPatientKey = '';
+        renderLinkPickerList();
+      });
+      rows.push(resetBtn);
+    }
+    const addGroup = (label, items) => {
+      const filtered = items.filter(matches).slice(0, 15);
+      if (!filtered.length) return;
+      rows.push(el('div', 'cdoc-link-group small muted', label));
+      for (const item of filtered) {
+        const btn = el('button', 'cdoc-link-item');
+        btn.type = 'button';
+        btn.dataset.kind = item.kind;
+        btn.dataset.id = item.id;
+        btn.append(
+          el('span', 'cdoc-link-item-title', item.label || (item.kind === 'patient' ? (en ? 'Patient' : 'Patient') : (en ? 'Record' : 'Dossier'))),
+          el('span', 'cdoc-link-item-meta', item.meta || ''),
+        );
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          void selectLinkableRecord(item);
+        });
+        rows.push(btn);
+      }
+    };
+    addGroup('Consultations', consultations);
+    addGroup(en ? 'Follow-ups' : 'Suivis', followups);
+    addGroup(en ? 'Patients' : 'Patients', patients);
+    if (!rows.length) {
+      rows.push(el('p', 'small muted cdoc-link-empty', en ? 'No matching patient or record.' : 'Aucun patient ou dossier correspondant.'));
+    }
+    linkListEl.replaceChildren(...rows);
+  }
+
+  async function openLinkPicker() {
+    if (!inline || !linkPicker) return;
+    linkPickerOpen = true;
+    linkPicker.hidden = false;
+    syncAttachUi();
+    renderLinkPickerList();
+    linkSearchInput?.focus?.();
+    try {
+      if (typeof options.getLinkableRecords === 'function') {
+        const records = await options.getLinkableRecords();
+        linkRecords = normalizeLinkRecords(records);
+      }
+    } catch {
+      linkRecords = { consultations: [], followups: [], patients: [] };
+    }
+    if (linkPickerOpen) renderLinkPickerList();
+  }
+
+  function closeLinkPicker() {
+    linkPickerOpen = false;
+    pendingAttach = false;
+    linkSearch = '';
+    if (linkSearchInput) linkSearchInput.value = '';
+    if (linkPicker) linkPicker.hidden = true;
+    syncAttachUi();
+  }
+
+  async function selectLinkableRecord(item) {
+    if (!item) return;
+    if (item.kind === 'patient') {
+      const key = String(item.patientKey || item.id || '');
+      selectedPatientKey = key;
+      linkSearch = '';
+      if (linkSearchInput) linkSearchInput.value = '';
+      let ctx = null;
+      try { ctx = await options.getRecordContext?.('patient', item.id); } catch { ctx = null; }
+      if (!ctx) {
+        ctx = {
+          source: 'tools',
+          patientName: item.label || '',
+          patientRamq: item.patientRamq || '',
+          patientPhone: item.patientPhone || '',
+          patientDob: item.patientDob || '',
+          reason: '',
+          medications: '',
+        };
+      }
+      linkedTarget = null;
+      existingDoc = null;
+      await applyContextToForm({ ...ctx, source: 'tools' }, { regenerate: true });
+      setAttachStatus('');
+      syncAttachUi();
+      if (linkPicker) linkPicker.hidden = false;
+      renderLinkPickerList();
+      linkSearchInput?.focus?.();
+      return;
+    }
+    const kind = item.kind === 'followup' ? 'followup' : 'consultation';
+    let ctx = null;
+    try { ctx = await options.getRecordContext?.(kind, item.id); } catch { ctx = null; }
+    if (!ctx) {
+      ctx = kind === 'followup'
+        ? {
+          source: 'followup',
+          followupId: item.id,
+          caseId: item.caseId || '',
+          patientName: item.label || '',
+          patientRamq: item.patientRamq || '',
+          patientPhone: item.patientPhone || '',
+        }
+        : {
+          source: 'consultation',
+          caseId: item.caseId || item.id,
+          patientName: item.label || '',
+          patientRamq: item.patientRamq || '',
+          patientPhone: item.patientPhone || '',
+        };
+    }
+    ctx = { ...ctx, source: kind };
+    if (kind === 'consultation') ctx.caseId = ctx.caseId || item.id;
+    else ctx.followupId = ctx.followupId || item.id;
+    const shouldAttach = pendingAttach;
+    pendingAttach = false;
+    selectedPatientKey = '';
+    linkSearch = '';
+    if (linkSearchInput) linkSearchInput.value = '';
+    if (linkedTarget?.id !== item.id) existingDoc = null;
+    linkedTarget = {
+      kind,
+      id: item.id,
+      caseId: ctx.caseId || '',
+      label: item.label || ctx.patientName || (kind === 'followup' ? (isEn() ? 'Follow-up' : 'Suivi') : 'Consultation'),
+    };
+    await applyContextToForm(ctx, { regenerate: true });
+    linkPickerOpen = false;
+    if (linkPicker) linkPicker.hidden = true;
+    syncAttachUi();
+    setAttachStatus('');
+    options.onLinkChange?.({ target: linkedTarget, ctx: currentCtx });
+    if (shouldAttach) await doAttach();
+  }
+
+  async function applyContextToForm(ctx = {}, { regenerate = true } = {}) {
+    const en = isEn();
+    const locale = en ? 'en' : 'fr';
+    currentCtx = ctx || {};
+    patientMeta = {
+      name: String(currentCtx.patientName || '').trim(),
+      dob: String(currentCtx.patientDob || '').trim(),
+      ramq: String(currentCtx.patientRamq || '').trim(),
+      sex: String(currentCtx.patientSex || '').trim(),
+      phone: String(currentCtx.patientPhone || '').trim(),
+    };
+    const defaultPharm = options.getPharmacist?.() ?? {};
+    pharmMeta = {
+      name: String(pharmMeta.name || currentCtx.pharmacistName || defaultPharm.name || '').trim(),
+      license: String(pharmMeta.license || currentCtx.pharmacistLicense || defaultPharm.license || '').trim(),
+    };
+    if (regenerate) {
+      docState = buildDoctorCommunicationDraft(currentCtx, locale);
+      docBodyEdited = false;
+      labState = suggestLabRequisitionFromContext(currentCtx, locale);
+      planState = buildPatientActionPlanDraft(currentCtx, locale);
+    }
+    syncCtxPill();
+    populateIdentityInputs();
+    populateDoctorFields();
+    populateLabFields(currentCtx, null);
+    populatePlanFields();
+    syncNoticeTypeUi();
+    setActiveTab(activeTab);
   }
 
   async function maybeLogArt265(doc, meta) {
@@ -643,7 +1171,6 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     hdr.append(left, right);
     sheet.append(hdr);
 
-    // Two-column To / Patient grid
     const grid = el('div', 'cdoc-print-idgrid');
     const toBox = el('div', 'cdoc-print-box');
     toBox.append(el('div', 'cdoc-print-box-title', en ? 'TO PRESCRIBER' : 'DESTINATAIRE (PRESCRIPTEUR)'));
@@ -714,16 +1241,16 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
   function buildLabPrintNodes(selectedIds, meta) {
     const en = isEn();
     const selectedSet = new Set(selectedIds);
-    const fasting = Boolean(q('cdoc-lab-fasting')?.checked);
-    const trough = Boolean(q('cdoc-lab-trough')?.checked);
-    const urgent = Boolean(q('cdoc-lab-urgent')?.checked);
-    const targetDate = q('cdoc-lab-date')?.value?.trim() || '';
-    const indication = q('cdoc-lab-indication')?.value?.trim() || '';
-    const otherTests = q('cdoc-lab-other')?.value?.trim() || '';
+    const lab = readLabFromInputs();
+    const fasting = lab.fasting;
+    const trough = lab.trough;
+    const urgent = lab.urgent;
+    const targetDate = lab.date;
+    const indication = lab.indication;
+    const otherTests = lab.other;
 
     const sheet = el('article', 'cdoc-print-sheet cdoc-print-lab');
 
-    // Hospital-style top banner
     const banner = el('header', 'cdoc-lab-hosp-header');
     const bLeft = el('div', 'cdoc-lab-hosp-brand');
     bLeft.append(
@@ -738,7 +1265,6 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     banner.append(bLeft, bRight);
     sheet.append(banner);
 
-    // Hospital 2-box Patient / Prescriber header
     const idGrid = el('div', 'cdoc-lab-hosp-idgrid');
     const patBox = el('div', 'cdoc-lab-hosp-box');
     patBox.append(el('div', 'cdoc-lab-hosp-box-hd', en ? 'PATIENT IDENTIFICATION' : 'IDENTIFICATION DU PATIENT'));
@@ -754,7 +1280,6 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     idGrid.append(patBox, rxBox);
     sheet.append(idGrid);
 
-    // Clinical indication & preanalytical strip
     const clinStrip = el('div', 'cdoc-lab-hosp-clin');
     clinStrip.append(
       el('div', 'cdoc-lab-hosp-flags', `${fasting ? '☑' : '☐'} ${en ? 'Fasting (8–12 h)' : 'À jeun (8–12 h)'}     ${trough ? '☑' : '☐'} ${en ? 'Trough / pre-dose' : 'Prélèvement creux / avant dose'}     ${targetDate ? `${en ? 'Target date' : 'Délai souhaité'} : ${targetDate}` : ''}`),
@@ -762,7 +1287,6 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     );
     sheet.append(clinStrip);
 
-    // 3-column Hospital Checkbox Matrix (compact, fits 1 single Letter page!)
     const matrix = el('div', 'cdoc-lab-hosp-matrix');
     for (const dept of LAB_DEPARTMENTS) {
       const col = el('section', 'cdoc-lab-hosp-dept');
@@ -782,7 +1306,6 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     }
     sheet.append(matrix);
 
-    // Other tests + specimen collection + signature footer
     const otherBox = el('div', 'cdoc-lab-hosp-other');
     otherBox.append(el('strong', '', `${en ? 'Other tests / specimen notes:' : 'Autres analyses / site / précisions :'} `), document.createTextNode(otherTests || ''));
     sheet.append(otherBox);
@@ -938,50 +1461,184 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     }
   }
 
+  async function doAttach() {
+    const en = isEn();
+    if (activeTab === 'patient') return false;
+    if (!linkedTarget?.id) {
+      if (inline) {
+        pendingAttach = true;
+        await openLinkPicker();
+      } else {
+        setAttachStatus(en ? 'No record linked for this document.' : 'Aucun dossier lié pour ce document.', true);
+      }
+      return false;
+    }
+    if (typeof options.onAttachDoc !== 'function') {
+      setAttachStatus(en ? 'Local vault unavailable — attachment not saved.' : 'Dossier local indisponible — pièce jointe non enregistrée.', true);
+      return false;
+    }
+    const meta = readMetaFromInputs();
+    const kind = activeTab === 'lab' ? 'lab' : 'doctor';
+    let title = '';
+    let summary = '';
+    let payload;
+    if (kind === 'doctor') {
+      const d = readDoctorFromInputs();
+      const typeDef = DOCTOR_NOTICE_TYPES.find((t) => t.id === d.noticeType) || DOCTOR_NOTICE_TYPES[4];
+      title = d.subject || (en ? typeDef.labelEn : typeDef.labelFr);
+      summary = truncateText(d.body || d.followUp, 500);
+      payload = {
+        noticeType: d.noticeType,
+        prescriberName: d.prescriberName,
+        prescriberFax: d.prescriberFax,
+        prescriberClinic: d.prescriberClinic,
+        subject: d.subject,
+        body: d.body,
+        followUp: d.followUp,
+        includeFollowUp: Boolean(d.followUp) || Boolean(existingDoc?.payload?.includeFollowUp),
+        nextDueOn: String(currentCtx.nextDueOn || existingDoc?.payload?.nextDueOn || ''),
+        includeReplyBox: Boolean(d.includeReplyBox),
+        logToArt265: Boolean(d.logToArt265),
+      };
+    } else {
+      const lab = readLabFromInputs();
+      const labels = lab.selectedIds
+        .map((id) => {
+          const def = LAB_TEST_MAP.get(id);
+          return def ? (en ? def.labelEn : def.labelFr) : id;
+        })
+        .filter(Boolean);
+      title = labels.slice(0, 3).join(', ') || lab.other || (en ? 'Lab requisition' : 'Requête labo');
+      const flagBits = [
+        lab.fasting ? (en ? 'Fasting' : 'À jeun') : '',
+        lab.trough ? (en ? 'Trough' : 'Creux') : '',
+        lab.urgent ? 'URGENT' : '',
+      ].filter(Boolean).join(' · ');
+      summary = truncateText([lab.indication, flagBits, lab.other].filter(Boolean).join(' · '), 500);
+      payload = {
+        selectedIds: lab.selectedIds,
+        otherText: lab.other,
+        urgency: lab.urgent ? 'urgent' : 'routine',
+        fasting: Boolean(lab.fasting),
+        trough: Boolean(lab.trough),
+        clinicalIndication: lab.indication,
+        copyPrescriber: Boolean(existingDoc?.payload?.copyPrescriber),
+        copyPrescriberFax: String(existingDoc?.payload?.copyPrescriberFax || ''),
+        date: lab.date,
+        urgent: Boolean(lab.urgent),
+      };
+    }
+    const source = existingDoc?.source || (inline ? 'tools' : (currentCtx.source === 'followup' ? 'followup' : 'consultation'));
+    const doc = {
+      ...(existingDoc?.id ? { id: existingDoc.id } : {}),
+      ...(existingDoc?.createdAt ? { createdAt: existingDoc.createdAt } : {}),
+      kind,
+      source,
+      title,
+      summary,
+      patientName: meta.patientName,
+      patientRamq: meta.patientRamq,
+      patientDob: meta.patientDob,
+      payload,
+    };
+    const target = linkedTarget;
+    setAttachStatus(en ? 'Saving attachment…' : 'Enregistrement de la pièce jointe…');
+    let reply = null;
+    try {
+      reply = await options.onAttachDoc({
+        targetKind: target.kind,
+        targetId: target.id,
+        caseId: target.caseId || currentCtx.caseId || '',
+        doc,
+        context: {
+          source: currentCtx.source || source,
+          caseId: currentCtx.caseId || '',
+          followupId: currentCtx.followupId || '',
+        },
+      });
+    } catch {
+      reply = null;
+    }
+    if (!reply?.ok) {
+      const code = reply?.code || 'attach-failed';
+      setAttachStatus(en ? `Attachment failed (${code}).` : `Échec de la pièce jointe (${code}).`, true);
+      return false;
+    }
+    existingDoc = reply.doc || doc;
+    syncAttachUi();
+    setAttachStatus(en ? '✓ Attached to record' : '✓ Joint au dossier');
+    options.onClinicalDocsChanged?.({
+      action: 'attach',
+      targetKind: target.kind,
+      targetId: target.id,
+      caseId: target.caseId || currentCtx.caseId || '',
+      doc: existingDoc,
+    });
+    return true;
+  }
+
+  async function handleAttachClick() {
+    if (!linkedTarget) {
+      if (inline) {
+        pendingAttach = true;
+        await openLinkPicker();
+      } else {
+        setAttachStatus(isEn() ? 'No record linked for this document.' : 'Aucun dossier lié pour ce document.', true);
+      }
+      return;
+    }
+    await doAttach();
+  }
+
   function bindEvents() {
-    q('cdoc-close')?.addEventListener('click', () => dialogEl.close());
-    for (const btn of dialogEl.querySelectorAll('.cdoc-tab-btn')) {
+    if (!inline) q('cdoc-close')?.addEventListener('click', () => rootEl.close?.());
+    for (const btn of rootEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.addEventListener('click', () => setActiveTab(btn.dataset.cdocTab));
     }
     q('cdoc-md-body')?.addEventListener('input', () => { docBodyEdited = true; });
-    for (const chip of dialogEl.querySelectorAll('#cdoc-doc-types .chip')) {
-      chip.addEventListener('click', () => {
-        const nextType = chip.dataset.noticeType || 'opinion';
-        const regenerated = buildDoctorCommunicationDraft(currentCtx, isEn() ? 'en' : 'fr', { overrideNoticeType: nextType });
-        docState = {
-          ...(docState || {}),
-          noticeType: nextType,
-          includeReplyBox: regenerated.includeReplyBox,
-        };
-        syncNoticeTypeUi();
-        if (q('cdoc-md-reply-box')) {
-          q('cdoc-md-reply-box').checked = Boolean(regenerated.includeReplyBox);
-        }
-        // Regenerate paragraph, subject & follow-up cleanly for the selected notice type unless manually edited
-        if (!docBodyEdited) {
-          if (q('cdoc-md-subject')) q('cdoc-md-subject').value = regenerated.subject;
-          if (q('cdoc-md-body')) q('cdoc-md-body').value = regenerated.body;
-          if (q('cdoc-md-followup')) q('cdoc-md-followup').value = regenerated.followUp;
-        }
-      });
+    const types = q('cdoc-doc-types');
+    if (types) {
+      for (const chip of types.querySelectorAll('.chip')) {
+        chip.addEventListener('click', () => {
+          const nextType = chip.dataset.noticeType || 'opinion';
+          const regenerated = buildDoctorCommunicationDraft(currentCtx, isEn() ? 'en' : 'fr', { overrideNoticeType: nextType });
+          docState = {
+            ...(docState || {}),
+            noticeType: nextType,
+            includeReplyBox: regenerated.includeReplyBox,
+          };
+          syncNoticeTypeUi();
+          if (q('cdoc-md-reply-box')) {
+            q('cdoc-md-reply-box').checked = Boolean(regenerated.includeReplyBox);
+          }
+          if (!docBodyEdited) {
+            if (q('cdoc-md-subject')) q('cdoc-md-subject').value = regenerated.subject;
+            if (q('cdoc-md-body')) q('cdoc-md-body').value = regenerated.body;
+            if (q('cdoc-md-followup')) q('cdoc-md-followup').value = regenerated.followUp;
+          }
+        });
+      }
     }
     q('cdoc-lab-grid')?.addEventListener('change', () => syncLabCount());
-    for (const pBtn of dialogEl.querySelectorAll('#cdoc-lab-panels .cdoc-panel-chip')) {
-      pBtn.addEventListener('click', () => {
-        const panel = LAB_QUICK_PANELS.find((x) => x.id === pBtn.dataset.labPanel);
-        if (!panel) return;
-        const current = new Set(syncLabCount());
-        const allPresent = panel.tests.every((id) => current.has(id));
-        if (allPresent) {
-          for (const id of panel.tests) current.delete(id);
-        } else {
-          for (const id of panel.tests) current.add(id);
-          if (panel.trough && q('cdoc-lab-trough')) q('cdoc-lab-trough').checked = true;
-          const ind = q('cdoc-lab-indication');
-          if (ind && !ind.value.trim()) ind.value = isEn() ? panel.indicationEn : panel.indicationFr;
-        }
-        applyLabChecks([...current]);
-      });
+    const panels = q('cdoc-lab-panels');
+    if (panels) {
+      for (const pBtn of panels.querySelectorAll('.cdoc-panel-chip')) {
+        pBtn.addEventListener('click', () => {
+          const panel = LAB_QUICK_PANELS.find((x) => x.id === pBtn.dataset.labPanel);
+          if (!panel) return;
+          const current = new Set(syncLabCount());
+          const allPresent = panel.tests.every((id) => current.has(id));
+          if (allPresent) {
+            for (const id of panel.tests) current.delete(id);
+          } else {
+            for (const id of panel.tests) current.add(id);
+            if (panel.trough && q('cdoc-lab-trough')) q('cdoc-lab-trough').checked = true;
+            const ind = q('cdoc-lab-indication');
+            if (ind && !ind.value.trim()) ind.value = isEn() ? panel.indicationEn : panel.indicationFr;
+          }
+          applyLabChecks([...current]);
+        });
+      }
     }
     q('cdoc-lab-clear')?.addEventListener('click', () => {
       applyLabChecks([]);
@@ -993,9 +1650,9 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
 
     q('cdoc-unverified-clean')?.addEventListener('click', () => {
       for (const id of activeTabTextFieldIds()) {
-        const elField = q(id);
-        if (elField && typeof elField.value === 'string') {
-          elField.value = stripUnverifiedTraceMarkers(elField.value);
+        const fieldEl = q(id);
+        if (fieldEl && typeof fieldEl.value === 'string') {
+          fieldEl.value = stripUnverifiedTraceMarkers(fieldEl.value);
         }
       }
       syncUnverifiedGateUi();
@@ -1025,37 +1682,34 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
 
     q('cdoc-lab-print')?.addEventListener('click', () => {
       if (!requireUnverifiedExportApproval()) return;
-      const selected = syncLabCount();
-      const other = q('cdoc-lab-other')?.value?.trim() || '';
-      if (selected.length === 0 && !other) {
+      const lab = readLabFromInputs();
+      if (lab.selectedIds.length === 0 && !lab.other) {
         setStatus(isEn() ? 'Select at least one test (or enter one in Other tests).' : 'Cochez au moins une analyse (ou précisez dans Autres analyses).');
         return;
       }
       const meta = readMetaFromInputs();
-      openClinicalPrintHost('clinical-doc-lab', buildLabPrintNodes(selected, meta));
+      openClinicalPrintHost('clinical-doc-lab', buildLabPrintNodes(lab.selectedIds, meta));
       setStatus(isEn() ? 'Lab requisition PDF ready.' : 'Requête d’analyses prête à imprimer / enregistrer en PDF.');
     });
     q('cdoc-lab-copy')?.addEventListener('click', async () => {
       if (!requireUnverifiedExportApproval()) return;
       const en = isEn();
-      const selected = syncLabCount();
-      const other = q('cdoc-lab-other')?.value?.trim() || '';
-      const labels = selected.map((id) => {
+      const lab = readLabFromInputs();
+      const labels = lab.selectedIds.map((id) => {
         const def = LAB_TEST_MAP.get(id);
         return def ? `${en ? def.labelEn : def.labelFr} (${def.code})` : id;
       });
-      if (other) labels.push(other);
+      if (lab.other) labels.push(lab.other);
       const flags = [
-        q('cdoc-lab-fasting')?.checked ? (en ? 'Fasting 8–12h' : 'À jeun (8–12 h)') : '',
-        q('cdoc-lab-trough')?.checked ? (en ? 'Trough / pre-dose' : 'Creux / avant dose') : '',
-        q('cdoc-lab-urgent')?.checked ? 'URGENT' : '',
+        lab.fasting ? (en ? 'Fasting 8–12h' : 'À jeun (8–12 h)') : '',
+        lab.trough ? (en ? 'Trough / pre-dose' : 'Creux / avant dose') : '',
+        lab.urgent ? 'URGENT' : '',
       ].filter(Boolean).join(' · ');
-      const ind = q('cdoc-lab-indication')?.value?.trim() || '';
       const txt = [
         en ? 'LABORATORY REQUISITION' : 'REQUÊTE D’ANALYSES DE LABORATOIRE',
         labels.length ? labels.map((l) => `• ${l}`).join('\n') : '—',
         flags ? `${en ? 'Conditions' : 'Conditions'} : ${flags}` : '',
-        ind ? `${en ? 'Indication' : 'Indication'} : ${ind}` : '',
+        lab.indication ? `${en ? 'Indication' : 'Indication'} : ${lab.indication}` : '',
       ].filter(Boolean).join('\n');
       const ok = await copyText(txt);
       setStatus(ok ? (en ? 'Lab list copied.' : 'Liste d’analyses copiée.') : (en ? 'Copy failed.' : 'Copie impossible.'));
@@ -1077,12 +1731,21 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
       setStatus(ok ? (en ? 'Plain-language plan copied.' : 'Plan patient copié.') : (isEn() ? 'Copy failed.' : 'Copie impossible.'));
     });
     const shareDocToTeam = (docTab, target) => {
-      if (typeof options.onShareToTeam !== 'function') return;
       const en = isEn();
+      if (typeof options.onShareToTeam !== 'function') {
+        setStatus(en ? 'Team sharing unavailable.' : 'Partage à l’équipe indisponible.');
+        return;
+      }
       const meta = readMetaFromInputs();
       const patientLabel = meta.patientName || currentCtx.patientName || (en ? 'Patient' : 'Patient');
       const sourceKind = currentCtx.source === 'followup' ? 'followup' : 'consultation';
-      const recordId = sourceKind === 'followup' ? (currentCtx.followupId || currentCtx.caseId || '') : (currentCtx.caseId || currentCtx.followupId || '');
+      const recordId = sourceKind === 'followup'
+        ? (currentCtx.followupId || currentCtx.caseId || '')
+        : (currentCtx.caseId || currentCtx.followupId || '');
+      if (!recordId) {
+        setStatus(en ? 'Link a patient record first before sharing.' : 'Liez d’abord un dossier patient avant de partager.');
+        return;
+      }
       const caseId = currentCtx.caseId || '';
       if (docTab === 'doctor') {
         const doc = readDoctorFromInputs();
@@ -1093,7 +1756,7 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
           ? `Fax MD notice${prescBit}${faxBit}${subjBit}`
           : `Télécopier avis MD${prescBit}${faxBit}${subjBit}`;
         const linkMeta = [doc.subject || (en ? 'MD notice' : 'Avis MD'), doc.prescriberFax ? `Fax ${doc.prescriberFax}` : ''].filter(Boolean).join(' · ');
-        dialogEl.close();
+        if (!inline) rootEl.close?.();
         void options.onShareToTeam({
           target,
           kind: 'avis-md',
@@ -1107,16 +1770,15 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
         return;
       }
       if (docTab === 'lab') {
-        const selected = syncLabCount();
-        const other = q('cdoc-lab-other')?.value?.trim() || '';
-        const codes = selected.map((id) => LAB_TEST_MAP.get(id)?.code || id).slice(0, 6);
-        if (other) codes.push(other.slice(0, 40));
+        const lab = readLabFromInputs();
+        const codes = lab.selectedIds.map((id) => LAB_TEST_MAP.get(id)?.code || id).slice(0, 6);
+        if (lab.other) codes.push(lab.other.slice(0, 40));
         const codesStr = codes.join(', ');
         const defaultText = en
           ? `Print lab requisition${codesStr ? ` (${codesStr})` : ''}`
           : `Imprimer requête labo${codesStr ? ` (${codesStr})` : ''}`;
-        const linkMeta = [codesStr || (en ? 'Lab requisition' : 'Requête labo'), q('cdoc-lab-date')?.value?.trim() || ''].filter(Boolean).join(' · ');
-        dialogEl.close();
+        const linkMeta = [codesStr || (en ? 'Lab requisition' : 'Requête labo'), lab.date].filter(Boolean).join(' · ');
+        if (!inline) rootEl.close?.();
         void options.onShareToTeam({
           target,
           kind: 'lab-req',
@@ -1134,7 +1796,7 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
       const defaultText = en
         ? `Hand out patient action plan${titleBit}`
         : `Remettre plan d’action patient${titleBit}`;
-      dialogEl.close();
+      if (!inline) rootEl.close?.();
       void options.onShareToTeam({
         target,
         kind: 'patient-plan',
@@ -1156,78 +1818,146 @@ export function mountClinicalDocsModal(dialogEl, options = {}) {
     q('cdoc-plan-ai')?.addEventListener('click', () => { void runAiAssist('patient'); });
   }
 
-  function open(ctx = {}, { initialTab = 'doctor', singleMode: isSingle = true } = {}) {
+  function open(ctx = {}, { initialTab = 'doctor', singleMode: isSingle = true, existingDoc: incomingDoc = null } = {}) {
     const en = isEn();
     const locale = en ? 'en' : 'fr';
     singleMode = Boolean(isSingle);
-    activeTab = ['doctor', 'lab', 'patient'].includes(initialTab) ? initialTab : 'doctor';
     currentCtx = ctx || {};
+    existingDoc = incomingDoc && typeof incomingDoc === 'object' ? incomingDoc : null;
+    activeTab = tabs.includes(initialTab) ? initialTab : tabs[0];
+
+    const source = currentCtx.source === 'followup' ? 'followup' : (currentCtx.source === 'consultation' ? 'consultation' : '');
+    const targetId = source === 'followup'
+      ? String(currentCtx.followupId || '').trim()
+      : (source === 'consultation' ? String(currentCtx.caseId || '').trim() : '');
+    if (targetId) {
+      linkedTarget = {
+        kind: source,
+        id: targetId,
+        caseId: String(currentCtx.caseId || '').trim(),
+        label: String(currentCtx.patientName || '').trim(),
+      };
+    } else {
+      linkedTarget = null;
+    }
+
     patientMeta = {
-      name: String(ctx.patientName || '').trim(),
-      dob: String(ctx.patientDob || '').trim(),
-      ramq: String(ctx.patientRamq || '').trim(),
-      sex: String(ctx.patientSex || '').trim(),
-      phone: String(ctx.patientPhone || '').trim(),
+      name: String(existingDoc?.patientName || currentCtx.patientName || '').trim(),
+      dob: String(existingDoc?.patientDob || currentCtx.patientDob || '').trim(),
+      ramq: String(existingDoc?.patientRamq || currentCtx.patientRamq || '').trim(),
+      sex: String(currentCtx.patientSex || '').trim(),
+      phone: String(currentCtx.patientPhone || '').trim(),
     };
     const defaultPharm = options.getPharmacist?.() ?? {};
     pharmMeta = {
-      name: String(ctx.pharmacistName || defaultPharm.name || '').trim(),
-      license: String(ctx.pharmacistLicense || defaultPharm.license || '').trim(),
+      name: String(currentCtx.pharmacistName || defaultPharm.name || '').trim(),
+      license: String(currentCtx.pharmacistLicense || defaultPharm.license || '').trim(),
     };
 
-    docState = buildDoctorCommunicationDraft(ctx, locale);
+    docState = buildDoctorCommunicationDraft(currentCtx, locale);
     docBodyEdited = false;
-    labState = suggestLabRequisitionFromContext(ctx, locale);
-    planState = buildPatientActionPlanDraft(ctx, locale);
+    labState = suggestLabRequisitionFromContext(currentCtx, locale);
+    planState = buildPatientActionPlanDraft(currentCtx, locale);
+
+    if (existingDoc) {
+      if (existingDoc.kind === 'lab') {
+        activeTab = 'lab';
+        const p = existingDoc.payload && typeof existingDoc.payload === 'object' ? existingDoc.payload : {};
+        labState = {
+          ...labState,
+          testIds: Array.isArray(p.selectedIds) ? p.selectedIds : [],
+          fasting: Boolean(p.fasting),
+          trough: Boolean(p.trough),
+          urgent: p.urgency === 'urgent' || p.urgent === true,
+          indication: String(p.clinicalIndication ?? p.indication ?? ''),
+          otherTests: String(p.otherText ?? p.otherTests ?? ''),
+        };
+      } else {
+        activeTab = 'doctor';
+        const p = existingDoc.payload && typeof existingDoc.payload === 'object' ? existingDoc.payload : {};
+        docState = {
+          ...docState,
+          noticeType: p.noticeType || docState.noticeType,
+          prescriberName: p.prescriberName ?? docState.prescriberName,
+          prescriberFax: p.prescriberFax ?? docState.prescriberFax,
+          prescriberClinic: p.prescriberClinic ?? docState.prescriberClinic,
+          subject: p.subject ?? docState.subject,
+          body: p.body ?? docState.body,
+          followUp: p.followUp ?? (typeof p.includeFollowUp === 'string' ? p.includeFollowUp : docState.followUp),
+          includeReplyBox: p.includeReplyBox !== undefined ? Boolean(p.includeReplyBox) : docState.includeReplyBox,
+          logToArt265: p.logToArt265 !== false,
+        };
+        docBodyEdited = true;
+      }
+    }
+    if (!tabs.includes(activeTab)) activeTab = tabs[0];
 
     applyLang();
-    const ctxPill = q('cdoc-ctx-pill');
-    if (ctxPill) {
-      const bits = [patientMeta.name || (en ? 'Unnamed patient' : 'Patient non précisé'), ctx.source === 'followup' ? (en ? 'Follow-up' : 'Suivi') : 'Consultation'].filter(Boolean);
-      ctxPill.textContent = bits.join(' · ');
-    }
-
-    // Populate identity/pharmacist bar
-    if (q('cdoc-pat-name')) q('cdoc-pat-name').value = patientMeta.name;
-    if (q('cdoc-pat-dob')) q('cdoc-pat-dob').value = patientMeta.dob;
-    if (q('cdoc-pat-ramq')) q('cdoc-pat-ramq').value = patientMeta.ramq;
-    if (q('cdoc-pat-phone')) q('cdoc-pat-phone').value = patientMeta.phone;
-    if (q('cdoc-pharm-name')) q('cdoc-pharm-name').value = pharmMeta.name;
-    if (q('cdoc-pharm-license')) q('cdoc-pharm-license').value = pharmMeta.license;
-    if (q('cdoc-id-details')) q('cdoc-id-details').open = !patientMeta.name;
-
-    // Populate Doctor tab
-    syncNoticeTypeUi();
-    if (q('cdoc-md-name')) q('cdoc-md-name').value = docState.prescriberName;
-    if (q('cdoc-md-fax')) q('cdoc-md-fax').value = docState.prescriberFax;
-    if (q('cdoc-md-clinic')) q('cdoc-md-clinic').value = docState.prescriberClinic;
-    if (q('cdoc-md-subject')) q('cdoc-md-subject').value = docState.subject;
-    if (q('cdoc-md-body')) q('cdoc-md-body').value = docState.body;
-    if (q('cdoc-md-followup')) q('cdoc-md-followup').value = docState.followUp;
-    if (q('cdoc-md-reply-box')) q('cdoc-md-reply-box').checked = Boolean(docState.includeReplyBox);
-    if (q('cdoc-md-log-art265')) q('cdoc-md-log-art265').checked = true;
-
-    // Populate Lab tab
-    applyLabChecks(labState.testIds);
-    if (q('cdoc-lab-fasting')) q('cdoc-lab-fasting').checked = Boolean(labState.fasting);
-    if (q('cdoc-lab-trough')) q('cdoc-lab-trough').checked = Boolean(labState.trough);
-    if (q('cdoc-lab-urgent')) q('cdoc-lab-urgent').checked = Boolean(labState.urgent);
-    if (q('cdoc-lab-date')) q('cdoc-lab-date').value = ctx.nextDueOn || ctx.dueOn || '';
-    if (q('cdoc-lab-indication')) q('cdoc-lab-indication').value = labState.indication;
-    if (q('cdoc-lab-other')) q('cdoc-lab-other').value = labState.otherTests;
-
-    // Populate Patient Action Plan tab
-    if (q('cdoc-plan-title')) q('cdoc-plan-title').value = planState.title;
-    if (q('cdoc-plan-summary')) q('cdoc-plan-summary').value = planState.summary;
-    if (q('cdoc-plan-how')) q('cdoc-plan-how').value = planState.howToTake;
-    if (q('cdoc-plan-expect')) q('cdoc-plan-expect').value = planState.whatToExpect;
-    if (q('cdoc-plan-redflags')) q('cdoc-plan-redflags').value = planState.redFlags;
-    if (q('cdoc-plan-next')) q('cdoc-plan-next').value = planState.nextFollowUp;
-
-    setActiveTab(initialTab);
-    if (!dialogEl.open) dialogEl.showModal();
+    syncCtxPill();
+    populateIdentityInputs();
+    populateDoctorFields();
+    populateLabFields(currentCtx, existingDoc);
+    populatePlanFields();
+    setActiveTab(activeTab);
+    if (existingDoc) setAttachStatus(en ? '✓ Attached to record' : '✓ Joint au dossier');
+    else setAttachStatus('');
+    syncAttachUi();
+    if (!inline && !rootEl.open) rootEl.showModal?.();
   }
 
-  buildDialogDom();
-  return { open };
+  buildDom();
+  applyLang();
+  return {
+    open,
+    applyLang,
+    applyContext: (ctx) => applyContextToForm(ctx || {}, { regenerate: true }),
+    reset() {
+      currentCtx = {};
+      linkedTarget = null;
+      existingDoc = null;
+      pendingAttach = false;
+      selectedPatientKey = '';
+      linkSearch = '';
+      if (linkSearchInput) linkSearchInput.value = '';
+      patientMeta = { name: '', dob: '', ramq: '', sex: '', phone: '' };
+      populateIdentityInputs();
+      setAttachStatus('');
+      syncAttachUi();
+      setStatus('');
+    },
+    getExistingDoc: () => existingDoc,
+  };
+}
+
+export function mountClinicalDocsModal(dialogEl, options = {}) {
+  if (!dialogEl) return null;
+  const workspace = createClinicalDocsWorkspace(dialogEl, options, {
+    prefix: 'cdoc',
+    inline: false,
+    tabs: ['doctor', 'lab', 'patient'],
+  });
+  return {
+    open(ctx = {}, opts = {}) {
+      workspace.open(ctx, {
+        initialTab: opts.initialTab || 'doctor',
+        singleMode: opts.singleMode !== false,
+        existingDoc: opts.existingDoc || null,
+      });
+    },
+    applyLang: workspace.applyLang,
+    reset: workspace.reset,
+  };
+}
+
+export function mountClinicalDocsInline(hostEl, options = {}) {
+  if (!hostEl) return null;
+  const kind = options.kind === 'lab' ? 'lab' : 'doctor';
+  const workspace = createClinicalDocsWorkspace(hostEl, options, {
+    prefix: `cdoc-inline-${kind}`,
+    inline: true,
+    kind,
+    tabs: [kind],
+  });
+  workspace.open({}, { initialTab: kind, singleMode: true });
+  return workspace;
 }

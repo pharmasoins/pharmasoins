@@ -2065,6 +2065,93 @@ function normalizeRightsRequest(raw) {
   };
 }
 
+const CLINICAL_DOC_KINDS = new Set(['doctor', 'lab']);
+const CLINICAL_DOC_SOURCES = new Set(['tools', 'consultation', 'followup']);
+const CLINICAL_DOC_NOTICE_TYPES = new Set(['prolongation', 'ajustement', 'initiation', 'substitution', 'opinion', 'reference']);
+const MAX_ATTACHED_CLINICAL_DOCS = 40;
+
+function normalizeClinicalDocSnapshot(raw, actor, { defaultSource = 'tools', fallbackTs = Date.now(), fallbackId = '' } = {}) {
+  const src = isObj(raw) ? raw : {};
+  const kind = CLINICAL_DOC_KINDS.has(src.kind) ? src.kind : 'doctor';
+  const createdAtRaw = Number(src.createdAt);
+  const createdAt = Number.isFinite(createdAtRaw) && createdAtRaw > 0 ? Math.round(createdAtRaw) : fallbackTs;
+  const updatedAtRaw = Number(src.updatedAt);
+  const updatedAt = Number.isFinite(updatedAtRaw) && updatedAtRaw > 0
+    ? Math.round(updatedAtRaw)
+    : Math.max(createdAt, fallbackTs);
+  const actorName = cleanStr(actor?.name, 120);
+  const actorLicense = cleanStr(actor?.licenseNumber, 40);
+  const id = cleanStr(src.id, 64) || cleanStr(fallbackId, 64) || `doc-${Number(createdAt).toString(36)}`;
+  const source = CLINICAL_DOC_SOURCES.has(src.source)
+    ? src.source
+    : (CLINICAL_DOC_SOURCES.has(defaultSource) ? defaultSource : 'tools');
+  const rawPayload = isObj(src.payload) ? src.payload : {};
+  let payload;
+  if (kind === 'lab') {
+    const rawIds = Array.isArray(rawPayload.selectedIds) ? rawPayload.selectedIds : [];
+    const seen = new Set();
+    const selectedIds = [];
+    for (const item of rawIds) {
+      const testId = cleanStr(item, 48).replace(/[^A-Za-z0-9_-]/g, '');
+      if (!testId || seen.has(testId)) continue;
+      seen.add(testId);
+      selectedIds.push(testId);
+      if (selectedIds.length >= 80) break;
+    }
+    const urgencyRaw = cleanStr(rawPayload.urgency, 16).toLowerCase();
+    const urgent = urgencyRaw === 'urgent' || rawPayload.urgent === true;
+    payload = {
+      selectedIds,
+      otherText: cleanStr(rawPayload.otherText ?? rawPayload.otherTests, 220),
+      urgency: urgent ? 'urgent' : 'routine',
+      fasting: Boolean(rawPayload.fasting),
+      trough: Boolean(rawPayload.trough),
+      clinicalIndication: cleanStr(rawPayload.clinicalIndication ?? rawPayload.indication, 260),
+      copyPrescriber: Boolean(rawPayload.copyPrescriber),
+      copyPrescriberFax: cleanStr(rawPayload.copyPrescriberFax, 40),
+      date: cleanStr(rawPayload.date ?? rawPayload.targetDate, 40),
+      urgent,
+    };
+  } else {
+    const noticeType = CLINICAL_DOC_NOTICE_TYPES.has(rawPayload.noticeType)
+      ? rawPayload.noticeType
+      : 'opinion';
+    const followUp = cleanStr(rawPayload.followUp, 300);
+    payload = {
+      noticeType,
+      prescriberName: cleanStr(rawPayload.prescriberName, 120),
+      prescriberFax: cleanStr(rawPayload.prescriberFax, 40),
+      prescriberClinic: cleanStr(rawPayload.prescriberClinic, 140),
+      subject: cleanStr(rawPayload.subject, 160),
+      body: cleanMultiline(rawPayload.body, 4000),
+      followUp,
+      includeFollowUp: typeof rawPayload.includeFollowUp === 'boolean'
+        ? rawPayload.includeFollowUp
+        : (typeof rawPayload.includeFollowUp === 'string'
+          ? cleanStr(rawPayload.includeFollowUp, 300)
+          : Boolean(followUp)),
+      nextDueOn: cleanStr(rawPayload.nextDueOn, 40),
+      includeReplyBox: Boolean(rawPayload.includeReplyBox),
+      logToArt265: rawPayload.logToArt265 !== false,
+    };
+  }
+  return {
+    id,
+    kind,
+    createdAt,
+    updatedAt,
+    createdBy: actorName || cleanStr(src.createdBy, 120),
+    createdByLicense: actorLicense || cleanStr(src.createdByLicense, 40),
+    source,
+    title: cleanStr(src.title, 160),
+    summary: cleanStr(src.summary, 600),
+    patientName: cleanStr(src.patientName, 120),
+    patientRamq: cleanStr(src.patientRamq, 24),
+    patientDob: cleanStr(src.patientDob, 20),
+    payload,
+  };
+}
+
 function normRamqValue(value) {
   return String(value ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
 }
@@ -2108,6 +2195,8 @@ const STAFF_GATED_DISPATCH_ACTIONS = new Set([
   'pharmacy-followup-create-by-case',
   'pharmacy-followup-update',
   'pharmacy-followups-import-legacy',
+  'pharmacy-clinical-doc-attach',
+  'pharmacy-clinical-doc-remove',
   'pharmacy-tools-save',
   'pharmacy-reference-add',
   'pharmacy-reference-remove',
@@ -2756,6 +2845,76 @@ export class PharmacyVault {
           if (Object.hasOwn(p, key)) f[key] = p[key] ? String(p[key]) : null;
         }
         f.updatedAt = Math.max(f.updatedAt ?? 0, event.ts);
+        break;
+      }
+      case 'case.doc.attach': {
+        const c = this.cases.get(p.id);
+        if (!c) break;
+        const doc = normalizeClinicalDocSnapshot(p.doc, event.actor ?? {}, {
+          defaultSource: 'consultation',
+          fallbackTs: Number(event.ts) || 0,
+          fallbackId: `doc-${cleanStr(event.id, 64)}`,
+        });
+        c.clinical = isObj(c.clinical) ? c.clinical : {};
+        const list = Array.isArray(c.clinical.attachedDocs) ? c.clinical.attachedDocs : [];
+        const idx = list.findIndex((item) => item && item.id === doc.id);
+        if (idx >= 0) {
+          doc.createdAt = list[idx].createdAt || doc.createdAt;
+          doc.source = list[idx].source || doc.source;
+          if (doc.createdAt > doc.updatedAt) doc.updatedAt = doc.createdAt;
+          list[idx] = doc;
+        } else if (list.length < MAX_ATTACHED_CLINICAL_DOCS) {
+          list.push(doc);
+        }
+        c.clinical.attachedDocs = list;
+        c.updatedAt = Math.max(c.updatedAt ?? 0, Number(event.ts) || 0);
+        break;
+      }
+      case 'case.doc.remove': {
+        const c = this.cases.get(p.id);
+        if (!c) break;
+        const docId = cleanStr(p.docId, 64);
+        if (!docId || !isObj(c.clinical)) break;
+        const list = Array.isArray(c.clinical.attachedDocs) ? c.clinical.attachedDocs : [];
+        const next = list.filter((item) => item && item.id !== docId);
+        if (next.length !== list.length) {
+          c.clinical.attachedDocs = next;
+          c.updatedAt = Math.max(c.updatedAt ?? 0, Number(event.ts) || 0);
+        }
+        break;
+      }
+      case 'followup.doc.attach': {
+        const f = this.followUps.get(p.id);
+        if (!f) break;
+        const doc = normalizeClinicalDocSnapshot(p.doc, event.actor ?? {}, {
+          defaultSource: 'followup',
+          fallbackTs: Number(event.ts) || 0,
+          fallbackId: `doc-${cleanStr(event.id, 64)}`,
+        });
+        const list = Array.isArray(f.attachedDocs) ? f.attachedDocs : [];
+        const idx = list.findIndex((item) => item && item.id === doc.id);
+        if (idx >= 0) {
+          doc.createdAt = list[idx].createdAt || doc.createdAt;
+          doc.source = list[idx].source || doc.source;
+          if (doc.createdAt > doc.updatedAt) doc.updatedAt = doc.createdAt;
+          list[idx] = doc;
+        } else if (list.length < MAX_ATTACHED_CLINICAL_DOCS) {
+          list.push(doc);
+        }
+        f.attachedDocs = list;
+        f.updatedAt = Math.max(f.updatedAt ?? 0, Number(event.ts) || 0);
+        break;
+      }
+      case 'followup.doc.remove': {
+        const f = this.followUps.get(p.id);
+        if (!f) break;
+        const docId = cleanStr(p.docId, 64);
+        if (!docId || !Array.isArray(f.attachedDocs)) break;
+        const next = f.attachedDocs.filter((item) => item && item.id !== docId);
+        if (next.length !== f.attachedDocs.length) {
+          f.attachedDocs = next;
+          f.updatedAt = Math.max(f.updatedAt ?? 0, Number(event.ts) || 0);
+        }
         break;
       }
       case 'hours.set': {
@@ -6374,6 +6533,125 @@ export class PharmacyVault {
         missingRamqPending,
         totalFollowUps: this.followUps.size,
       };
+    }
+
+    if (action === 'pharmacy-clinical-doc-attach') {
+      const rawTargetKind = String(
+        body.targetKind ?? body.targetType ?? body.recordKind
+        ?? (typeof body.target === 'string' ? body.target : ''),
+      ).trim().toLowerCase();
+      const normalizedTargetKind = rawTargetKind === 'case' ? 'consultation' : rawTargetKind;
+      let targetKind = normalizedTargetKind === 'followup' || (!normalizedTargetKind && (body.followupId || body.followUpId))
+        ? 'followup'
+        : 'consultation';
+      let targetId = cleanStr(
+        targetKind === 'followup'
+          ? (body.targetId ?? body.followupId ?? body.followUpId ?? body.recordId ?? body.id)
+          : (body.targetId ?? body.caseId ?? body.recordId ?? body.id),
+        80,
+      );
+      let target = targetKind === 'followup' ? this.followUps.get(targetId) : this.cases.get(targetId);
+      if (!target && targetId) {
+        const altKind = targetKind === 'followup' ? 'consultation' : 'followup';
+        const altTarget = altKind === 'followup' ? this.followUps.get(targetId) : this.cases.get(targetId);
+        if (altTarget) {
+          targetKind = altKind;
+          target = altTarget;
+        }
+      }
+      if (!target) return { ok: false, code: 'request-unavailable' };
+      const existingList = targetKind === 'followup'
+        ? (Array.isArray(target.attachedDocs) ? target.attachedDocs : [])
+        : (Array.isArray(target.clinical?.attachedDocs) ? target.clinical.attachedDocs : []);
+      const rawDoc = isObj(body.doc) ? body.doc : body;
+      const requestedId = cleanStr(rawDoc.id ?? body.docId, 64);
+      const existing = requestedId ? (existingList.find((item) => item && item.id === requestedId) ?? null) : null;
+      if (!existing && existingList.length >= MAX_ATTACHED_CLINICAL_DOCS) {
+        return { ok: false, code: 'doc-quota' };
+      }
+      const actor = this.currentActorMeta?.() ?? null;
+      const nowTs = Date.now();
+      const defaultSource = targetKind === 'followup'
+        ? 'followup'
+        : (rawDoc.source === 'tools' || body.source === 'tools' ? 'tools' : 'consultation');
+      const normalized = normalizeClinicalDocSnapshot(
+        {
+          ...rawDoc,
+          kind: rawDoc.kind ?? body.kind,
+          id: existing?.id || requestedId || `doc-${randomHex(8)}`,
+          createdAt: existing?.createdAt ?? rawDoc.createdAt ?? nowTs,
+          updatedAt: nowTs,
+          source: existing?.source || rawDoc.source || body.source,
+          createdBy: actor?.name || existing?.createdBy || rawDoc.createdBy,
+          createdByLicense: actor?.licenseNumber || existing?.createdByLicense || rawDoc.createdByLicense,
+        },
+        actor,
+        { defaultSource, fallbackTs: nowTs, fallbackId: `doc-${randomHex(8)}` },
+      );
+      normalized.updatedAt = Math.max(nowTs, normalized.createdAt);
+      await this.appendEvent(
+        targetKind === 'followup' ? 'followup.doc.attach' : 'case.doc.attach',
+        targetId,
+        { id: targetId, doc: normalized, detail: `clinical-doc-attach:${normalized.kind}` },
+      );
+      const savedList = targetKind === 'followup'
+        ? (this.followUps.get(targetId)?.attachedDocs ?? [])
+        : (this.cases.get(targetId)?.clinical?.attachedDocs ?? []);
+      const saved = savedList.find((item) => item && item.id === normalized.id) ?? normalized;
+      return { ok: true, doc: clone(saved), targetKind, targetId };
+    }
+
+    if (action === 'pharmacy-clinical-doc-remove') {
+      const rawTargetKind = String(
+        body.targetKind ?? body.targetType ?? body.recordKind
+        ?? (typeof body.target === 'string' ? body.target : ''),
+      ).trim().toLowerCase();
+      const normalizedTargetKind = rawTargetKind === 'case' ? 'consultation' : rawTargetKind;
+      let targetKind = normalizedTargetKind === 'followup' || (!normalizedTargetKind && (body.followupId || body.followUpId))
+        ? 'followup'
+        : 'consultation';
+      let targetId = cleanStr(
+        targetKind === 'followup'
+          ? (body.targetId ?? body.followupId ?? body.followUpId ?? body.recordId ?? body.id)
+          : (body.targetId ?? body.caseId ?? body.recordId ?? body.id),
+        80,
+      );
+      const docId = cleanStr(body.docId ?? body.removeDocId ?? (isObj(body.doc) ? body.doc.id : ''), 64);
+      if (!docId) return { ok: false, code: 'request-invalid' };
+      let target = targetId
+        ? (targetKind === 'followup' ? this.followUps.get(targetId) : this.cases.get(targetId))
+        : null;
+      if (!target) {
+        for (const f of this.followUps.values()) {
+          if (Array.isArray(f?.attachedDocs) && f.attachedDocs.some((d) => d && d.id === docId)) {
+            target = f;
+            targetKind = 'followup';
+            targetId = f.id;
+            break;
+          }
+        }
+      }
+      if (!target) {
+        for (const c of this.cases.values()) {
+          if (Array.isArray(c?.clinical?.attachedDocs) && c.clinical.attachedDocs.some((d) => d && d.id === docId)) {
+            target = c;
+            targetKind = 'consultation';
+            targetId = c.id;
+            break;
+          }
+        }
+      }
+      if (!target) return { ok: false, code: 'request-unavailable' };
+      const list = targetKind === 'followup'
+        ? (Array.isArray(target.attachedDocs) ? target.attachedDocs : [])
+        : (Array.isArray(target.clinical?.attachedDocs) ? target.clinical.attachedDocs : []);
+      if (!list.some((d) => d && d.id === docId)) return { ok: false, code: 'doc-not-found' };
+      await this.appendEvent(
+        targetKind === 'followup' ? 'followup.doc.remove' : 'case.doc.remove',
+        targetId,
+        { id: targetId, docId, detail: 'clinical-doc-remove' },
+      );
+      return { ok: true, targetKind, targetId, docId };
     }
 
     if (action === 'pharmacy-tools-get') {

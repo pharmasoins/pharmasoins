@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/tokens.css?v=20261228-w5">
   <link rel="stylesheet" href="/intake.css?v=20261228-w20">
-  <link rel="stylesheet" href="/tableau.css?v=20261231-hdr2">
+  <link rel="stylesheet" href="/tableau.css?v=20261231-cdoc2">
   <link rel="stylesheet" href="/vaccination.css?v=20261228-w12">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -248,7 +248,7 @@
             <button type="button" class="tab" data-panel="patients" aria-pressed="false">Patients</button>
             <button type="button" class="tab" data-panel="history" aria-pressed="false">Historique</button>
             <button type="button" class="tab" data-panel="agenda" aria-pressed="false">Agenda <span id="agenda-badge" class="tab-badge" hidden>0</span></button>
-            <button type="button" class="tab" data-panel="tools" aria-pressed="false">Outils</button>
+            <button type="button" class="tab" data-panel="tools" aria-pressed="false">Autres outils</button>
           </nav>
           <button type="button" id="view-tabs-next" class="view-tabs-arrow is-next" aria-label="Onglets suivants" title="Onglets suivants" hidden>›</button>
         </div>
@@ -262,7 +262,7 @@
             <span class="assistant-pill-label">IA</span>
           </button>
           <button id="toolbox-open" type="button" class="topbar-icon-btn" aria-label="Boîte à outils" title="Boîte à outils">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v4"/><path d="M10 13h4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M18 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
           </button>
         </div>
       </div>
@@ -976,6 +976,8 @@
                       <button type="button" id="intervention-lab-req-btn" class="secondary">Requête labo</button>
                       <button type="button" id="intervention-doctor-notice-btn" class="secondary">Avis médecin</button>
                     </div>
+
+                    <section id="case-attached-docs" class="attached-docs-strip" aria-label="Documents cliniques joints" hidden></section>
 
                     <div class="actions doc-actions intervention-utility-actions">
                       <select id="pms-copy-format" class="pms-copy-format-select" aria-label="Format de copie pour logiciel de pharmacie">
@@ -3530,6 +3532,7 @@
         <button type="button" id="followup-act-open-case" class="secondary compact-btn">Ouvrir en consultation</button>
       </div>
     </div>
+    <div id="followup-attached-docs" class="followup-attached-docs" aria-label="Documents cliniques joints" hidden></div>
     <form id="followup-act-form" novalidate>
       <div class="field">
         <label id="followup-act-outcome-label">Résultat clinique du suivi</label>
@@ -4124,7 +4127,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261231-ai7"></script>
-  <script type="module" src="/site-lang.js?v=20261231-hdr2"></script>
+  <script type="module" src="/tableau.js?v=20261231-cdoc2"></script>
+  <script type="module" src="/site-lang.js?v=20261231-ux13"></script>
 </body>
 </html>

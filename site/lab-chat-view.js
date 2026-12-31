@@ -873,8 +873,8 @@ export function mountLabChatView(container, options = {}) {
 
     queryBar.append(searchWrap, urgentFilterBtn);
 
-    // Fast 1-line inline composer (no role selector — just write & press Enter)
-    const agendaForm = el('form', 'chat-agenda-form');
+    // Compact inline composer: note input + date/shift/urgent/attach + Ajouter on one balanced flex row
+    const agendaForm = el('form', 'chat-agenda-form chat-agenda-composer');
     agendaForm.id = 'chat-agenda-form';
     const agendaMainRow = el('div', 'chat-agenda-composer-main');
     const agendaInput = el('input', 'chat-agenda-input');
@@ -884,16 +884,7 @@ export function mountLabChatView(container, options = {}) {
     agendaInput.placeholder = en
       ? 'Write a note for this date… (Enter to add)'
       : 'Écrire une note pour cette date… (Entrée pour ajouter)';
-    const agendaSubmitBtn = el('button', 'primary compact-btn', en ? 'Add' : 'Ajouter');
-    agendaSubmitBtn.type = 'submit';
-    agendaSubmitBtn.id = 'chat-agenda-submit';
-    agendaMainRow.append(agendaInput, agendaSubmitBtn);
 
-    const agendaPendingStrip = el('div', 'chat-pending-links');
-    agendaPendingStrip.id = 'chat-agenda-pending-links';
-    agendaPendingStrip.hidden = true;
-
-    const agendaControls = el('div', 'chat-agenda-controls');
     const agendaDateInput = el('input', 'chat-agenda-date-input');
     agendaDateInput.type = 'date';
     agendaDateInput.id = 'chat-agenda-date';
@@ -918,19 +909,30 @@ export function mountLabChatView(container, options = {}) {
     agendaAttachBtn.type = 'button';
     agendaAttachBtn.id = 'chat-agenda-attach';
 
+    const agendaSubmitBtn = el('button', 'primary compact-btn', en ? 'Add' : 'Ajouter');
+    agendaSubmitBtn.type = 'submit';
+    agendaSubmitBtn.id = 'chat-agenda-submit';
+
     const agendaStatusLine = el('p', 'small status chat-status', '');
     agendaStatusLine.id = 'chat-agenda-status';
     agendaStatusLine.setAttribute('role', 'status');
     agendaStatusLine.setAttribute('aria-live', 'polite');
 
-    agendaControls.append(
+    agendaMainRow.append(
+      agendaInput,
       agendaDateInput,
       agendaShiftSel,
       agendaUrgentBtn,
       agendaAttachBtn,
+      agendaSubmitBtn,
       agendaStatusLine,
     );
-    agendaForm.append(agendaMainRow, agendaPendingStrip, agendaControls);
+
+    const agendaPendingStrip = el('div', 'chat-pending-links');
+    agendaPendingStrip.id = 'chat-agenda-pending-links';
+    agendaPendingStrip.hidden = true;
+
+    agendaForm.append(agendaMainRow, agendaPendingStrip);
 
     const searchBanner = el('div', 'chat-agenda-search-banner');
     searchBanner.id = 'chat-agenda-search-banner';

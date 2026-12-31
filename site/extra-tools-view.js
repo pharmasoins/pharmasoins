@@ -1,6 +1,8 @@
 // Dashboard "Autres outils" tab: transfer form, 35-period blister-pack calendar (Dispill),
-// and 2-week team schedule — backed by local pharmacy storage.
+// 2-week team schedule, doctor notices, and laboratory requisitions — backed by local pharmacy storage.
 // Strictly DOM-safe (pure createElement/textContent, zero third-party requests, zero client cookies).
+
+import { mountClinicalDocsInline } from '/clinical-docs-view.js?v=20261231-cdoc2';
 
 const DAYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
@@ -101,7 +103,6 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
 
   const api = options.api;
   const getPharmacy = typeof options.getPharmacy === 'function' ? options.getPharmacy : () => null;
-  const openToolbox = typeof options.openToolbox === 'function' ? options.openToolbox : () => {};
   const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
 
   let activeSubTab = 'transfer';
@@ -121,15 +122,10 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   const headText = node('div');
   const titleEl = node('h2', '', 'Autres outils');
   titleEl.id = 'tools-panel-title';
-  const subEl = node('p', 'muted small', 'Formulaire de transfert, calendrier pilulier et horaire — enregistrés localement dans le dossier de votre pharmacie.');
+  const subEl = node('p', 'muted small tools-panel-subtitle', 'Transfert, avis médecin, analyse de sang, calendrier pilulier et horaire — conservés dans votre dossier local.');
+  subEl.id = 'tools-panel-subtitle';
   headText.append(titleEl, subEl);
-  const headActions = node('div', 'tools-header-actions');
-  const openToolboxBtn = node('button', 'secondary compact-btn', 'Boîte à outils & références');
-  openToolboxBtn.type = 'button';
-  openToolboxBtn.id = 'tools-open-toolbox-btn';
-  openToolboxBtn.addEventListener('click', () => openToolbox());
-  headActions.append(openToolboxBtn);
-  headerBar.append(headText, headActions);
+  headerBar.append(headText);
 
   const subTabs = node('div', 'tools-subtabs');
   subTabs.id = 'tools-subtabs';
@@ -137,7 +133,9 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   subTabs.setAttribute('aria-label', 'Catégories d’autres outils');
 
   const SUBTAB_DEFS = [
-    ['transfer', 'Formulaire de transfert'],
+    ['transfer', 'Transfert'],
+    ['doctor', 'Avis médecin'],
+    ['lab', 'Analyse de sang'],
     ['dispill', 'Calendrier pilulier (Dispill)'],
     ['timesheet', 'Horaire d’équipe'],
   ];
@@ -1582,11 +1580,52 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
   tsCard.append(tsHeaderRow, tsPresetBar, tsConfigBox, tsControls, tsWeeksContainer);
   timesheetPane.append(tsCard);
 
+  // ---------------------------------------------------------------------------
+  // 4. Clinical outbound documents reused inline: Avis médecin + Requête labo
+  // ---------------------------------------------------------------------------
+  const clinicalInlineOptions = {
+    getPharmacy,
+    getPharmacist: typeof options.getPharmacist === 'function' ? options.getPharmacist : () => ({ name: '', license: '' }),
+    invokeDocAi: typeof options.invokeDocAi === 'function' ? options.invokeDocAi : undefined,
+    onLogCommunication: typeof options.onLogCommunication === 'function' ? options.onLogCommunication : undefined,
+    onShareToTeam: typeof options.onShareToTeam === 'function' ? options.onShareToTeam : undefined,
+    onAttachDoc: typeof options.onAttachDoc === 'function' ? options.onAttachDoc : undefined,
+    onClinicalDocsChanged: typeof options.onClinicalDocsChanged === 'function' ? options.onClinicalDocsChanged : undefined,
+    getLinkableRecords: typeof options.getLinkableRecords === 'function' ? options.getLinkableRecords : undefined,
+    getRecordContext: typeof options.getRecordContext === 'function' ? options.getRecordContext : undefined,
+    onStatus,
+  };
+
+  const doctorPane = node('section', 'tools-pane');
+  doctorPane.id = 'tools-pane-doctor';
+  doctorPane.setAttribute('role', 'tabpanel');
+  doctorPane.setAttribute('aria-labelledby', 'tools-tab-doctor');
+  const doctorCard = node('div', 'tools-card');
+  const doctorInlineHost = node('div', 'cdoc-inline-host');
+  doctorInlineHost.id = 'tools-doctor-inline';
+  doctorCard.append(doctorInlineHost);
+  doctorPane.append(doctorCard);
+
+  const labPane = node('section', 'tools-pane');
+  labPane.id = 'tools-pane-lab';
+  labPane.setAttribute('role', 'tabpanel');
+  labPane.setAttribute('aria-labelledby', 'tools-tab-lab');
+  const labCard = node('div', 'tools-card');
+  const labInlineHost = node('div', 'cdoc-inline-host');
+  labInlineHost.id = 'tools-lab-inline';
+  labCard.append(labInlineHost);
+  labPane.append(labCard);
+
+  const doctorInlineController = mountClinicalDocsInline(doctorInlineHost, { ...clinicalInlineOptions, kind: 'doctor' });
+  const labInlineController = mountClinicalDocsInline(labInlineHost, { ...clinicalInlineOptions, kind: 'lab' });
+
   paneMap.set('transfer', transferPane);
   paneMap.set('dispill', dispillPane);
   paneMap.set('timesheet', timesheetPane);
+  paneMap.set('doctor', doctorPane);
+  paneMap.set('lab', labPane);
 
-  root.append(headerBar, subTabs, transferPane, dispillPane, timesheetPane);
+  root.append(headerBar, subTabs, transferPane, doctorPane, labPane, dispillPane, timesheetPane);
   container.replaceChildren(root);
   setSubTab(activeSubTab);
 
@@ -1666,11 +1705,15 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
     const en = isToolsEn();
     const set = (el, txt) => { if (el) el.textContent = txt; };
     set(subEl, en
-      ? 'Transfer form, blister-pack calendar, and team shifts — saved locally in your pharmacy folder.'
-      : 'Formulaire de transfert, calendrier pilulier et horaire d’équipe — enregistrés localement dans le dossier de votre pharmacie.');
-    set(tabBtnMap.get('transfer'), en ? 'Transfer form' : 'Formulaire de transfert');
-    set(tabBtnMap.get('dispill'), en ? 'Blister-pack calendar (Dispill)' : 'Calendrier pilulier (Dispill)');
-    set(tabBtnMap.get('timesheet'), en ? 'Team shifts' : 'Horaire d’équipe');
+      ? 'Transfer, doctor notice, blood work, blister calendar, and team schedule — kept in your local pharmacy folder.'
+      : 'Transfert, avis médecin, analyse de sang, calendrier pilulier et horaire — conservés dans votre dossier local.');
+    set(tabBtnMap.get('transfer'), en ? 'Transfer' : 'Transfert');
+    set(tabBtnMap.get('doctor'), en ? 'Doctor notice' : 'Avis médecin');
+    set(tabBtnMap.get('lab'), en ? 'Blood work' : 'Analyse de sang');
+    set(tabBtnMap.get('dispill'), en ? 'Blister calendar (Dispill)' : 'Calendrier pilulier (Dispill)');
+    set(tabBtnMap.get('timesheet'), en ? 'Team schedule' : 'Horaire d’équipe');
+    doctorInlineController?.applyLang?.();
+    labInlineController?.applyLang?.();
     const tHeading = transferTopbar.querySelector('h3');
     set(tHeading, en ? 'Transfer request form' : 'Formulaire de demande de transfert');
     reqToggleBtn.textContent = reqFieldsWrap.hidden
@@ -1777,6 +1820,8 @@ export function mountExtraToolsView(containerArg, optionsArg = {}) {
       dpOutput.replaceChildren();
       transferStatus.textContent = '';
       tsStatus.textContent = '';
+      doctorInlineController?.reset?.();
+      labInlineController?.reset?.();
     },
   };
 }

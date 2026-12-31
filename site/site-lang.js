@@ -277,7 +277,7 @@ export const SITE_PAGE_EN = Object.freeze({
       patients: 'Patients',
       claim: 'Add a consultation request',
       history: 'History',
-      tools: 'Tools',
+      tools: 'Other tools',
       settings: 'Settings',
       chat: 'Chat',
       agenda: 'Agenda',
@@ -2013,14 +2013,14 @@ function applyTableauPage(lang) {
   setText(byId('vault-staff-select-confirm'), 'Confirm user', lang);
 
   if (byId('tools-panel-title')) {
-    setText(byId('tools-panel-title'), 'More tools', lang);
-    setText(qs('#tools-panel .tools-header-bar p.muted'), 'Transfer form, clinical calculators, blister-pack calendar, and schedule — stored locally in your pharmacy folder.', lang);
-    setText(byId('tools-open-toolbox-btn'), 'Toolbox & references', lang);
+    setText(byId('tools-panel-title'), 'Other tools', lang);
+    setText(byId('tools-panel-subtitle'), 'Transfer, doctor notice, blood work, blister calendar, and team schedule — kept in your local pharmacy folder.', lang);
     for (const [id, val] of [
-      ['tools-tab-transfer', 'Transfer form'],
-      ['tools-tab-calculator', 'Clinical calculator'],
-      ['tools-tab-dispill', 'Blister-pack calendar (Dispill)'],
-      ['tools-tab-timesheet', 'Team shifts'],
+      ['tools-tab-transfer', 'Transfer'],
+      ['tools-tab-doctor', 'Doctor notice'],
+      ['tools-tab-lab', 'Blood work'],
+      ['tools-tab-dispill', 'Blister calendar (Dispill)'],
+      ['tools-tab-timesheet', 'Team schedule'],
       ['tools-transfer-save-requester', 'Save local details'],
       ['tools-transfer-pharmacist-save', '+ Save'],
       ['tools-transfer-pharmacist-remove', 'Remove'],

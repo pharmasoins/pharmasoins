@@ -1051,7 +1051,7 @@ test('20261208 pre-public: Autres outils suite, Places autofill hints, and edita
   const tableauJs = readSite('tableau.js');
   const extraToolsJs = readSite('extra-tools-view.js');
 
-  assert.match(tableauHtml, /data-panel="tools"[^>]*>\s*Outils/);
+  assert.match(tableauHtml, /data-panel="tools"[^>]*>\s*Autres outils/);
   assert.match(tableauHtml, /id="tools-panel"/);
   assert.match(tableauHtml, /id="tools-print-sheet"/);
   assert.match(tableauHtml, /id="vault-create-places-hint"/);
@@ -1067,6 +1067,50 @@ test('20261208 pre-public: Autres outils suite, Places autofill hints, and edita
   assert.doesNotMatch(extraToolsJs, /tools-tab-calculator/);
   for (const subTab of ['transfer', 'dispill', 'timesheet']) {
     assert.match(extraToolsJs, new RegExp(`tools-tab-${subTab}`), `missing ${subTab} sub-tab`);
+  }
+});
+
+test('20261231 UI polish: BookOpen toolbox icon, decluttered Autres outils header, compact Agenda search and composer', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauCss = readSite('tableau.css');
+  const extraToolsJs = readSite('extra-tools-view.js');
+  const siteLangJs = readSite('site-lang.js');
+  const labChatJs = readSite('lab-chat-view.js');
+
+  const toolboxBtn = tableauHtml.match(/<button id="toolbox-open"[\s\S]*?<\/button>/)?.[0] ?? '';
+  assert.match(toolboxBtn, /class="topbar-icon-btn"/);
+  assert.match(toolboxBtn, /aria-label="Boîte à outils"/);
+  assert.match(toolboxBtn, /title="Boîte à outils"/);
+  assert.match(toolboxBtn, /<svg width="16" height="16" viewBox="0 0 24 24"[^>]*aria-hidden="true">/);
+  assert.match(toolboxBtn, /<path d="M12 7v14"\/>/);
+  assert.match(toolboxBtn, /<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"\/>/);
+  assert.doesNotMatch(toolboxBtn, /M12 11v4|M10 13h4/, 'BriefcaseMedical icon is replaced by BookOpen');
+
+  // Autres outils header: duplicate toolbox CTA and redundant subtitle stay removed.
+  assert.equal(extraToolsJs.includes('tools-open-toolbox-btn'), false);
+  assert.equal(extraToolsJs.includes('Boîte à outils & références'), false);
+  assert.equal(extraToolsJs.includes('enregistrés localement dans le dossier de votre pharmacie'), false);
+  assert.equal(extraToolsJs.includes('tools-header-actions'), false);
+  assert.equal(siteLangJs.includes('tools-open-toolbox-btn'), false);
+  assert.equal(siteLangJs.includes('blister-pack calendar, and schedule — stored locally'), false);
+  assert.match(extraToolsJs, /const titleEl = node\('h2', '', 'Autres outils'\)/);
+
+  // Agenda search capped beside Urgent filter, full-width on narrow mobile.
+  assert.match(tableauCss, /\.chat-agenda-search-wrap\s*\{\s*flex:\s*0 1 360px;\s*max-width:\s*360px;\s*width:\s*100%;/);
+  assert.match(tableauCss, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.chat-agenda-search-wrap\s*\{[^}]*flex:\s*1 1 100%;[^}]*max-width:\s*none;/);
+
+  // Agenda composer: one balanced flex row with proportional input and right-aligned Ajouter.
+  assert.match(tableauCss, /\.chat-agenda-composer-main\s*\{\s*display:\s*flex;\s*flex-wrap:\s*wrap;\s*align-items:\s*center;/);
+  assert.match(tableauCss, /\.chat-agenda-input\s*\{\s*flex:\s*1 1 260px;\s*min-width:\s*220px;\s*max-width:\s*460px;/);
+  assert.match(tableauCss, /\.chat-agenda-composer-main #chat-agenda-submit\s*\{\s*margin-left:\s*auto;/);
+  assert.match(labChatJs, /el\('form', 'chat-agenda-form chat-agenda-composer'\)/);
+  for (const id of [
+    'chat-agenda-search', 'chat-agenda-search-banner', 'chat-agenda-search-clear',
+    'chat-agenda-composer-main', 'chat-agenda-input', 'chat-agenda-date', 'chat-agenda-shift',
+    'chat-agenda-urgent', 'chat-agenda-attach', 'chat-agenda-submit',
+  ]) {
+    assert.ok(labChatJs.includes(id), `lab-chat-view.js keeps ${id}`);
   }
 });
 

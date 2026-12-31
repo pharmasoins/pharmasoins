@@ -1448,6 +1448,14 @@ export function mountAiAssistantView(container, options = {}) {
         });
         right.append(openBtn);
       }
+      if (act.openClinicalDoc) {
+        const openFormBtn = el('button', 'secondary compact-btn assistant-open-clinical-doc-btn', en ? 'Open form →' : 'Ouvrir le formulaire →');
+        openFormBtn.type = 'button';
+        openFormBtn.addEventListener('click', () => {
+          options.onOpenClinicalDocDraft?.(act.openClinicalDoc);
+        });
+        right.append(openFormBtn);
+      }
       row.append(right);
       list.append(row);
     }
@@ -1510,8 +1518,10 @@ export function mountAiAssistantView(container, options = {}) {
       if (target) {
         target.status = r.ok ? 'done' : 'error';
         target.error = r.error || '';
+        if (r.openClinicalDoc) target.openClinicalDoc = r.openClinicalDoc;
       }
     }
+    const firstOpenDoc = execRes.results.find((r) => r.ok && r.openClinicalDoc)?.openClinicalDoc || null;
     plan.applying = false;
     plan.applied = execRes.appliedCount > 0 && execRes.failedCount === 0;
     plan.applyMessage = en
@@ -1520,6 +1530,7 @@ export function mountAiAssistantView(container, options = {}) {
     await options.onVaultMutated?.(execRes.touchedPanels);
     await refreshVaultContext();
     renderMessages();
+    if (firstOpenDoc) options.onOpenClinicalDocDraft?.(firstOpenDoc);
   }
 
   async function copyMessageText(msgId, text) {

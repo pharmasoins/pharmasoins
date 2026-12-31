@@ -67,7 +67,7 @@ function renderStatusHtml({ ok, parsed, lang = 'fr' }) {
   <title>${en ? 'Service status | Pharmasoins' : 'État du service | Pharmasoins'}</title>
   <link rel="stylesheet" href="/styles.css?v=20261224-ux11">
   <script src="/theme.js?v=20261207-audit"></script>
-  <script type="module" src="/site-lang.js?v=20261224-ux11"></script>
+  <script type="module" src="/site-lang.js?v=20261231-ux13"></script>
 </head>
 <body class="home comment status-page">
   <a class="skip" href="#main">${en ? 'Skip to content' : 'Aller au contenu'}</a>
