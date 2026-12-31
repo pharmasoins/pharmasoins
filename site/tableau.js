@@ -2634,7 +2634,7 @@ async function ensureExtraToolsMounted() {
   if (!host || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261231-ux13');
+  if (!extraToolsModulePromise) extraToolsModulePromise = import('/extra-tools-view.js?v=20261231-chat3');
   const mod = await extraToolsModulePromise;
   if (!extraToolsController && mod?.mountExtraToolsView) {
     extraToolsController = mod.mountExtraToolsView(host, {
@@ -2863,7 +2863,7 @@ async function ensureLabChatMounted() {
     return null;
   }
   await loadVaultModules();
-  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261231-ux14');
+  if (!labChatModulePromise) labChatModulePromise = import('/lab-chat-view.js?v=20261231-chat3');
   const mod = await labChatModulePromise;
   if (!labChatController && mod?.mountLabChatView) {
     labChatController = mod.mountLabChatView(host, {
@@ -3295,7 +3295,7 @@ async function ensureClinicalDocsMounted() {
   if (!dialogEl || typeof globalThis.location?.protocol !== 'string' || !globalThis.location.protocol.startsWith('http')) {
     return null;
   }
-  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261231-cdoc2');
+  if (!clinicalDocsModulePromise) clinicalDocsModulePromise = import('/clinical-docs-view.js?v=20261231-chat3');
   const mod = await clinicalDocsModulePromise;
   if (!clinicalDocsController && mod?.mountClinicalDocsModal) {
     clinicalDocsController = mod.mountClinicalDocsModal(dialogEl, {

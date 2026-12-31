@@ -2825,20 +2825,27 @@ try {
   await ws1.locator('#chat-send-btn').click();
   await ws1.waitForFunction(() => /À vérifier pour Camille ChatLink SVP/.test(document.getElementById('chat-messages-list')?.textContent ?? ''));
 
-  // Create, rename, archive, filter, and restore a second tab.
+  // Create, add post-it via modal, rename/archive via right-click context menu, filter, and restore a second tab.
   await ws1.locator('#chat-new-tab-btn').click();
   await ws1.locator('#chat-new-tab-input').fill('Comptoir 2');
   await ws1.locator('#chat-new-tab-submit').click();
-  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Comptoir 2');
-  await ws1.locator('#chat-rename-tab-btn').click();
+  await ws1.waitForFunction(() => /Comptoir 2/.test(document.querySelector('#chat-tabs-list .chat-thread-tab[aria-current="true"]')?.textContent ?? ''));
+  await ws1.locator('#chat-sticky-toggle').click();
+  await ws1.locator('#chat-sticky-dialog[open]').waitFor({ state: 'visible' });
+  await ws1.locator('#chat-sticky-input').fill('Note test post-it modal');
+  await ws1.locator('#chat-sticky-save').click();
+  await ws1.waitForFunction(() => /Note test post-it modal/.test(document.getElementById('chat-stickies-bar')?.textContent ?? ''));
+  await ws1.locator('#chat-tabs-list .chat-thread-tab[aria-current="true"]').click({ button: 'right' });
+  await ws1.locator('.chat-thread-context-menu [data-ctx-action="rename"]').click();
   await ws1.locator('#chat-rename-tab-input').fill('Piluliers');
   await ws1.locator('#chat-rename-tab-save').click();
-  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Piluliers');
-  await ws1.locator('#chat-archive-tab-btn').click();
+  await ws1.waitForFunction(() => /Piluliers/.test(document.querySelector('#chat-tabs-list .chat-thread-tab[aria-current="true"]')?.textContent ?? ''));
+  await ws1.locator('#chat-tabs-list .chat-thread-tab[aria-current="true"]').click({ button: 'right' });
+  await ws1.locator('.chat-thread-context-menu [data-ctx-action="archive"]').click();
   await ws1.locator('#chat-filter-archived').click();
   await ws1.waitForFunction(() => /Piluliers/.test(document.getElementById('chat-tabs-list')?.textContent ?? ''));
   await ws1.locator('#chat-restore-inline-btn').click();
-  await ws1.waitForFunction(() => document.getElementById('chat-active-tab-title')?.textContent === 'Piluliers');
+  await ws1.waitForFunction(() => /Piluliers/.test(document.querySelector('#chat-tabs-list .chat-thread-tab[aria-current="true"]')?.textContent ?? ''));
 
   // Contrast audit (light + dark) and 390px overflow check on #chat-panel (Discussions).
   const chatLightContrast = await auditRenderedContrast(ws1);

@@ -1641,7 +1641,13 @@ test('Clinical docs Autres outils inline panes, attach controls, picker, and att
   assert.match(docsViewJs, /export function mountClinicalDocsInline/);
   assert.match(docsViewJs, /data-cdoc-field/);
   assert.match(docsViewJs, /cdoc-link-picker/);
-  assert.match(docsViewJs, /Lier à un patient \/ dossier/);
+  // Inline header: no filler subtitle, no duplicate link-trigger button, and one attach button inside .cdoc-inline-head.
+  assert.equal(docsViewJs.includes('cdoc-inline-sub'), false, 'inline clinical docs must not render a filler subtitle');
+  assert.equal(docsViewJs.includes('cdoc-link-trigger'), false, 'inline clinical docs must not render a duplicate link-trigger button');
+  assert.match(docsViewJs, /const head = el\('div', 'cdoc-inline-head'\);[\s\S]*?head\.append\(title, buildAttachBar\(\)\);/);
+  assert.match(docsViewJs, /function buildAttachBar\(\) \{[\s\S]*?attachBtn = el\('button', 'primary compact-btn cdoc-attach-btn', 'Joindre au dossier'\)/);
+  assert.match(docsViewJs, /if \(inline\) \{\s*targetArea\.append\(attachStatus, attachBtn\);\s*bar\.append\(targetArea\);/);
+  assert.match(tableauCss, /\.cdoc-inline-head \.cdoc-attach-bar\s*\{/);
   assert.match(docsViewJs, /Joindre au dossier/);
   assert.match(docsViewJs, /Mettre à jour la pièce jointe/);
   assert.match(docsViewJs, /Joint au dossier/);
@@ -1754,11 +1760,39 @@ test('Clavardage UX: dynamic viewport fit, tidy GIF picker, hover/context action
   assert.match(tableauCss, /\.chat-fmt-btn\.is-active,\s*\.chat-fmt-btn\[aria-pressed="true"\]/);
   assert.match(tableauCss, /\.chat-wysiwyg\.is-empty::before/);
 
-  // 6. Cache busters consistent across html/js imports + zero HTML sinks.
-  assert.match(tableauHtml, /tableau\.css\?v=20261231-ux14/);
-  assert.match(tableauHtml, /tableau\.js\?v=20261231-ux14/);
-  assert.match(tableauJs, /lab-chat-view\.js\?v=20261231-ux14/);
-  assert.match(chatViewJs, /lab-chat-rich\.js\?v=20261231-ux14/);
+  // 6. Clavardage sidebar controls + right-click channel menu + sticky note dialog.
+  assert.match(chatViewJs, /chat-sidebar-actions/);
+  assert.match(chatViewJs, /\+ Onglet/);
+  assert.match(chatViewJs, /t\('chat-new-tab-btn', '\+ Onglet', '\+ Tab'\)/);
+  assert.match(chatViewJs, /\+ Post-it/);
+  assert.match(chatViewJs, /stickyToggleBtn\.disabled = !canAddSticky/);
+  assert.equal(chatViewJs.includes('chat-msg-filter-bar'), false, 'message filter bar must be removed');
+  assert.equal(chatViewJs.includes('chat-msg-filter-btn'), false, 'message filter buttons must be removed');
+  assert.equal(chatViewJs.includes('msgFilter'), false, 'message filtering should default to all');
+  assert.equal(chatViewJs.includes('chat-thread-head'), false, 'right-panel channel header bar must be removed');
+  assert.match(chatViewJs, /function openThreadContextMenu/);
+  assert.match(chatViewJs, /btn\.addEventListener\('contextmenu'/);
+  assert.match(chatViewJs, /openThreadContextMenu\(tab, ev\.clientX, ev\.clientY\)/);
+  assert.match(chatViewJs, /Renommer/);
+  assert.match(chatViewJs, /Archiver/);
+  assert.match(chatViewJs, /Désarchiver/);
+  assert.match(chatViewJs, /const stickyDialog = el\('dialog', 'chat-sticky-dialog'\)/);
+  assert.match(chatViewJs, /stickyDialog\.id = 'chat-sticky-dialog'/);
+  assert.match(chatViewJs, /const stickyInput = el\('textarea'/);
+  assert.match(chatViewJs, /showModal\(\)/);
+  assert.match(chatViewJs, /chat-sticky-dialog-actions/);
+  assert.equal(chatViewJs.includes('stickiesBar.append(stickyForm'), false, 'post-it composer must not be inline in the stickies strip');
+  assert.match(tableauCss, /\.chat-sticky-dialog\s*\{/);
+  assert.match(tableauCss, /\.chat-stickies-bar\s*\{[\s\S]*?flex-shrink:\s*0;/);
+  assert.match(tableauCss, /\.chat-stickies-bar\s*\{[\s\S]*?overflow-y:\s*auto;/);
+
+  // 7. Cache busters consistent across html/js imports + zero HTML sinks.
+  assert.match(tableauHtml, /tableau\.css\?v=20261231-chat3/);
+  assert.match(tableauHtml, /tableau\.js\?v=20261231-chat3/);
+  assert.match(tableauJs, /lab-chat-view\.js\?v=20261231-chat3/);
+  assert.match(tableauJs, /extra-tools-view\.js\?v=20261231-chat3/);
+  assert.match(tableauJs, /clinical-docs-view\.js\?v=20261231-chat3/);
+  assert.match(chatViewJs, /lab-chat-rich\.js\?v=20261231-chat3/);
   assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(chatViewJs), false);
   assert.equal(/\.(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(chatRichJs), false);
 });

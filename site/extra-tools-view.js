@@ -2,7 +2,7 @@
 // 2-week team schedule, doctor notices, and laboratory requisitions — backed by local pharmacy storage.
 // Strictly DOM-safe (pure createElement/textContent, zero third-party requests, zero client cookies).
 
-import { mountClinicalDocsInline } from '/clinical-docs-view.js?v=20261231-cdoc2';
+import { mountClinicalDocsInline } from '/clinical-docs-view.js?v=20261231-chat3';
 
 const DAYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 

@@ -16,7 +16,7 @@ import {
   parseIsoDateLocal,
   shiftIsoDate,
   summarizeAgendaByDate,
-} from './lab-chat-agenda-utils.js?v=20261228-w16';
+} from './lab-chat-agenda-utils.js?v=20261231-chat3';
 import {
   CHAT_FONT_FAMILY_OPTIONS,
   CHAT_FONT_SIZE_OPTIONS,
@@ -34,7 +34,7 @@ import {
   rememberRecentEmoji,
   searchEmojis,
   serializeEditorToMarkup,
-} from './lab-chat-rich.js?v=20261231-ux14';
+} from './lab-chat-rich.js?v=20261231-chat3';
 
 const ROLE_LABELS_FR = Object.freeze({
   pharmacist: 'Pharmacien',
@@ -177,7 +177,6 @@ export function mountLabChatView(container, options = {}) {
   let activeVaultActor = null;
   let workspaceMode = 'chat'; // 'chat' | 'agenda'
   let tabFilter = 'active';
-  let msgFilter = 'all'; // 'all' | 'tasks' | 'urgent'
   let activeTabId = 'lab-general';
   let pendingLinks = [];
   let linkPickerOpen = false;
@@ -186,7 +185,7 @@ export function mountLabChatView(container, options = {}) {
   let linkOptions = { consultations: [], followups: [], vaccinations: [] };
   let renameOpen = false;
   let newTabOpen = false;
-  let stickyFormOpen = false;
+  let stickyDialogOpen = false;
   let stickyColor = 'amber';
   let composeIsTask = false;
   let composeUrgent = false;
@@ -211,6 +210,7 @@ export function mountLabChatView(container, options = {}) {
   let chatConfirmDeleteId = '';
   let contextMenuEl = null;
   let contextMenuMsgId = '';
+  let threadContextMenuEl = null;
   let viewportRaf = 0;
   let lastViewportHeightValue = 0;
 
@@ -536,9 +536,14 @@ export function mountLabChatView(container, options = {}) {
     archivedFilterBtn.setAttribute('aria-pressed', 'false');
     filterBar.append(activeFilterBtn, archivedFilterBtn);
 
-    const newTabBtn = el('button', 'primary compact-btn chat-new-tab-btn', '+ Nouvel onglet');
+    const sidebarActions = el('div', 'chat-sidebar-actions');
+    const newTabBtn = el('button', 'primary compact-btn chat-new-tab-btn', '+ Onglet');
     newTabBtn.type = 'button';
     newTabBtn.id = 'chat-new-tab-btn';
+    const stickyToggleBtn = el('button', 'secondary compact-btn chat-sticky-toggle-btn', '+ Post-it');
+    stickyToggleBtn.type = 'button';
+    stickyToggleBtn.id = 'chat-sticky-toggle';
+    sidebarActions.append(newTabBtn, stickyToggleBtn);
 
     const newTabForm = el('form', 'chat-inline-form');
     newTabForm.id = 'chat-new-tab-form';
@@ -564,53 +569,36 @@ export function mountLabChatView(container, options = {}) {
     tabsList.setAttribute('role', 'navigation');
     tabsList.setAttribute('aria-label', 'Conversations du laboratoire');
 
-    sidebar.append(filterBar, newTabBtn, newTabForm, tabsList);
+    sidebar.append(filterBar, sidebarActions, newTabForm, tabsList);
 
     const main = el('div', 'chat-main');
-    const threadHead = el('div', 'chat-thread-head');
-    const threadTitleWrap = el('div', 'chat-thread-title-wrap');
-    const threadTitle = el('h3', '', 'Laboratoire');
-    threadTitle.id = 'chat-active-tab-title';
-    const archivedPill = el('span', 'chat-archived-pill', 'Archivé');
-    archivedPill.id = 'chat-archived-pill';
-    archivedPill.hidden = true;
-    threadTitleWrap.append(threadTitle, archivedPill);
-
-    const threadActions = el('div', 'chat-thread-actions');
-    const msgFilterBar = el('div', 'chat-msg-filter-bar');
-    msgFilterBar.id = 'chat-msg-filter-bar';
-    msgFilterBar.setAttribute('role', 'group');
-    msgFilterBar.setAttribute('aria-label', 'Filtrer les messages');
-    for (const [k, lbl] of [['all', 'Tous'], ['tasks', 'À faire (0)'], ['urgent', 'Urgent']]) {
-      const fBtn = el('button', 'secondary compact-btn chat-msg-filter-btn', lbl);
-      fBtn.type = 'button';
-      fBtn.dataset.msgFilter = k;
-      fBtn.setAttribute('aria-pressed', String(k === 'all'));
-      msgFilterBar.append(fBtn);
-    }
-    const stickyToggleBtn = el('button', 'secondary compact-btn', '+ Post-it');
-    stickyToggleBtn.type = 'button';
-    stickyToggleBtn.id = 'chat-sticky-toggle';
-    const renameBtn = el('button', 'secondary compact-btn', 'Renommer');
-    renameBtn.type = 'button';
-    renameBtn.id = 'chat-rename-tab-btn';
-    const archiveBtn = el('button', 'secondary compact-btn', 'Archiver');
-    archiveBtn.type = 'button';
-    archiveBtn.id = 'chat-archive-tab-btn';
-    threadActions.append(msgFilterBar, stickyToggleBtn, renameBtn, archiveBtn);
-    threadHead.append(threadTitleWrap, threadActions);
+    const activeTabTitle = el('h3', 'sr-only', 'Laboratoire');
+    activeTabTitle.id = 'chat-active-tab-title';
+    activeTabTitle.setAttribute('aria-live', 'polite');
 
     const stickiesBar = el('div', 'chat-stickies-bar');
     stickiesBar.id = 'chat-stickies-bar';
     stickiesBar.hidden = true;
-    const stickyForm = el('form', 'chat-sticky-form');
+    const stickiesList = el('div', 'chat-stickies-list');
+    stickiesList.id = 'chat-stickies-list';
+    stickiesBar.append(stickiesList);
+
+    const stickyDialog = el('dialog', 'chat-sticky-dialog');
+    stickyDialog.id = 'chat-sticky-dialog';
+    stickyDialog.setAttribute('aria-labelledby', 'chat-sticky-dialog-title');
+    const stickyForm = el('form', 'chat-sticky-form chat-sticky-dialog-form');
     stickyForm.id = 'chat-sticky-form';
-    stickyForm.hidden = true;
-    const stickyInput = el('input', 'chat-sticky-input');
-    stickyInput.type = 'text';
+    const stickyDialogTitle = el('h3', 'chat-sticky-dialog-title', 'Nouveau post-it');
+    stickyDialogTitle.id = 'chat-sticky-dialog-title';
+    const stickyFieldLbl = el('label', 'chat-sticky-dialog-label small', 'Note d’équipe');
+    stickyFieldLbl.id = 'chat-sticky-dialog-label';
+    stickyFieldLbl.setAttribute('for', 'chat-sticky-input');
+    stickyFieldLbl.dataset.fr = 'Note d’équipe';
+    stickyFieldLbl.dataset.en = 'Team note';
+    const stickyInput = el('textarea', 'chat-sticky-input');
     stickyInput.id = 'chat-sticky-input';
+    stickyInput.rows = 3;
     stickyInput.maxLength = 400;
-    stickyInput.autocomplete = 'off';
     stickyInput.placeholder = 'Note rapide d’équipe (rupture, frigo, quart de soir…)';
     const stickyColorsWrap = el('div', 'chat-sticky-colors');
     stickyColorsWrap.setAttribute('role', 'group');
@@ -623,16 +611,16 @@ export function mountLabChatView(container, options = {}) {
       dot.setAttribute('aria-pressed', String(col === stickyColor));
       stickyColorsWrap.append(dot);
     }
-    const stickySaveBtn = el('button', 'primary compact-btn', 'Épingler');
-    stickySaveBtn.type = 'submit';
-    stickySaveBtn.id = 'chat-sticky-save';
+    const stickyActions = el('div', 'chat-sticky-dialog-actions');
     const stickyCancelBtn = el('button', 'ghost compact-btn', 'Annuler');
     stickyCancelBtn.type = 'button';
     stickyCancelBtn.id = 'chat-sticky-cancel';
-    stickyForm.append(stickyInput, stickyColorsWrap, stickySaveBtn, stickyCancelBtn);
-    const stickiesList = el('div', 'chat-stickies-list');
-    stickiesList.id = 'chat-stickies-list';
-    stickiesBar.append(stickyForm, stickiesList);
+    const stickySaveBtn = el('button', 'primary compact-btn', 'Épingler');
+    stickySaveBtn.type = 'submit';
+    stickySaveBtn.id = 'chat-sticky-save';
+    stickyActions.append(stickyCancelBtn, stickySaveBtn);
+    stickyForm.append(stickyDialogTitle, stickyFieldLbl, stickyInput, stickyColorsWrap, stickyActions);
+    stickyDialog.append(stickyForm);
 
     const renameForm = el('form', 'chat-inline-form chat-rename-form');
     renameForm.id = 'chat-rename-tab-form';
@@ -890,7 +878,7 @@ export function mountLabChatView(container, options = {}) {
     );
 
     main.append(
-      threadHead,
+      activeTabTitle,
       renameForm,
       stickiesBar,
       pinnedBar,
@@ -1104,7 +1092,7 @@ export function mountLabChatView(container, options = {}) {
     agendaRail.append(calBox, overdueBox);
     agendaPane.append(agendaBoard, agendaRail);
 
-    shell.append(topbar, linkPicker, layout, agendaPane);
+    shell.append(topbar, linkPicker, layout, agendaPane, stickyDialog);
     container.append(shell);
 
     bindEvents();
@@ -1130,7 +1118,7 @@ export function mountLabChatView(container, options = {}) {
       workspaceMode === 'agenda' ? 'Team agenda' : 'Team chat',
     );
     t('chat-sender-prefix', 'Par :', 'By:');
-    t('chat-new-tab-btn', '+ Nouvel onglet', '+ New tab');
+    t('chat-new-tab-btn', '+ Onglet', '+ Tab');
     t('chat-new-tab-submit', 'Créer', 'Create');
     t('chat-new-tab-cancel', 'Annuler', 'Cancel');
     t('chat-rename-tab-btn', 'Renommer', 'Rename');
@@ -1145,6 +1133,8 @@ export function mountLabChatView(container, options = {}) {
     t('chat-task-toggle', 'Tâche', 'Task');
     t('chat-urgent-toggle', 'Urgent', 'Urgent');
     t('chat-sticky-toggle', '+ Post-it', '+ Sticky');
+    t('chat-sticky-dialog-title', 'Nouveau post-it', 'New sticky note');
+    t('chat-sticky-dialog-label', 'Note d’équipe', 'Team note');
     t('chat-sticky-save', 'Épingler', 'Pin');
     t('chat-sticky-cancel', 'Annuler', 'Cancel');
     t('chat-link-picker-close', 'Fermer', 'Close');
@@ -1351,6 +1341,12 @@ export function mountLabChatView(container, options = {}) {
         markTabRead(tab.id);
         render();
         scrollMessagesToBottom();
+      });
+      btn.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeMediaPopovers();
+        openThreadContextMenu(tab, ev.clientX, ev.clientY);
       });
       tabButtons.push(btn);
     }
@@ -1871,13 +1867,11 @@ export function mountLabChatView(container, options = {}) {
   function renderStickies() {
     const en = isEn();
     const bar = q('chat-stickies-bar');
-    const form = q('chat-sticky-form');
     const list = q('chat-stickies-list');
-    if (!bar || !form || !list) return;
+    if (!bar || !list) return;
     const stickies = Array.isArray(chatState.stickies) ? chatState.stickies : [];
-    form.hidden = !stickyFormOpen;
-    bar.hidden = !stickyFormOpen && stickies.length === 0;
-    for (const dot of form.querySelectorAll('.chat-sticky-color-dot')) {
+    bar.hidden = stickies.length === 0;
+    for (const dot of container.querySelectorAll('.chat-sticky-color-dot')) {
       dot.setAttribute('aria-pressed', String(dot.dataset.stickyColor === stickyColor));
     }
     const cards = stickies.map((st) => {
@@ -1902,6 +1896,76 @@ export function mountLabChatView(container, options = {}) {
       return card;
     });
     list.replaceChildren(...cards);
+  }
+
+  function openStickyDialog() {
+    const tab = currentTab();
+    if (!tab || tab.archived) return;
+    const dialog = q('chat-sticky-dialog');
+    const input = q('chat-sticky-input');
+    if (!dialog) return;
+    stickyDialogOpen = true;
+    if (input) input.value = '';
+    renderStickies();
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') {
+        try {
+          dialog.showModal();
+        } catch {
+          dialog.setAttribute('open', '');
+        }
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    }
+    input?.focus?.();
+  }
+
+  function closeStickyDialog() {
+    const dialog = q('chat-sticky-dialog');
+    const input = q('chat-sticky-input');
+    stickyDialogOpen = false;
+    if (input) input.value = '';
+    if (dialog?.open && typeof dialog.close === 'function') dialog.close();
+    else dialog?.removeAttribute?.('open');
+  }
+
+  function openRenameTab(tab) {
+    if (!tab) return;
+    activeTabId = tab.id;
+    renameOpen = true;
+    render();
+    const input = q('chat-rename-tab-input');
+    if (input) {
+      input.value = tab.title;
+      input.focus?.();
+    }
+  }
+
+  async function setTabArchived(tab) {
+    if (!tab) return;
+    const nextArchived = !tab.archived;
+    const reply = await options.api?.('pharmacy-chat-tab-save', {
+      id: tab.id,
+      archived: nextArchived,
+    });
+    if (!reply?.ok) return;
+    chatState = reply.chat;
+    renameOpen = false;
+    closeThreadContextMenu();
+    tabFilter = 'active';
+    if (nextArchived) {
+      const remaining = filteredTabs();
+      if (!remaining.some((t) => t.id === activeTabId)) {
+        activeTabId = remaining[0]?.id || '';
+      }
+    } else {
+      activeTabId = tab.id;
+    }
+    setStatus(nextArchived
+      ? (isEn() ? 'Conversation archived.' : 'Conversation archivée.')
+      : (isEn() ? 'Conversation restored.' : 'Conversation restaurée.'));
+    render();
   }
 
   function syncComposerModeUi() {
@@ -2835,9 +2899,73 @@ export function mountLabChatView(container, options = {}) {
     container.querySelector(`.chat-message[data-message-id="${m.id}"]`)?.classList.add('is-context-open');
   }
 
+  function closeThreadContextMenu() {
+    if (threadContextMenuEl?.parentNode) threadContextMenuEl.parentNode.removeChild(threadContextMenuEl);
+    threadContextMenuEl = null;
+  }
+
+  function openThreadContextMenu(tab, x, y) {
+    if (!tab) return;
+    closeThreadContextMenu();
+    closeMessageContextMenu();
+    const en = isEn();
+    const doc = container.ownerDocument || document;
+    const menu = el('div', 'chat-msg-context-menu chat-thread-context-menu');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', en ? 'Channel actions' : 'Actions de l’onglet');
+    menu.dataset.tabId = tab.id;
+
+    const addItem = (label, key, run, opts = {}) => {
+      const item = el(
+        'button',
+        `chat-ctx-item${opts.primary ? ' is-primary' : ''}${opts.danger ? ' is-danger' : ''}`,
+        label,
+      );
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.dataset.ctxAction = key;
+      item.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        closeThreadContextMenu();
+        run();
+      });
+      menu.append(item);
+    };
+
+    addItem(en ? 'Rename' : 'Renommer', 'rename', () => { openRenameTab(tab); });
+    if (tab.archived) {
+      addItem(en ? 'Unarchive' : 'Désarchiver', 'unarchive', () => { void setTabArchived(tab); });
+    } else {
+      addItem('+ Post-it', 'sticky', () => {
+        activeTabId = tab.id;
+        renameOpen = false;
+        render();
+        openStickyDialog();
+      }, { primary: true });
+      addItem(en ? 'Archive' : 'Archiver', 'archive', () => { void setTabArchived(tab); }, { danger: true });
+    }
+
+    (doc.body || container).append(menu);
+    const rect = menu.getBoundingClientRect?.() || { width: 200, height: 120 };
+    const vw = Number(globalThis.innerWidth) || Number(doc.documentElement?.clientWidth) || 0;
+    const vh = Number(globalThis.visualViewport?.height)
+      || Number(globalThis.innerHeight)
+      || Number(doc.documentElement?.clientHeight)
+      || 0;
+    const margin = 8;
+    let left = Math.max(margin, Number(x) || margin);
+    let top = Math.max(margin, Number(y) || margin);
+    if (vw > 0) left = Math.min(left, Math.max(margin, vw - (rect.width || 0) - margin));
+    if (vh > 0) top = Math.min(top, Math.max(margin, vh - (rect.height || 0) - margin));
+    menu.style.setProperty('--chat-menu-x', `${Math.round(left)}px`);
+    menu.style.setProperty('--chat-menu-y', `${Math.round(top)}px`);
+    threadContextMenuEl = menu;
+  }
+
   function render() {
     ensureLocalScope();
     closeMessageContextMenu();
+    closeThreadContextMenu();
     scheduleViewportSync();
     applyStaticLang();
     const en = isEn();
@@ -2862,32 +2990,28 @@ export function mountLabChatView(container, options = {}) {
 
     const tab = currentTab();
     const titleEl = q('chat-active-tab-title');
-    const archivedPill = q('chat-archived-pill');
-    const renameBtn = q('chat-rename-tab-btn');
-    const archiveBtn = q('chat-archive-tab-btn');
     const renameForm = q('chat-rename-tab-form');
     const pinnedBar = q('chat-pinned-bar');
     const messagesList = q('chat-messages-list');
     const emptyState = q('chat-empty-state');
     const archivedNotice = q('chat-archived-notice');
     const composerForm = q('chat-composer-form');
+    const stickyToggleBtn = q('chat-sticky-toggle');
+    const canAddSticky = Boolean(tab && !tab.archived);
+    if (stickyToggleBtn) {
+      stickyToggleBtn.disabled = !canAddSticky;
+      stickyToggleBtn.setAttribute('aria-disabled', String(!canAddSticky));
+      stickyToggleBtn.title = canAddSticky
+        ? (en ? 'Add a sticky note' : 'Ajouter un post-it')
+        : (en ? 'Select an active channel first' : 'Sélectionnez un onglet actif d’abord');
+    }
+    const stickyDialog = q('chat-sticky-dialog');
+    if (stickyDialog?.open && (!tab || tab.archived)) closeStickyDialog();
 
     const tabAllMsgs = tab ? chatState.messages.filter((m) => m.tabId === tab.id) : [];
-    const openTabTasks = tabAllMsgs.filter((m) => m.isTask && m.taskStatus !== 'done').length;
-    const urgentTabCount = tabAllMsgs.filter((m) => m.urgent).length;
-    for (const btn of container.querySelectorAll('.chat-msg-filter-btn')) {
-      const fk = btn.dataset.msgFilter;
-      btn.setAttribute('aria-pressed', String(fk === msgFilter));
-      if (fk === 'all') btn.textContent = en ? 'All' : 'Tous';
-      else if (fk === 'tasks') btn.textContent = en ? `To do (${openTabTasks})` : `À faire (${openTabTasks})`;
-      else if (fk === 'urgent') btn.textContent = urgentTabCount ? `Urgent (${urgentTabCount})` : 'Urgent';
-    }
 
     if (!tab) {
       if (titleEl) titleEl.textContent = en ? 'No chat selected' : 'Aucune discussion sélectionnée';
-      if (archivedPill) archivedPill.hidden = true;
-      if (renameBtn) renameBtn.disabled = true;
-      if (archiveBtn) archiveBtn.hidden = true;
       if (renameForm) renameForm.hidden = true;
       if (pinnedBar) pinnedBar.hidden = true;
       if (messagesList) messagesList.replaceChildren();
@@ -2905,12 +3029,6 @@ export function mountLabChatView(container, options = {}) {
     }
 
     if (titleEl) titleEl.textContent = tab.title;
-    if (archivedPill) archivedPill.hidden = !tab.archived;
-    if (renameBtn) renameBtn.disabled = false;
-    if (archiveBtn) {
-      archiveBtn.hidden = false;
-      archiveBtn.textContent = tab.archived ? (en ? 'Restore' : 'Restaurer') : (en ? 'Archive' : 'Archiver');
-    }
     if (renameForm) {
       renameForm.hidden = !renameOpen;
       if (renameOpen) {
@@ -2930,11 +3048,7 @@ export function mountLabChatView(container, options = {}) {
       }
     }
 
-    const msgs = tabAllMsgs.filter((m) => {
-      if (msgFilter === 'tasks') return m.isTask && m.taskStatus !== 'done';
-      if (msgFilter === 'urgent') return Boolean(m.urgent);
-      return true;
-    });
+    const msgs = tabAllMsgs;
     if (messagesList) {
       const nodes = msgs.map((m) => {
         const own = isOwnChatMessage(m);
@@ -3151,11 +3265,7 @@ export function mountLabChatView(container, options = {}) {
     }
     if (emptyState) {
       emptyState.hidden = msgs.length > 0;
-      emptyState.textContent = msgFilter === 'tasks'
-        ? (en ? 'No open tasks in this tab.' : 'Aucune tâche en attente dans cet onglet.')
-        : msgFilter === 'urgent'
-          ? (en ? 'No urgent messages in this tab.' : 'Aucun message urgent dans cet onglet.')
-          : (en ? 'No messages in this tab yet.' : 'Aucun message dans cet onglet pour le moment.');
+      emptyState.textContent = en ? 'No messages in this tab yet.' : 'Aucun message dans cet onglet pour le moment.';
     }
     if (archivedNotice) archivedNotice.hidden = !tab.archived;
     if (composerForm) composerForm.hidden = Boolean(tab.archived);
@@ -3452,21 +3562,6 @@ export function mountLabChatView(container, options = {}) {
       }
     });
 
-    q('chat-rename-tab-btn')?.addEventListener('click', () => {
-      const tab = currentTab();
-      if (!tab) return;
-      renameOpen = !renameOpen;
-      const form = q('chat-rename-tab-form');
-      if (form) form.hidden = !renameOpen;
-      if (renameOpen) {
-        const input = q('chat-rename-tab-input');
-        if (input) {
-          input.value = tab.title;
-          input.focus?.();
-        }
-      }
-    });
-
     q('chat-rename-tab-cancel')?.addEventListener('click', () => {
       renameOpen = false;
       q('chat-rename-tab-form').hidden = true;
@@ -3490,32 +3585,9 @@ export function mountLabChatView(container, options = {}) {
       }
     });
 
-    const toggleArchive = async () => {
-      const tab = currentTab();
-      if (!tab) return;
-      const nextArchived = !tab.archived;
-      const reply = await options.api?.('pharmacy-chat-tab-save', {
-        id: tab.id,
-        archived: nextArchived,
-      });
-      if (reply?.ok) {
-        chatState = reply.chat;
-        renameOpen = false;
-        tabFilter = 'active';
-        if (nextArchived) {
-          const remaining = filteredTabs();
-          activeTabId = remaining[0]?.id || '';
-        } else {
-          activeTabId = tab.id;
-        }
-        setStatus(nextArchived
-          ? (isEn() ? 'Conversation archived.' : 'Conversation archivée.')
-          : (isEn() ? 'Conversation restored.' : 'Conversation restaurée.'));
-        render();
-      }
-    };
-    q('chat-archive-tab-btn')?.addEventListener('click', () => { void toggleArchive(); });
-    q('chat-restore-inline-btn')?.addEventListener('click', () => { void toggleArchive(); });
+    q('chat-restore-inline-btn')?.addEventListener('click', () => {
+      void setTabArchived(currentTab());
+    });
 
     const toggleLinkPicker = () => {
       linkPickerOpen = !linkPickerOpen;
@@ -3545,24 +3617,27 @@ export function mountLabChatView(container, options = {}) {
       });
     }
 
-    for (const btn of container.querySelectorAll('.chat-msg-filter-btn')) {
-      btn.addEventListener('click', () => {
-        msgFilter = btn.dataset.msgFilter || 'all';
-        render();
-      });
-    }
-
     q('chat-sticky-toggle')?.addEventListener('click', () => {
-      stickyFormOpen = !stickyFormOpen;
-      renderStickies();
-      if (stickyFormOpen) q('chat-sticky-input')?.focus?.();
+      openStickyDialog();
     });
 
     q('chat-sticky-cancel')?.addEventListener('click', () => {
-      stickyFormOpen = false;
+      closeStickyDialog();
+    });
+
+    q('chat-sticky-dialog')?.addEventListener('click', (ev) => {
+      if (ev.target === ev.currentTarget) closeStickyDialog();
+    });
+
+    q('chat-sticky-dialog')?.addEventListener('cancel', (ev) => {
+      ev.preventDefault();
+      closeStickyDialog();
+    });
+
+    q('chat-sticky-dialog')?.addEventListener('close', () => {
+      stickyDialogOpen = false;
       const si = q('chat-sticky-input');
       if (si) si.value = '';
-      renderStickies();
     });
 
     for (const dot of container.querySelectorAll('.chat-sticky-color-dot')) {
@@ -3586,9 +3661,7 @@ export function mountLabChatView(container, options = {}) {
       });
       if (reply?.ok) {
         chatState = reply.chat;
-        stickyFormOpen = false;
-        const si = q('chat-sticky-input');
-        if (si) si.value = '';
+        closeStickyDialog();
         render();
       }
     });
@@ -3750,6 +3823,7 @@ export function mountLabChatView(container, options = {}) {
 
     document.addEventListener('click', (ev) => {
       if (contextMenuEl && !contextMenuEl.contains(ev.target)) closeMessageContextMenu();
+      if (threadContextMenuEl && !threadContextMenuEl.contains(ev.target)) closeThreadContextMenu();
       if (!emojiPopoverOpen && !gifPopoverOpen) return;
       const target = ev.target;
       if (emojiPopoverOpen) {
@@ -3787,18 +3861,25 @@ export function mountLabChatView(container, options = {}) {
     });
 
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && contextMenuEl) {
+      if (ev.key !== 'Escape') return;
+      if (contextMenuEl) {
         ev.preventDefault();
         closeMessageContextMenu();
       }
+      if (threadContextMenuEl) {
+        ev.preventDefault();
+        closeThreadContextMenu();
+      }
     });
     document.addEventListener('scroll', (ev) => {
+      if (threadContextMenuEl && !threadContextMenuEl.contains?.(ev.target)) closeThreadContextMenu();
       if (!contextMenuEl) return;
       if (contextMenuEl.contains?.(ev.target)) return;
       closeMessageContextMenu();
     }, true);
     window.addEventListener('resize', () => {
       if (contextMenuEl) closeMessageContextMenu();
+      if (threadContextMenuEl) closeThreadContextMenu();
     }, { passive: true });
 
     const composerEditor = q('chat-composer-input');
@@ -4024,7 +4105,6 @@ export function mountLabChatView(container, options = {}) {
     }
     await activate('chat');
     tabFilter = 'active';
-    msgFilter = 'all';
     const activeTabs = filteredTabs();
     if (activeTabs.length && !activeTabs.some((t) => t.id === activeTabId)) {
       activeTabId = activeTabs[0].id;
@@ -4061,7 +4141,7 @@ export function mountLabChatView(container, options = {}) {
     linkOptions = { consultations: [], followups: [], vaccinations: [] };
     renameOpen = false;
     newTabOpen = false;
-    stickyFormOpen = false;
+    stickyDialogOpen = false;
     stickyColor = 'amber';
     composeIsTask = false;
     composeUrgent = false;
@@ -4087,6 +4167,8 @@ export function mountLabChatView(container, options = {}) {
     chatEditMsgId = '';
     chatConfirmDeleteId = '';
     closeMessageContextMenu();
+    closeThreadContextMenu();
+    closeStickyDialog();
     agendaEditMsgId = '';
     agendaConfirmDeleteId = '';
     agendaView = 'day';
@@ -4096,7 +4178,6 @@ export function mountLabChatView(container, options = {}) {
     agendaUrgent = false;
     selectAgendaDate(localIsoDate());
     tabFilter = 'active';
-    msgFilter = 'all';
     activeTabId = 'lab-general';
     scopePrefix = '';
     localSessionId = '';

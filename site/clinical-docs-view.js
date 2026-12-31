@@ -245,19 +245,7 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
     bar.dataset.cdocField = 'cdoc-attach-bar';
     const targetArea = el('div', 'cdoc-attach-target-area');
     if (inline) {
-      linkTrigger = el('button', 'secondary compact-btn cdoc-link-trigger');
-      linkTrigger.type = 'button';
-      linkTrigger.id = fieldId('cdoc-link-trigger');
-      linkTrigger.dataset.cdocField = 'cdoc-link-trigger';
-      setBilingual(linkTrigger, 'Lier à un patient / dossier', 'Link to patient / record');
-      linkTrigger.setAttribute('aria-expanded', 'false');
-      linkTrigger.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if (linkPickerOpen) closeLinkPicker();
-        else void openLinkPicker();
-      });
-      targetArea.append(linkTrigger);
-
+      linkTrigger = null;
       linkPicker = el('div', 'cdoc-link-picker');
       linkPicker.id = fieldId('cdoc-link-picker');
       linkPicker.dataset.cdocField = 'cdoc-link-picker';
@@ -304,7 +292,10 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
     attachBtn.type = 'button';
     attachBtn.id = fieldId('cdoc-attach-btn');
     attachBtn.dataset.cdocField = 'cdoc-attach-btn';
-    attachBtn.addEventListener('click', () => { void handleAttachClick(); });
+    attachBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      void handleAttachClick();
+    });
 
     attachStatus = el('span', 'small cdoc-attach-status');
     attachStatus.id = fieldId('cdoc-attach-status');
@@ -312,7 +303,12 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
     attachStatus.setAttribute('role', 'status');
     attachStatus.setAttribute('aria-live', 'polite');
 
-    bar.append(targetArea, attachBtn, attachStatus);
+    if (inline) {
+      targetArea.append(attachStatus, attachBtn);
+      bar.append(targetArea);
+    } else {
+      bar.append(targetArea, attachBtn, attachStatus);
+    }
     return bar;
   }
 
@@ -525,10 +521,8 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
       const head = el('div', 'cdoc-inline-head');
       const title = el('h3', 'cdoc-inline-title');
       title.dataset.cdocField = 'cdoc-inline-title';
-      const sub = el('p', 'small muted cdoc-inline-sub');
-      sub.dataset.cdocField = 'cdoc-inline-sub';
-      head.append(title, sub);
-      shell.append(head, buildAttachBar(), buildIdentityDetails());
+      head.append(title, buildAttachBar());
+      shell.append(head, buildIdentityDetails());
       shell.append(inlineKind === 'lab' ? buildLabPane() : buildDoctorPane());
       shell.append(buildUnverifiedGate());
       const statusBar = el('p', 'small status cdoc-status', '');
@@ -608,17 +602,9 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
     if (inline) {
       const en = isEn();
       const title = q('cdoc-inline-title');
-      const sub = q('cdoc-inline-sub');
       if (title) title.textContent = inlineKind === 'lab'
-        ? (en ? 'Blood work / Lab req' : 'Analyse de sang / Labo')
+        ? (en ? 'Blood work' : 'Analyse de sang')
         : (en ? 'Doctor notice' : 'Avis médecin');
-      if (sub) sub.textContent = inlineKind === 'lab'
-        ? (en
-          ? 'Community pharmacy laboratory requisition (OPTiLAB) — attach it to a consultation or follow-up.'
-          : 'Requête d’analyses de laboratoire (OPTiLAB) — liez-la à une consultation ou à un suivi.')
-        : (en
-          ? 'Peer-to-peer physician notice — attach it to a consultation or follow-up.'
-          : 'Avis au prescripteur — liez-le à une consultation ou à un suivi.');
       return;
     }
     const en = isEn();
@@ -948,7 +934,7 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
       attachBtn.classList.toggle('is-attached', isAttached);
       attachBtn.disabled = !inline && !linkedTarget;
       attachBtn.title = inline && !linkedTarget
-        ? (en ? 'Choose a consultation or follow-up first' : 'Choisir une consultation ou un suivi d’abord')
+        ? (en ? 'Choose a consultation or follow-up to attach' : 'Choisir une consultation ou un suivi à joindre')
         : '';
     }
     if (linkTrigger) linkTrigger.setAttribute('aria-expanded', String(linkPickerOpen));
@@ -1580,6 +1566,10 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
   async function handleAttachClick() {
     if (!linkedTarget) {
       if (inline) {
+        if (linkPickerOpen) {
+          closeLinkPicker();
+          return;
+        }
         pendingAttach = true;
         await openLinkPicker();
       } else {
@@ -1592,6 +1582,21 @@ function createClinicalDocsWorkspace(rootEl, options = {}, config = {}) {
 
   function bindEvents() {
     if (!inline) q('cdoc-close')?.addEventListener('click', () => rootEl.close?.());
+    if (inline) {
+      const doc = rootEl.ownerDocument || document;
+      doc.addEventListener('click', (ev) => {
+        if (!linkPickerOpen) return;
+        if (linkPicker?.contains?.(ev.target)) return;
+        if (attachBtn?.contains?.(ev.target)) return;
+        closeLinkPicker();
+      });
+      doc.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape' || !linkPickerOpen) return;
+        ev.preventDefault();
+        closeLinkPicker();
+        attachBtn?.focus?.();
+      });
+    }
     for (const btn of rootEl.querySelectorAll('.cdoc-tab-btn')) {
       btn.addEventListener('click', () => setActiveTab(btn.dataset.cdocTab));
     }
