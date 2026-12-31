@@ -882,6 +882,28 @@ test('Wave 2B: zero innerHTML in site JS, reset recovery link, dead DOM pruning,
     assert.equal(tableauJs.includes(`'${deadId}'`), false, `dead selector ${deadId} removed from tableau.js`);
   }
 
+  // Task B (ui-fix-tableau): compact Horaire day view controls and inline note expander.
+  const dayViewStart = tableauJs.indexOf('function renderDayCalendarView(');
+  assert.ok(dayViewStart >= 0, 'renderDayCalendarView must exist');
+  const dayViewBody = tableauJs.slice(dayViewStart, dayViewStart + 3200);
+  assert.match(dayViewBody, /en \? 'Due today' : 'À faire aujourd’hui'/);
+  assert.equal(dayViewBody.includes('sans heure précise'), false, 'Horaire day view untimed heading must stay concise');
+  assert.equal(dayViewBody.includes('no set time'), false, 'Horaire day view untimed heading must stay concise in English');
+  assert.match(dayViewBody, /addBtn\.textContent = '\+';/);
+  assert.equal(dayViewBody.includes('+ Planifier'), false, 'Horaire day view slot button must be icon-only');
+  assert.equal(dayViewBody.includes('+ Schedule'), false, 'Horaire day view slot button must be icon-only in English');
+  assert.match(dayViewBody, /addBtn\.setAttribute\('aria-label', slotAriaLabel\)/);
+  const noteStart = tableauJs.indexOf('const appendExpandableScheduleNote');
+  assert.ok(noteStart >= 0, 'appendExpandableScheduleNote must exist');
+  const noteBody = tableauJs.slice(noteStart, noteStart + 2400);
+  assert.match(noteBody, /slot-note-expand-btn/);
+  assert.equal(noteBody.includes('Voir plus'), false, 'schedule note expander must not render a Voir plus bar');
+  assert.equal(noteBody.includes('Show more'), false, 'schedule note expander must not render a Show more bar');
+  assert.match(noteBody, /Afficher la note complète/);
+  assert.match(noteBody, /Réduire la note/);
+  assert.match(noteBody, /Show full note/);
+  assert.match(noteBody, /Collapse note/);
+
   assert.match(intakeCss, /\.collecte-btns button\[aria-pressed="true"\]\[data-val="yes"\]\s*\{[^}]*color:\s*var\(--accent-ink\)/);
   assert.match(intakeCss, /\.month-day\.selected \.day-count,\s*\.month-day\[aria-pressed="true"\] \.day-count\s*\{\s*background:\s*var\(--ps-surface\);\s*color:\s*var\(--ps-ink\);/);
   assert.match(intakeCss, /\.assisted-ai-btns button\[aria-pressed="true"\]\s*\{[^}]*color:\s*var\(--accent-ink\)/);
@@ -1436,5 +1458,5 @@ test('Patients tab: inline accordion, copy/save/print toolbar, tucked Law 25 com
   assert.ok(!siteLangJs.includes('#patient-dossier-print-access') && !siteLangJs.includes('patient-dossier-new-rights-req'));
   assert.match(tableauHtml, /\/tableau\.css\?v=2026\d{4}-[a-z0-9-]+/);
   assert.match(tableauHtml, /\/tableau\.js\?v=2026\d{4}-[a-z0-9-]+/);
-  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-ux13/);
+  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-ui1/);
 });

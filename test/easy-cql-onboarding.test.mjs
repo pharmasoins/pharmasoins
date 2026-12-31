@@ -200,6 +200,12 @@ test('professionnel.html uses 2-level onboarding ladder, hides crypto jargon ins
   assert.match(html, /id="pro-owner-sheet-link"[^>]*href="\/fiche-proprietaire"/);
   assert.match(html, /<details id="pro-tech-details" class="pro-tech-details">/);
 
+  // Duplicate first-visit hint is gone, Demo mode is a compact tertiary action, and RAMQ spans keep a literal space.
+  assert.doesNotMatch(html, /pro-first-timer-hint/);
+  assert.match(html, /<a class="button secondary pro-demo-btn" id="pro-demo-mode-link" href="\/tableau\?demo=1">Mode démo<\/a>/);
+  assert.match(html, /<\/span> <span>Pharmasoins ne calcule aucun montant/);
+  assert.doesNotMatch(read('site/site-lang.js'), /firstTimerHint|pro-first-timer-hint/);
+
   const beforeDetails = html.split('<details id="pro-tech-details"')[0];
   assert.doesNotMatch(beforeDetails, /AES-256-GCM|PBKDF2|SHA-256|GNU GPLv3|AS-IS/);
   assert.match(html, /<details id="pro-tech-details"[\s\S]*AES-256-GCM[\s\S]*PBKDF2-SHA-256[\s\S]*GNU GPLv3[\s\S]*\/contrat-art77/);

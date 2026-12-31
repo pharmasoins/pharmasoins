@@ -349,6 +349,19 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       ctaBand: document.querySelector('#pro-cta-open-link')?.getAttribute('href') ?? '',
       demoHref: document.querySelector('#pro-demo-mode-link')?.getAttribute('href') ?? '',
       ramqLineHeights: [...document.querySelectorAll('#espace-ramq-note > span')].map((span) => span.getBoundingClientRect().height),
+      ramqWidth: document.querySelector('#espace-ramq-note')?.getBoundingClientRect().width ?? 0,
+      ramqText: document.querySelector('#espace-ramq-note')?.textContent ?? '',
+      firstTimerHintCount: document.querySelectorAll('#pro-first-timer-hint').length,
+      openWorkspaceHeight: document.querySelector('#open-workspace-link')?.getBoundingClientRect().height ?? 0,
+      demoModeHeight: document.querySelector('#pro-demo-mode-link')?.getBoundingClientRect().height ?? 0,
+      benefitPaddingLeft: (() => {
+        const el = document.querySelector('.pro-benefit-card');
+        return el ? parseFloat(getComputedStyle(el).paddingLeft) || 0 : 0;
+      })(),
+      communityPaddingLeft: (() => {
+        const el = document.querySelector('.pro-community-section');
+        return el ? parseFloat(getComputedStyle(el).paddingLeft) || 0 : 0;
+      })(),
       equipeLinks: document.querySelectorAll('a[href*="/equipe"]').length,
       shotTriggers: document.querySelectorAll('.pro-shot-trigger').length,
       lightbox: Boolean(document.querySelector('#pro-shot-lightbox')),
@@ -364,11 +377,20 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         && pro.body.includes('ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ)')
         && pro.cta === '/tableau' && pro.ctaBand === '/tableau'
         && pro.demoHref === '/tableau?demo=1'
-        && (width !== 1440 || (pro.ramqLineHeights.length === 2 && pro.ramqLineHeights.every((height) => height > 0 && height <= 30)))
+        && pro.firstTimerHintCount === 0
+        && pro.demoModeHeight > 0 && pro.demoModeHeight < pro.openWorkspaceHeight - 4
+        && pro.benefitPaddingLeft >= 16 && pro.communityPaddingLeft >= 18
+        && (width !== 1440 || (
+          pro.ramqWidth > 800
+          && pro.ramqLineHeights.length === 2
+          && pro.ramqLineHeights.every((height) => height > 0 && height <= 30)
+          && !pro.ramqText.includes('administratif.Pharmasoins')
+          && /administratif\.\s+Pharmasoins/.test(pro.ramqText)
+        ))
         && pro.equipeLinks === 0
         && pro.shotTriggers >= 3 && pro.lightbox
         && errors.length === 0,
-      JSON.stringify({ pro: { overflow: pro.overflow, title: pro.title, cta: pro.cta, ctaBand: pro.ctaBand, shotTriggers: pro.shotTriggers }, errors }));
+      JSON.stringify({ pro: { overflow: pro.overflow, title: pro.title, cta: pro.cta, ctaBand: pro.ctaBand, shotTriggers: pro.shotTriggers, demoModeHeight: pro.demoModeHeight, openWorkspaceHeight: pro.openWorkspaceHeight, benefitPaddingLeft: pro.benefitPaddingLeft, communityPaddingLeft: pro.communityPaddingLeft, ramqWidth: pro.ramqWidth, ramqText: pro.ramqText.slice(0, 180) }, errors }));
     await context.close();
   }
   {

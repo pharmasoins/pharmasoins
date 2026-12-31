@@ -2996,7 +2996,8 @@ try {
   await marieRow.locator('.staff-edit-save').click();
   await ws2.waitForFunction(() => /Marie Tech \(MT\)/.test(document.getElementById('vault-staff-list')?.textContent ?? ''));
 
-  // Horaire panel: long follow-up SOAP note is clamped by default and expands cleanly via Voir plus / Réduire.
+  // Horaire panel: long follow-up SOAP note is clamped by default and expands cleanly
+  // via a compact inline chevron (no full-width "Voir plus" bar underneath).
   await ws2.locator('button[data-panel="schedule"]').click();
   const activeScheduleDay = await ws2.locator('#staff-date').inputValue();
   await ws2.locator('#quick-patient-name').fill('Claire LongNote');
@@ -3013,14 +3014,36 @@ try {
   await longRow.waitFor({ state: 'visible' });
   const clampedNote = longRow.locator('.slot-note.is-clamped');
   await clampedNote.waitFor({ state: 'visible' });
-  const collapsedHeight = (await clampedNote.boundingBox()).height;
   const expandBtn = longRow.locator('.slot-note-expand-btn');
+  await expandBtn.waitFor({ state: 'visible' });
+  const expandGlyph = (await expandBtn.innerText()).trim();
+  assert.doesNotMatch(expandGlyph, /Voir plus|Show more/i, 'note expand control must be a glyph, not a Voir plus bar');
+  assert.match(expandGlyph, /^[▾▴]$/, `note expand control should render a compact chevron glyph (got "${expandGlyph}")`);
+  assert.equal(await expandBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(await expandBtn.getAttribute('aria-label'), 'Afficher la note complète');
+  const collapsedBox = await clampedNote.boundingBox();
+  const btnBox = await expandBtn.boundingBox();
+  const collapsedHeight = collapsedBox.height;
+  assert.ok(btnBox.width <= 36, `note expand control must stay compact inline (width ${btnBox.width}px)`);
+  assert.ok(
+    btnBox.x >= collapsedBox.x + collapsedBox.width - 2,
+    `note expand control (x=${btnBox.x}) must sit inline beside the clamped note (right edge=${collapsedBox.x + collapsedBox.width})`,
+  );
+  assert.ok(
+    btnBox.y < collapsedBox.y + collapsedBox.height - 2,
+    `note expand control (y=${btnBox.y}) must sit inline beside the clamped note, not stacked underneath (note bottom=${collapsedBox.y + collapsedBox.height})`,
+  );
   await expandBtn.click();
   assert.equal(await expandBtn.getAttribute('aria-expanded'), 'true');
+  assert.equal(await expandBtn.getAttribute('aria-label'), 'Réduire la note');
   const expandedHeight = (await longRow.locator('.slot-note.is-expanded').boundingBox()).height;
   assert.ok(expandedHeight > collapsedHeight + 12, `expanded SOAP note height (${expandedHeight}) should exceed clamped height (${collapsedHeight})`);
   await expandBtn.click();
   assert.equal(await expandBtn.getAttribute('aria-expanded'), 'false');
+  await longRow.locator('.slot-note.is-clamped').click();
+  assert.equal(await expandBtn.getAttribute('aria-expanded'), 'true', 'clicking the clamped note expands it');
+  await longRow.locator('.slot-note.is-expanded').click();
+  assert.equal(await expandBtn.getAttribute('aria-expanded'), 'false', 'clicking the expanded note collapses it');
 
   // Complete Claire LongNote follow-up with outcome "Intervention effectuée":
   // verify Horaire shows ONE green completed outcome pill (no duplicate "Complété"), blue-dot "Suivi clinique" pill

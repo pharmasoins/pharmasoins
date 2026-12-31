@@ -8091,12 +8091,16 @@ button.settings-tab:focus-visible {
   overflow-wrap: anywhere;
 }
 .slot-note-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.25rem;
   min-width: 0;
   max-width: 100%;
+}
+.slot-note-wrap .slot-note,
+.slot-note-wrap .slot-intervention-note {
+  cursor: pointer;
 }
 .slot-note.is-clamped,
 .slot-intervention-note.is-clamped {
@@ -8114,33 +8118,48 @@ button.settings-tab:focus-visible {
   white-space: pre-wrap;
   max-width: 100%;
 }
-.slot-note-expand-btn {
+.slot-note-wrap button.slot-note-expand-btn,
+#schedule-list .slot-note-wrap button.slot-note-expand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.1rem;
-  padding: 0.14rem 0.5rem;
-  min-height: 24px;
-  border-radius: 6px;
-  border: 1px solid var(--ps-control-border, #64748b);
-  background: var(--ps-surface);
-  color: var(--ps-blue-700);
-  font-size: 0.74rem;
+  justify-content: center;
+  width: 22px;
+  min-width: 22px;
+  max-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ps-muted, #64748b);
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1;
+  text-align: center;
   cursor: pointer;
+  flex: 0 0 auto;
+  box-shadow: none;
 }
-.slot-note-expand-btn:hover {
-  background: var(--ps-blue-050);
-  border-color: var(--ps-blue-600);
+.slot-note-wrap button.slot-note-expand-btn:hover,
+#schedule-list .slot-note-wrap button.slot-note-expand-btn:hover {
+  background: color-mix(in srgb, var(--ps-muted, #64748b) 14%, transparent);
+  color: var(--ps-ink);
 }
-:root[data-theme="dark"] .slot-note-expand-btn {
-  background: #17253d;
+.slot-note-wrap button.slot-note-expand-btn:focus-visible,
+#schedule-list .slot-note-wrap button.slot-note-expand-btn:focus-visible {
+  outline: 2px solid var(--ps-blue-600, #2563eb);
+  outline-offset: 1px;
+}
+:root[data-theme="dark"] .slot-note-wrap button.slot-note-expand-btn,
+:root[data-theme="dark"] #schedule-list .slot-note-wrap button.slot-note-expand-btn {
+  color: #94a3b8;
+}
+:root[data-theme="dark"] .slot-note-wrap button.slot-note-expand-btn:hover,
+:root[data-theme="dark"] #schedule-list .slot-note-wrap button.slot-note-expand-btn:hover {
+  background: rgba(219, 234, 254, 0.12);
   color: #dbeafe;
-  border-color: #60a5fa;
-}
-:root[data-theme="dark"] .slot-note-expand-btn:hover {
-  background: #1e3354;
 }
 .followup-flag-pill {
   display: inline-flex;
@@ -10928,14 +10947,21 @@ button.cal-event-card {
 }
 button.cal-day-add-slot {
   align-self: flex-start;
+  width: 26px;
+  min-width: 26px;
+  height: 24px;
   min-height: 24px;
-  padding: 0.1rem 0.45rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px dashed var(--ps-border-ui);
   border-radius: 6px;
   background: transparent;
   color: var(--ps-muted);
-  font-size: 0.74rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
 }
 button.cal-day-add-slot:hover {

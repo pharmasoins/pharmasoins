@@ -8,7 +8,7 @@ import path from 'node:path';
 export const SITE_ORIGIN = 'https://pharmasoins.ca';
 export const SEO_LASTMOD = '2026-12-30';
 
-const STYLES_URL = '/styles.css?v=20261228-w6';
+const STYLES_URL = '/styles.css?v=20261231-ui1';
 const THEME_URL = '/theme.js?v=20261225-audit1';
 
 export const CORE_BILINGUAL_PAIRS = Object.freeze([
@@ -807,8 +807,7 @@ ${renderHeader({ lang: 'en', currentNav: 'pharmacist', alternateHref: '/professi
           <p class="eyebrow">Pharmacist</p>
           <h1 id="title">Pharmacy space</h1>
           <p class="home-lede">Receive consultation requests from your patients, document vaccinations, chat with your team, and manage follow-ups directly in a shared folder on your pharmacy workstations.</p>
-          <p class="cta-row"><a class="button" href="/tableau">Create or open my pharmacy folder</a> <a class="button secondary" href="/tableau?demo=1">Demo mode</a></p>
-          <p id="pro-first-timer-hint" class="fine">First visit? Create a new shared folder (e.g. “Pharmasoins”) on your pharmacy server, select it, then allow file editing.</p>
+          <p class="cta-row"><a class="button" href="/tableau">Create or open my pharmacy folder</a> <a class="button secondary pro-demo-btn" href="/tableau?demo=1">Demo mode</a></p>
           <p class="fine">Free, no account, no installation, and zero patient data on our servers.</p>
         </div>
       </div>
@@ -858,7 +857,7 @@ ${renderHeader({ lang: 'en', currentNav: 'pharmacist', alternateHref: '/professi
           </article>
         </div>
       </div>
-      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>The pharmacist separately records clinical judgment, professional activities to verify, coverage criteria, and administrative follow-up.</span><span>Pharmasoins calculates no fees and transmits no request to the Régie de l’assurance maladie du Québec (RAMQ).</span></p>
+      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>The pharmacist separately records clinical judgment, professional activities to verify, coverage criteria, and administrative follow-up.</span> <span>Pharmasoins calculates no fees and transmits no request to the Régie de l’assurance maladie du Québec (RAMQ).</span></p>
     </section>
   </main>
 ${renderFooter('en')}

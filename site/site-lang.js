@@ -148,7 +148,6 @@ export const SITE_PAGE_EN = Object.freeze({
     lede: 'Receive consultation requests from your patients, document vaccinations, chat with your team, and manage follow-ups directly inside a shared folder on your pharmacy workstations.',
     openWorkspace: 'Create or open my pharmacy folder',
     demoMode: 'Demo mode',
-    firstTimerHint: 'First time? Create a new shared folder (e.g., “Pharmasoins”) on your pharmacy server, select it, then allow file editing.',
     remoteSignIn: 'Remote sign-in',
     signIn: 'Unlock workspace',
     register: 'Create a pharmacy workspace',
@@ -662,7 +661,6 @@ function applyProfessionnelPage(lang) {
     setText(document.getElementById('pharmacy-access-summary'), c.accessNote, lang);
   }
   setText(document.getElementById('pro-demo-mode-link'), c.demoMode, lang);
-  setText(document.getElementById('pro-first-timer-hint'), c.firstTimerHint, lang);
   setText(document.getElementById('pro-remote-signin-link'), c.remoteSignIn, lang);
   setText(document.getElementById('pro-cta-remote-link'), c.remoteSignIn, lang);
   setText(document.getElementById('pro-ladder-heading'), c.ladderHeading, lang);
@@ -706,9 +704,14 @@ function applyProfessionnelPage(lang) {
       document.createTextNode(c.step3Suffix),
     ], lang);
   }
-  const ramqSpans = document.querySelectorAll('#espace-ramq-note > span');
-  setText(ramqSpans[0], c.ramqNoteLine1, lang);
-  setText(ramqSpans[1], c.ramqNoteLine2, lang);
+  const ramqNote = document.getElementById('espace-ramq-note');
+  if (ramqNote) {
+    setRichNodes(ramqNote, () => [
+      Object.assign(document.createElement('span'), { textContent: c.ramqNoteLine1 }),
+      document.createTextNode(' '),
+      Object.assign(document.createElement('span'), { textContent: c.ramqNoteLine2 }),
+    ], lang);
+  }
   setText(document.getElementById('apercu-heading'), c.previewHeading, lang);
   setText(document.querySelector('#apercu-tableau .pro-section-lede'), c.previewLede, lang);
   for (const zoom of document.querySelectorAll('#apercu-tableau .pro-shot-zoom')) {

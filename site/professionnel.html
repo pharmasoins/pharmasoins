@@ -96,9 +96,9 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261228-w6">
+  <link rel="stylesheet" href="/styles.css?v=20261231-ui1">
   <script src="/theme.js?v=20261225-audit1"></script>
-  <script type="module" src="/site-lang.js?v=20261231-ux13"></script>
+  <script type="module" src="/site-lang.js?v=20261231-ui1"></script>
 </head>
 <body class="home">
   <a class="skip" href="#main">Aller au contenu</a>
@@ -114,9 +114,8 @@
           <p class="eyebrow">Pharmacien</p>
           <h1 id="title">Espace pharmacie</h1>
           <p class="home-lede">Recevez les demandes de consultation de vos patients, documentez vos vaccinations, clavardez avec votre équipe et gérez vos suivis directement dans un dossier partagé sur vos postes de travail à la pharmacie.</p>
-          <p class="cta-row"><a class="button" id="open-workspace-link" href="/tableau">Créer ou ouvrir mon dossier pharmacie</a><a class="button secondary" id="pro-remote-signin-link" href="/connexion" hidden>Se connecter à distance</a><a class="button secondary" id="pro-demo-mode-link" href="/tableau?demo=1">Mode démo</a></p>
+          <p class="cta-row"><a class="button" id="open-workspace-link" href="/tableau">Créer ou ouvrir mon dossier pharmacie</a><a class="button secondary" id="pro-remote-signin-link" href="/connexion" hidden>Se connecter à distance</a><a class="button secondary pro-demo-btn" id="pro-demo-mode-link" href="/tableau?demo=1">Mode démo</a></p>
           <div id="pro-browser-note" class="pro-browser-note" role="status" hidden><p id="pro-browser-note-text"></p><button type="button" id="pro-copy-brave-flag" class="button secondary small-button" hidden>Copier brave://flags/#file-system-access-api</button></div>
-          <p id="pro-first-timer-hint" class="fine">Première visite ? Créez un nouveau dossier partagé (ex. « Pharmasoins ») sur le serveur de votre pharmacie, sélectionnez-le puis autorisez la modification des fichiers.</p>
           <p class="fine"><span id="pharmacy-access-summary">Sans frais, sans compte, sans installation et sans aucune donnée patient sur nos serveurs.</span></p>
         </div>
         <figure class="pro-hero-preview">
@@ -206,7 +205,7 @@
           <li><strong>Gratuit et ouvert :</strong> aucun abonnement; votre compte IA ou SMS demeure optionnel.</li>
         </ul>
       </aside>
-      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif.</span><span>Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</span></p>
+      <p id="espace-ramq-note" class="fine pro-ramq-note"><span>Le pharmacien consigne séparément son jugement clinique, l’activité professionnelle à vérifier, les critères de couverture et le suivi administratif.</span> <span>Pharmasoins ne calcule aucun montant et ne transmet aucune demande à la Régie de l’assurance maladie du Québec (RAMQ).</span></p>
       <details id="pro-tech-details" class="pro-tech-details">
         <summary id="pro-tech-details-summary">Détails techniques (RPRP / TI)</summary>
         <p id="pro-tech-details-body">Chiffrement local AES-256-GCM dans le navigateur (dérivation PBKDF2-SHA-256 à 600 000 itérations), sauvegardes locales chiffrées, logiciel libre sous licence GNU GPLv3 fourni tel quel (AS-IS), non certifié par Santé Québec. En mode connexion directe, les appels partent directement du poste vers votre fournisseur (zéro transit de dossiers patients par nos serveurs). <a id="pro-tech-art77-link" href="/contrat-art77">Consulter le guide RPRP et le modèle sans intermédiaire</a>.</p>

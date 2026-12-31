@@ -5799,7 +5799,7 @@ function renderDayCalendarView(host, combined, { dayIso, todayKey, en }) {
   if (untimed.length) {
     const strip = document.createElement('div');
     strip.className = 'cal-day-untimed';
-    strip.append(el('h3', 'cal-day-untimed-title', en ? 'Due today (no set time)' : 'À faire aujourd’hui (sans heure précise)'));
+    strip.append(el('h3', 'cal-day-untimed-title', en ? 'Due today' : 'À faire aujourd’hui'));
     const items = document.createElement('div');
     items.className = 'cal-day-untimed-grid';
     for (const entry of untimed) {
@@ -5842,7 +5842,11 @@ function renderDayCalendarView(host, combined, { dayIso, todayKey, en }) {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'cal-day-add-slot';
-    addBtn.textContent = en ? '+ Schedule' : '+ Planifier';
+    addBtn.textContent = '+';
+    const slotLabel = `${pad(h)}:00`;
+    const slotAriaLabel = en ? `Schedule at ${slotLabel}` : `Planifier à ${slotLabel}`;
+    addBtn.setAttribute('aria-label', slotAriaLabel);
+    addBtn.title = slotAriaLabel;
     addBtn.addEventListener('click', () => openQuickScheduleFor(dayIso, h));
     slotBody.append(addBtn);
     row.append(label, slotBody);
@@ -5921,6 +5925,8 @@ function printScheduleSheet() {
   schedulePrintCleanupTimer = globalThis.setTimeout?.(onAfterPrint, 1200) ?? null;
   globalThis.print?.();
 }
+
+const expandedScheduleNoteKeys = new Set();
 
 function renderSchedule() {
   const list = $('schedule-list');
@@ -6222,27 +6228,41 @@ function renderSchedule() {
       ].filter(Boolean).join(' · ');
       if (trailingMeta) meta.append(document.createTextNode(trailingMeta));
       body.append(title, meta);
-      const appendExpandableScheduleNote = (className, noteText) => {
+      const appendExpandableScheduleNote = (className, noteText, noteKind) => {
         const clean = String(noteText ?? '').trim();
         if (!clean) return;
         const p = el('p', className, clean);
         const lineCount = clean.split(/\r?\n/).length;
         if (clean.length > 140 || lineCount > 2) {
+          const noteKey = `${fu.id ?? ''}:${noteKind}`;
           p.classList.add('is-clamped');
           const wrap = el('div', 'slot-note-wrap');
           const toggleBtn = document.createElement('button');
           toggleBtn.type = 'button';
           toggleBtn.className = 'slot-note-expand-btn';
-          toggleBtn.setAttribute('aria-expanded', 'false');
-          toggleBtn.textContent = en ? 'Show more ▾' : 'Voir plus ▾';
-          toggleBtn.addEventListener('click', () => {
-            const expanded = !p.classList.contains('is-expanded');
+          const setNoteExpanded = (expanded) => {
+            if (expanded) expandedScheduleNoteKeys.add(noteKey);
+            else expandedScheduleNoteKeys.delete(noteKey);
             p.classList.toggle('is-expanded', expanded);
             p.classList.toggle('is-clamped', !expanded);
+            const label = expanded
+              ? (en ? 'Collapse note' : 'Réduire la note')
+              : (en ? 'Show full note' : 'Afficher la note complète');
             toggleBtn.setAttribute('aria-expanded', String(expanded));
-            toggleBtn.textContent = expanded
-              ? (en ? 'Show less ▴' : 'Réduire ▴')
-              : (en ? 'Show more ▾' : 'Voir plus ▾');
+            toggleBtn.setAttribute('aria-label', label);
+            toggleBtn.title = label;
+            toggleBtn.textContent = expanded ? '▴' : '▾';
+          };
+          setNoteExpanded(expandedScheduleNoteKeys.has(noteKey));
+          const toggleNote = () => setNoteExpanded(!p.classList.contains('is-expanded'));
+          toggleBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleNote();
+          });
+          p.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (window.getSelection?.()?.toString()) return;
+            toggleNote();
           });
           wrap.append(p, toggleBtn);
           body.append(wrap);
@@ -6251,10 +6271,10 @@ function renderSchedule() {
         }
       };
       if (fu.note) {
-        appendExpandableScheduleNote('slot-note muted small', fu.note);
+        appendExpandableScheduleNote('slot-note muted small', fu.note, 'note');
       }
       if (fu.interventionNote) {
-        appendExpandableScheduleNote('slot-intervention-note small', `${en ? 'Intervention:' : 'Intervention :'} ${fu.interventionNote}`);
+        appendExpandableScheduleNote('slot-intervention-note small', `${en ? 'Intervention:' : 'Intervention :'} ${fu.interventionNote}`, 'intervention');
       }
       const actions = document.createElement('div');
       actions.className = 'schedule-row-actions';
