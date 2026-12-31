@@ -3175,7 +3175,8 @@ button.btn-assisted-standout {
   background: var(--ps-canvas);
   scroll-margin-top: 84px;
 }
-.patient-dossier-drawer[hidden] { display: none; }
+.patient-dossier-drawer[hidden],
+.patient-dossier-detail[hidden] { display: none; }
 .patient-dossier-head {
   display: flex;
   flex-wrap: wrap;
@@ -3185,9 +3186,29 @@ button.btn-assisted-standout {
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--ps-line);
 }
-.patient-dossier-head h3 { margin: 0; font-size: 1rem; }
+.patient-dossier-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+.patient-dossier-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ps-teal-600);
+  border-radius: 999px;
+  background: var(--ps-teal-050);
+  color: var(--ps-teal-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.patient-dossier-head h3 { margin: 0; font-size: 1rem; color: var(--ps-ink); }
 .patient-dossier-head p { margin: 0.12rem 0 0; }
 .patient-dossier-drawer h4 { margin: 0.15rem 0 0; font-size: 0.9rem; }
+.patient-dossier-history { display: grid; gap: 0.4rem; min-width: 0; }
 #patient-dossier-cases,
 .patient-dossier-list {
   list-style: none;
@@ -3198,16 +3219,55 @@ button.btn-assisted-standout {
 }
 #patient-dossier-cases > li,
 .patient-dossier-list > li {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-surface);
+  font-size: 0.86rem;
+  min-width: 0;
+}
+.patient-dossier-empty-row { padding: 0.55rem 0.65rem !important; color: var(--ps-muted); }
+.patient-dossier-case-item { overflow: hidden; }
+.patient-dossier-case-item.is-expanded {
+  border-color: var(--ps-teal-600);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ps-teal-600) 24%, transparent);
+}
+.patient-dossier-case-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem 0.6rem;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--ps-line);
-  border-radius: 10px;
-  background: var(--ps-surface);
-  font-size: 0.86rem;
+  padding: 0.45rem 0.55rem;
+}
+.patient-dossier-case-item.is-expanded > .patient-dossier-case-row {
+  background: var(--ps-teal-050);
+}
+
+/* Inline accordion placement anchored to the clicked patient card. */
+.patients-directory-list > li.is-expanded > .patient-card-btn {
+  border-color: var(--ps-teal-600);
+  border-left-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ps-teal-600) 18%, transparent);
+}
+.patients-directory-list > li.is-expanded > .patient-card-btn .case-card-name {
+  color: var(--ps-ink);
+}
+.patients-directory-list > li.is-expanded > .patient-dossier-detail {
+  margin-top: 0.35rem;
+  border-left-color: var(--ps-teal-600);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ps-teal-600) 12%, transparent);
+  animation: patientDossierUnfold 180ms ease-out;
+}
+@keyframes patientDossierUnfold {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patients-directory-list > li.is-expanded > .patient-dossier-detail { animation: none; }
 }
 
 /* --- Compact patient history/details inside the patient form --- */
@@ -4240,7 +4300,7 @@ dialog.staff-modal.ai-preview-dialog {
     color: #000000;
   }
   #patients-panel,
-  #patient-dossier-drawer,
+  #patient-dossier-detail,
   #patient-link-details { break-inside: avoid; }
 }
 
@@ -9133,6 +9193,7 @@ body.consultation-dashboard .date-nav {
 .patient-dossier-rights-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
   margin: 0.15rem 0 0.25rem;
 }
@@ -9142,11 +9203,307 @@ body.consultation-dashboard .date-nav {
   align-items: center;
   gap: 0.35rem;
 }
+
+/* Scoped action buttons inside #patients-panel override global intake.css button defaults. */
+#patient-dossier-detail button.patient-dossier-action-btn,
+#patient-dossier-detail #patient-dossier-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: auto;
+  min-height: 34px;
+  height: auto;
+  padding: 0.28rem 0.72rem;
+  border: 1px solid var(--ps-line-strong);
+  border-radius: 999px;
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: none;
+  white-space: nowrap;
+}
+#patient-dossier-detail button.patient-dossier-action-btn:hover,
+#patient-dossier-detail #patient-dossier-close:hover {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+#patient-dossier-detail #patient-dossier-copy-btn,
+#patient-dossier-detail #patient-dossier-save-btn {
+  background: var(--ps-teal-600);
+  border-color: var(--ps-teal-600);
+  color: var(--accent-ink);
+}
+#patient-dossier-detail #patient-dossier-copy-btn:hover,
+#patient-dossier-detail #patient-dossier-save-btn:hover {
+  background: var(--ps-teal-700);
+  border-color: var(--ps-teal-700);
+  color: var(--accent-ink);
+}
+#patient-dossier-detail #patient-dossier-copy-btn.is-copied,
+#patient-dossier-detail #patient-dossier-copy-btn.is-copied:hover {
+  background: var(--ps-ok);
+  border-color: var(--ps-ok);
+  color: var(--accent-ink);
+}
+#patient-dossier-detail #patient-dossier-print {
+  color: var(--ps-blue-700);
+  border-color: var(--ps-line-strong);
+  background: var(--ps-surface);
+}
+#patient-dossier-detail #patient-dossier-print:hover {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+#patient-dossier-detail button.patient-dossier-action-btn:focus-visible,
+#patient-dossier-detail #patient-dossier-close:focus-visible,
+#patient-dossier-detail .patient-compliance-menu > summary:focus-visible {
+  outline: 2px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}
+#patient-dossier-detail button.patient-dossier-case-head-btn {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.28rem 0.45rem;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0.12rem 0.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ps-ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  box-shadow: none;
+  white-space: normal;
+}
+#patient-dossier-detail button.patient-dossier-case-head-btn:hover,
+#patient-dossier-detail button.patient-dossier-case-head-btn:focus-visible {
+  background: var(--ps-blue-050);
+  border-color: transparent;
+  color: var(--ps-ink);
+}
+#patient-dossier-detail button.patient-dossier-case-head-btn:focus-visible {
+  outline: 2px solid var(--ps-blue-600);
+  outline-offset: 1px;
+}
+.patient-dossier-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.patient-dossier-type-badge.is-consultation {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+.patient-dossier-type-badge.is-followup {
+  background: var(--ps-teal-050);
+  border-color: var(--ps-teal-600);
+  color: var(--ps-teal-ink);
+}
+.patient-dossier-case-title { font-size: 0.84rem; color: var(--ps-ink); overflow-wrap: anywhere; }
+.patient-dossier-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 999px;
+  background: var(--ps-canvas);
+  color: var(--ps-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.patient-dossier-status-badge[data-status="done"],
+.patient-dossier-status-badge[data-status="completed"] {
+  background: var(--ps-green-bg);
+  border-color: var(--ps-green);
+  color: var(--ps-green);
+}
+.patient-dossier-status-badge[data-status="cancelled"],
+.patient-dossier-status-badge[data-status="refused"],
+.patient-dossier-status-badge[data-status="unreachable"] {
+  background: var(--ps-danger-bg);
+  border-color: var(--ps-danger);
+  color: var(--ps-danger);
+}
+.patient-dossier-case-preview {
+  flex: 1 1 100%;
+  min-width: 0;
+  color: var(--ps-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.patient-dossier-case-summary {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem 0.7rem 0.6rem;
+  border-top: 1px solid var(--ps-line);
+  background: var(--ps-canvas);
+}
+.patient-dossier-case-summary[hidden] { display: none; }
+.patient-dossier-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem 0.8rem;
+}
+.patient-dossier-summary-block { display: grid; gap: 0.12rem; min-width: 0; }
+.patient-dossier-summary-block.is-wide { grid-column: 1 / -1; }
+.patient-dossier-summary-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ps-muted);
+}
+.patient-dossier-summary-text {
+  margin: 0;
+  color: var(--ps-ink);
+  font-size: 0.84rem;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.patient-dossier-empty-note {
+  margin: 0;
+  color: var(--ps-muted);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+.patient-dossier-summary-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+#patient-dossier-detail button.patient-dossier-action-btn.legal-hold-btn {
+  min-height: 30px;
+  padding: 0.18rem 0.6rem;
+  border-style: dashed;
+  background: transparent;
+  color: var(--ps-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+#patient-dossier-detail button.patient-dossier-action-btn.legal-hold-btn:hover {
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+}
+#patient-dossier-detail button.patient-dossier-action-btn.legal-hold-btn.is-held {
+  border-style: solid;
+  border-color: var(--ps-teal-600);
+  background: var(--ps-teal-050);
+  color: var(--ps-ink);
+  font-weight: 700;
+}
+.patient-dossier-docs { display: grid; gap: 0.3rem; }
+.patient-dossier-doc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-surface);
+}
+.patient-dossier-doc-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; min-width: 0; }
+.patient-dossier-doc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.42rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.patient-dossier-doc-badge.is-doctor { background: var(--ps-blue-050); border-color: var(--ps-blue-600); color: var(--ps-blue-700); }
+.patient-dossier-doc-badge.is-lab { background: var(--ps-teal-050); border-color: var(--ps-teal-600); color: var(--ps-teal-ink); }
+.patient-dossier-doc-title { font-size: 0.82rem; color: var(--ps-ink); overflow-wrap: anywhere; }
+#patient-dossier-detail button.patient-dossier-doc-open-btn { min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.76rem; }
+.patient-compliance-menu { position: relative; }
+.patient-compliance-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0.28rem 0.72rem;
+  border: 1px dashed var(--ps-line-strong);
+  border-radius: 999px;
+  background: var(--ps-canvas);
+  color: var(--ps-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.patient-compliance-menu > summary::-webkit-details-marker { display: none; }
+.patient-compliance-menu > summary::marker { content: ''; }
+.patient-compliance-menu > summary:hover,
+.patient-compliance-menu[open] > summary {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  border-style: solid;
+  color: var(--ps-blue-700);
+}
+.patient-compliance-menu[open] { flex: 1 1 100%; display: block; }
+.patient-compliance-body {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--ps-line);
+  border-radius: 10px;
+  background: var(--ps-canvas);
+}
+.patient-compliance-item {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  min-width: 0;
+}
+.patient-compliance-item p { margin: 0; color: var(--ps-muted); font-size: 0.78rem; line-height: 1.35; }
 .legal-hold-btn.is-held {
   border-color: var(--ps-teal-600);
   background: var(--ps-teal-050);
   color: var(--ps-ink);
   font-weight: 600;
+}
+@media (max-width: 640px) {
+  .patient-dossier-toolbar { align-items: stretch; }
+  .patient-compliance-menu[open] { width: 100%; }
+  .patient-dossier-case-row { align-items: flex-start; }
+  .patient-dossier-row-actions { width: 100%; justify-content: flex-end; }
+  .patient-dossier-summary-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .rights-requests-list {
   list-style: none;

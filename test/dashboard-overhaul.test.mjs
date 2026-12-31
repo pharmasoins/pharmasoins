@@ -1336,3 +1336,105 @@ test('header refactor and toolbox filter baseline alignment invariants stay wire
   assert.match(tableauCss, /dialog\.toolbox-modal\s+\.toolbox-toolbar\s+\.field\s*\{[^}]*margin-bottom:\s*0/);
   assert.match(tableauCss, /@media\s*\(max-width:\s*1279px\)[\s\S]*\.header-lock-btn\s+\.lock-btn-label\s*\{\s*display:\s*none;\s*\}/);
 });
+
+test('Patients tab: inline accordion, copy/save/print toolbar, tucked Law 25 compliance menu, and expandable consultation/follow-up summaries', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const tableauCss = readSite('tableau.css');
+  const siteLangJs = readSite('site-lang.js');
+
+  const panelStart = tableauHtml.indexOf('id="patients-panel"');
+  const listStart = tableauHtml.indexOf('id="patients-list"');
+  const detailStart = tableauHtml.indexOf('id="patient-dossier-detail"');
+  const detailEnd = tableauHtml.indexOf('</section>', detailStart);
+  assert.ok(panelStart > 0 && listStart > panelStart && detailStart > listStart && detailEnd > detailStart, 'patient dossier lives inside #patients-panel below #patients-list');
+  const detailMarkup = tableauHtml.slice(detailStart, detailEnd);
+  for (const id of [
+    'patient-dossier-copy-btn', 'patient-dossier-save-btn', 'patient-dossier-print',
+    'patient-dossier-export-json', 'patient-dossier-access-request', 'patient-dossier-close',
+    'patient-dossier-cases', 'patient-dossier-history', 'patient-dossier-rights-status',
+  ]) {
+    assert.ok(detailMarkup.includes(`id="${id}"`), `#${id} inside #patient-dossier-detail`);
+  }
+  assert.doesNotMatch(tableauHtml, /id="patient-dossier-print-access"|id="patient-dossier-new-rights-req"/, 'legacy top-level legal buttons retired');
+  const complianceMatch = detailMarkup.match(/<details[^>]*class="patient-compliance-menu"[^>]*>[\s\S]*?<\/details>/);
+  assert.ok(complianceMatch, '<details class="patient-compliance-menu"> exists');
+  assert.ok(complianceMatch[0].includes('id="patient-dossier-export-json"'));
+  assert.ok(complianceMatch[0].includes('id="patient-dossier-access-request"'));
+  assert.match(complianceMatch[0], /Conformité Loi 25/);
+  assert.doesNotMatch(complianceMatch[0], /\bopen\b/, 'compliance menu starts collapsed');
+  assert.match(detailMarkup, /id="patient-dossier-copy-btn"[^>]*title="[^"]*Assistant IA/);
+  assert.match(detailMarkup, /id="patient-dossier-save-btn"[^>]*title="[^"]*\.txt/);
+  assert.match(detailMarkup, /id="patient-dossier-print"[^>]*>\s*Imprimer</);
+
+  // Inline accordion placement below the clicked patient card, with safe collapse and re-render handling.
+  for (const hook of [
+    'function placePatientDossierInline(', 'row.append(detail)', 'function collapsePatientDossierPlacement(',
+    'collapsePatientDossierPlacement();', 'dataset.patientKey = entry.key', "row.classList?.add('is-expanded')",
+    'function renderPatientDossierDrawer(', 'patient-dossier-detail',
+  ]) {
+    assert.ok(tableauJs.includes(hook), `tableau.js inline accordion hook: ${hook}`);
+  }
+  assert.match(tableauJs, /collapsePatientDossierPlacement\(\);\s*host\.replaceChildren\(\);\s*for \(const entry of entries\)/);
+  assert.match(tableauJs, /if \(!patientDossierKey\)\s*\{\s*renderPatientDossierDrawer\(null\);/);
+
+  // Expandable consultation and follow-up rows with structured summaries and tucked legal hold.
+  for (const hook of [
+    'function buildPatientDossierCaseSummary(', 'function buildPatientDossierFollowUpSummary(',
+    'patient-dossier-case-summary', 'patient-dossier-case-head-btn', 'patient-dossier-toggle-btn',
+    'patient-dossier-type-badge is-consultation', 'patient-dossier-type-badge is-followup',
+    'patient-dossier-summary-block', 'patient-dossier-docs', 'patient-dossier-empty-note',
+    "dataset.patientKind = 'consultation'", "dataset.patientKind = 'followup'",
+    'function setPatientDossierExpansion(', 'function openPatientDossierFollowUp(',
+    'Conservation légale (gel)', 'Empêche la suppression automatique de ce dossier (conservation légale)',
+    'Aucune note clinique enregistrée.', 'clinical.documentation?.soapDraft', 'clinical.intervention?.summary',
+    'interventionNote', 'patientSummary', 'attachedDocs',
+  ]) {
+    assert.ok(tableauJs.includes(hook), `tableau.js expandable summary hook: ${hook}`);
+  }
+  const legalHoldIndex = tableauJs.indexOf('legal-hold-btn');
+  const caseSummaryIndex = tableauJs.indexOf('function buildPatientDossierCaseSummary(');
+  const followUpSummaryIndex = tableauJs.indexOf('function buildPatientDossierFollowUpSummary(');
+  assert.ok(legalHoldIndex > caseSummaryIndex && legalHoldIndex < followUpSummaryIndex, 'legal hold toggle lives only inside expanded consultation summary');
+
+  // Copy/Save/Print actions and patient dossier plain-text builder.
+  for (const hook of [
+    'function buildPatientDossierPlainText(', 'function buildPatientDossierTextForEntry(',
+    'function writePatientDossierClipboard(', 'patientDossierSlug(', 'dossier-patient-${',
+    "onClick('patient-dossier-copy-btn'", "onClick('patient-dossier-save-btn'",
+    "onClick('patient-dossier-print'", "onClick('patient-dossier-export-json'",
+    "onClick('patient-dossier-access-request'", "'✓ Copié'", "'✓ Copied'",
+  ]) {
+    assert.ok(tableauJs.includes(hook), `tableau.js patient action hook: ${hook}`);
+  }
+
+  // Strict DOM safety for the new Patients tab block (no HTML sinks, eval, or inline style mutations).
+  const patientsStart = tableauJs.indexOf('const INTERVENTION_ACT_LABELS_EN');
+  const patientsEnd = tableauJs.indexOf('function renderPatientLinkResults');
+  assert.ok(patientsStart > 0 && patientsEnd > patientsStart, 'Patients tab implementation block located');
+  const patientsBlock = tableauJs.slice(patientsStart, patientsEnd);
+  assert.equal(/\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML\b|\beval\s*\(|new\s+Function\s*\(/.test(patientsBlock), false);
+  assert.equal(/\.style\b/.test(patientsBlock), false, 'Patients tab uses CSS classes only, never inline .style mutations');
+
+  // Scoped CSS for inline accordion, action buttons, compliance menu, and dark/light tokens.
+  assert.match(tableauCss, /\.patients-directory-list\s*>\s*li\.is-expanded\s*>\s*\.patient-dossier-detail/);
+  assert.match(tableauCss, /#patient-dossier-detail button\.patient-dossier-action-btn/);
+  assert.match(tableauCss, /#patient-dossier-detail #patient-dossier-copy-btn/);
+  assert.match(tableauCss, /\.patient-compliance-menu\s*>\s*summary/);
+  assert.match(tableauCss, /\.patient-dossier-case-summary/);
+  assert.match(tableauCss, /\.patient-dossier-type-badge\.is-followup/);
+  assert.match(tableauCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*patientDossierUnfold/);
+
+  // Bilingual FR/EN coverage and cache-busters.
+  assert.ok(siteLangJs.includes("['patient-dossier-copy-btn', 'Copy']"));
+  assert.ok(siteLangJs.includes("['patient-dossier-save-btn', 'Save']"));
+  assert.ok(siteLangJs.includes("['patient-dossier-print', 'Print']"));
+  assert.ok(siteLangJs.includes("['patient-compliance-menu-summary', 'Law 25 compliance ▾']"));
+  assert.ok(siteLangJs.includes("['patient-dossier-export-json', 'Export JSON (Law 25 portability)']"));
+  assert.ok(siteLangJs.includes("['patient-dossier-access-request', 'Log access request (30-day tracking)']"));
+  assert.ok(!siteLangJs.includes('#patient-dossier-print-access') && !siteLangJs.includes('patient-dossier-new-rights-req'));
+  assert.match(tableauHtml, /\/tableau\.css\?v=20261231-pat1/);
+  assert.match(tableauHtml, /\/tableau\.js\?v=20261231-pat1/);
+  assert.match(tableauHtml, /\/site-lang\.js\?v=20261231-ux13/);
+});

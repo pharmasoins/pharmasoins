@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/tokens.css?v=20261228-w5">
   <link rel="stylesheet" href="/intake.css?v=20261228-w20">
-  <link rel="stylesheet" href="/tableau.css?v=20261231-ux13">
+  <link rel="stylesheet" href="/tableau.css?v=20261231-pat1">
   <link rel="stylesheet" href="/vaccination.css?v=20261228-w12">
   <script src="/theme.js?v=20261225-audit1"></script>
 </head>
@@ -1626,22 +1626,40 @@
         <ul id="patients-list" class="list patients-directory-list"></ul>
         <p id="patients-empty" class="muted patients-directory-empty" hidden></p>
 
-        <section id="patient-dossier-drawer" class="patient-dossier-drawer" aria-labelledby="patient-dossier-title" hidden>
+        <section id="patient-dossier-detail" class="patient-dossier-drawer patient-dossier-detail" aria-labelledby="patient-dossier-title" hidden>
           <div class="patient-dossier-head">
             <div>
-              <h3 id="patient-dossier-title">Dossier patient</h3>
+              <div class="patient-dossier-title-row">
+                <span id="patient-dossier-eyebrow" class="patient-dossier-eyebrow">Dossier patient</span>
+                <h3 id="patient-dossier-title">Dossier patient</h3>
+              </div>
               <p id="patient-dossier-meta" class="muted small"></p>
             </div>
-            <button type="button" id="patient-dossier-close" class="secondary compact-btn">Fermer</button>
+            <button type="button" id="patient-dossier-close" class="secondary compact-btn patient-dossier-action-btn">Fermer</button>
           </div>
-          <div id="patient-dossier-rights-actions" class="patient-dossier-rights-bar">
-            <button type="button" id="patient-dossier-export-json" class="secondary compact-btn">Exporter JSON</button>
-            <button type="button" id="patient-dossier-print-access" class="secondary compact-btn">Imprimer la fiche</button>
-            <button type="button" id="patient-dossier-new-rights-req" class="secondary compact-btn">Demande d’accès</button>
+          <div id="patient-dossier-rights-actions" class="patient-dossier-rights-bar patient-dossier-toolbar" role="toolbar" aria-label="Actions du dossier patient">
+            <button type="button" id="patient-dossier-copy-btn" class="secondary compact-btn patient-dossier-action-btn patient-dossier-action-primary" title="Copier le résumé complet du patient pour le coller dans l’Assistant IA ou ailleurs">Copier</button>
+            <button type="button" id="patient-dossier-save-btn" class="secondary compact-btn patient-dossier-action-btn patient-dossier-action-primary" title="Télécharger le résumé complet du patient en fichier texte (.txt)">Sauvegarder</button>
+            <button type="button" id="patient-dossier-print" class="secondary compact-btn patient-dossier-action-btn" title="Imprimer la fiche d’accès du dossier patient">Imprimer</button>
+            <details class="patient-compliance-menu" id="patient-compliance-menu">
+              <summary id="patient-compliance-menu-summary">Conformité Loi 25 ▾</summary>
+              <div class="patient-compliance-body">
+                <div class="patient-compliance-item">
+                  <button type="button" id="patient-dossier-export-json" class="secondary compact-btn patient-dossier-action-btn">Exporter JSON (portabilité Loi 25)</button>
+                  <p id="patient-dossier-export-json-note" class="small muted">Exporte le dossier complet en JSON structuré pour une demande de portabilité ou d’accès (art. 27 Loi 25).</p>
+                </div>
+                <div class="patient-compliance-item">
+                  <button type="button" id="patient-dossier-access-request" class="secondary compact-btn patient-dossier-action-btn">Enregistrer une demande d’accès (suivi 30 j)</button>
+                  <p id="patient-dossier-access-request-note" class="small muted">Consigne la demande et calcule l’échéance légale de 30 jours au registre des demandes.</p>
+                </div>
+              </div>
+            </details>
           </div>
           <p id="patient-dossier-rights-status" class="status small" role="status" aria-live="polite"></p>
-          <h4>Consultations et suivis</h4>
-          <ul id="patient-dossier-cases" class="list"></ul>
+          <div id="patient-dossier-history" class="patient-dossier-history">
+            <h4 id="patient-dossier-history-title">Consultations et suivis</h4>
+            <ul id="patient-dossier-cases" class="list patient-dossier-list"></ul>
+          </div>
         </section>
       </section>
 
@@ -4127,7 +4145,7 @@
 
   <div id="info-tip-popover" class="info-tip-popover" role="tooltip" hidden></div>
 
-  <script type="module" src="/tableau.js?v=20261231-ux13"></script>
+  <script type="module" src="/tableau.js?v=20261231-pat1"></script>
   <script type="module" src="/site-lang.js?v=20261231-ux13"></script>
 </body>
 </html>

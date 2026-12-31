@@ -2549,6 +2549,11 @@ let customPosterLabel = '';
 let patientDossierKey = '';
 let currentPatientDossierEntry = null;
 let lastRetentionPreview = null;
+const patientCaseDetailCache = new Map();
+const patientCaseDetailInflight = new Map();
+const patientCaseDetailRequested = new Set();
+const patientDossierExpandedItems = new Set();
+let patientDossierCopyResetTimer = null;
 let directLinkChannel = 'sms';
 let directLinkCapabilities = null;
 let directLinkCapabilitiesLoaded = false;
@@ -8542,65 +8547,706 @@ function criteriaForPatientEntry(entry) {
   };
 }
 
+const INTERVENTION_ACT_LABELS_EN = {
+  consultation: 'Pharmacist consultation',
+  adaptation: 'Therapy adjustment',
+  prolongation: 'Prescription renewal',
+  'minor-ailment': 'Minor ailment / prophylaxis',
+  'otc-recommendation': 'OTC recommendation',
+  referral: 'Medical referral',
+  vaccination: 'Vaccination',
+  other: 'Other clinical act',
+};
+
+function consultationActLabel(value) {
+  const key = String(value || 'consultation');
+  if (isDashEn()) return INTERVENTION_ACT_LABELS_EN[key] ?? INTERVENTION_ACT_LABELS[key] ?? key;
+  return INTERVENTION_ACT_LABELS[key] ?? key;
+}
+
+function patientDossierTextValue(value) {
+  return String(value ?? '').trim();
+}
+
+function patientDossierUniqueTexts(values) {
+  const seen = new Set();
+  const out = [];
+  for (const value of values) {
+    const clean = patientDossierTextValue(value);
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+  }
+  return out;
+}
+
+function patientDossierCaseIdentity(caseObj) {
+  return caseObj?.form?.identity && typeof caseObj.form.identity === 'object' ? caseObj.form.identity : {};
+}
+
+function patientDossierCaseComplements(caseObj) {
+  const comps = caseObj?.clinical?.techComplements;
+  return comps && typeof comps === 'object' ? comps : {};
+}
+
+function patientDossierCaseReason(caseObj) {
+  const answers = caseObj?.form?.answers ?? {};
+  return patientDossierTextValue(
+    answers.reason || caseObj?.reason || caseObj?.form?.reason || answers.mainSymptom || '',
+  );
+}
+
+function patientDossierAllergies(caseObj) {
+  const comps = patientDossierCaseComplements(caseObj);
+  const answers = caseObj?.form?.answers ?? {};
+  const identity = patientDossierCaseIdentity(caseObj);
+  return patientDossierTextValue(comps.allergies || answers.allergies || identity.allergies || '');
+}
+
+function patientDossierIntolerances(caseObj) {
+  const comps = patientDossierCaseComplements(caseObj);
+  const answers = caseObj?.form?.answers ?? {};
+  const identity = patientDossierCaseIdentity(caseObj);
+  return patientDossierTextValue(comps.intolerances || answers.intolerances || identity.intolerances || '');
+}
+
+function patientDossierMedications(caseObj) {
+  const answers = caseObj?.form?.answers ?? {};
+  return patientDossierUniqueTexts([
+    answers.currentMeds,
+    answers.medications,
+    answers.requestedMed,
+    caseObj?.clinical?.evaluation?.meds,
+  ]).join(' · ');
+}
+
+function patientDossierEvaluationText(caseObj) {
+  return patientDossierTextValue(caseObj?.clinical?.evaluation?.assessment || '');
+}
+
+function patientDossierInterventionNoteText(caseObj) {
+  const clinical = caseObj?.clinical ?? {};
+  return patientDossierUniqueTexts([
+    clinical.documentation?.soapDraft,
+    clinical.documentation?.finalNote,
+    clinical.intervention?.summary,
+  ]).join('\n\n');
+}
+
+function patientDossierPatientPlanText(caseObj) {
+  return patientDossierTextValue(caseObj?.clinical?.intervention?.patientSummary || '');
+}
+
+function patientDossierCaseStatusText(caseObj) {
+  const status = caseObj?.status;
+  if (!status) return '';
+  return caseStatusText(status) || String(status);
+}
+
+function patientDossierWhen(value) {
+  if (!value) return '';
+  return compactWhen(value) || patientDossierTextValue(value);
+}
+
+function patientDossierFollowUpStatusText(fu) {
+  const en = isDashEn();
+  const status = fu?.status === 'completed'
+    ? (en ? 'Completed' : 'Terminé')
+    : fu?.status === 'cancelled'
+      ? (en ? 'Cancelled' : 'Annulé')
+      : (en ? 'Scheduled' : 'Planifié');
+  const outcome = followUpOutcomeLabel(fu?.outcome);
+  return outcome ? `${status} · ${outcome}` : status;
+}
+
+function patientDossierFollowUpActLabel(fu) {
+  if (!fu?.actType) return isDashEn() ? 'Clinical follow-up' : 'Suivi clinique';
+  return actLabelText(fu.actType);
+}
+
+function patientDossierDocKindLabel(kind, en = isDashEn()) {
+  if (kind === 'lab') return en ? 'Blood test' : 'Analyse de sang';
+  return en ? 'Doctor notice' : 'Avis médecin';
+}
+
+function resolvePatientCaseFull(item) {
+  if (!item) return null;
+  if (item.form || item.clinical) return item;
+  if (!item.id) return item;
+  const vaultCase = activeVault?.cases?.get?.(item.id) ?? null;
+  if (vaultCase) {
+    patientCaseDetailCache.set(item.id, vaultCase);
+    return { ...item, ...vaultCase, id: item.id };
+  }
+  const cached = patientCaseDetailCache.get(item.id);
+  if (cached) return { ...item, ...cached, id: item.id };
+  return item;
+}
+
+async function loadPatientCaseDetail(id) {
+  if (!id) return null;
+  const vaultCase = activeVault?.cases?.get?.(id) ?? null;
+  if (vaultCase) {
+    patientCaseDetailCache.set(id, vaultCase);
+    return vaultCase;
+  }
+  if (patientCaseDetailCache.has(id)) return patientCaseDetailCache.get(id);
+  if (patientCaseDetailInflight.has(id)) return patientCaseDetailInflight.get(id);
+  const request = (async () => {
+    try {
+      const reply = await api('pharmacy-case', { id });
+      if (reply?.ok) {
+        const detail = { ...reply, id };
+        patientCaseDetailCache.set(id, detail);
+        return detail;
+      }
+    } catch { /* ignore missing detail */ }
+    patientCaseDetailRequested.add(id);
+    return null;
+  })();
+  patientCaseDetailInflight.set(id, request);
+  try { return await request; } finally { patientCaseDetailInflight.delete(id); }
+}
+
+async function hydratePatientDossierCases(entry, ids) {
+  const pending = (ids ?? []).filter((id) => id && !patientCaseDetailRequested.has(id) && !patientCaseDetailCache.has(id));
+  if (!pending.length) return;
+  for (const id of pending) patientCaseDetailRequested.add(id);
+  await Promise.all(pending.map((id) => loadPatientCaseDetail(id)));
+  if (patientDossierKey && currentPatientDossierEntry?.key === entry.key && patientDossierKey === entry.key) {
+    renderPatientDossierDrawer(currentPatientDossierEntry);
+  }
+}
+
+async function ensurePatientCasesFull(entry) {
+  const cases = Array.isArray(entry?.cases) ? entry.cases : [];
+  return Promise.all(cases.map(async (item) => {
+    const resolved = resolvePatientCaseFull(item);
+    if (resolved?.form || resolved?.clinical) return resolved;
+    const detail = item?.id ? await loadPatientCaseDetail(item.id) : null;
+    return detail ? { ...item, ...detail, id: item.id } : resolved;
+  }));
+}
+
+function followUpsForPatientEntry(entry) {
+  if (!entry) return [];
+  const caseIds = new Set((entry.cases ?? []).map((item) => item?.id).filter(Boolean));
+  const entryRamq = String(entry.ramq ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const entryPhone = String(entry.phone ?? '').replace(/\D/g, '');
+  const entryName = normSearch(entry.name || '');
+  const seen = new Set();
+  return (Array.isArray(allFollowUps) ? allFollowUps : [])
+    .filter((fu) => {
+      if (!fu) return false;
+      if (fu.caseId && caseIds.has(fu.caseId)) return true;
+      const fuRamq = String(fu.patientRamq ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (entryRamq.length >= 4 && fuRamq.length >= 4 && entryRamq === fuRamq) return true;
+      const fuPhone = String(fu.patientPhone ?? '').replace(/\D/g, '');
+      if (entryPhone.length >= 7 && fuPhone.length >= 7 && entryPhone === fuPhone) return true;
+      const fuName = normSearch(`${fu.patientFirstName ?? ''} ${fu.patientLastName ?? ''}`);
+      if (entryName && fuName && entryName === fuName) return true;
+      return false;
+    })
+    .filter((fu) => {
+      const key = fu.id || `${fu.caseId || ''}:${fu.dueOn || ''}:${fu.note || ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => String(b.dueOn ?? '').localeCompare(String(a.dueOn ?? '')) || updatedMs(b) - updatedMs(a));
+}
+
+function resetPatientDossierCopyFeedback() {
+  if (patientDossierCopyResetTimer) {
+    globalThis.clearTimeout?.(patientDossierCopyResetTimer);
+    patientDossierCopyResetTimer = null;
+  }
+  const btn = $('patient-dossier-copy-btn');
+  if (!btn) return;
+  btn.classList?.remove('is-copied');
+  btn.textContent = isDashEn() ? 'Copy' : 'Copier';
+}
+
+function setPatientDossierCopyFeedback(ok, en) {
+  const btn = $('patient-dossier-copy-btn');
+  if (!btn) return;
+  if (patientDossierCopyResetTimer) {
+    globalThis.clearTimeout?.(patientDossierCopyResetTimer);
+    patientDossierCopyResetTimer = null;
+  }
+  btn.classList?.remove('is-copied');
+  if (!ok) {
+    btn.textContent = en ? 'Copy' : 'Copier';
+    return;
+  }
+  btn.classList?.add('is-copied');
+  btn.textContent = en ? '✓ Copied' : '✓ Copié';
+  patientDossierCopyResetTimer = globalThis.setTimeout?.(() => {
+    patientDossierCopyResetTimer = null;
+    const current = $('patient-dossier-copy-btn');
+    if (!current) return;
+    current.classList?.remove('is-copied');
+    current.textContent = isDashEn() ? 'Copy' : 'Copier';
+  }, 1800) ?? null;
+}
+
+function clearPatientDossierExpansionMarks() {
+  const host = $('patients-list');
+  if (!host) return;
+  for (const li of host.children ?? []) {
+    if (!li?.classList?.contains?.('is-expanded')) continue;
+    li.classList.remove('is-expanded');
+    li.querySelector?.('.patient-card-btn')?.setAttribute?.('aria-expanded', 'false');
+  }
+}
+
+function collapsePatientDossierPlacement() {
+  const detail = $('patient-dossier-detail');
+  if (!detail) return;
+  detail.hidden = true;
+  clearPatientDossierExpansionMarks();
+  const panelNode = $('patients-panel');
+  if (panelNode && detail.parentElement !== panelNode) panelNode.append(detail);
+}
+
+function placePatientDossierInline(entry) {
+  const detail = $('patient-dossier-detail');
+  const host = $('patients-list');
+  if (!detail || !host || !entry?.key) return false;
+  clearPatientDossierExpansionMarks();
+  const row = Array.from(host.children ?? []).find((li) => li?.dataset?.patientKey === entry.key);
+  if (!row) return false;
+  row.classList?.add('is-expanded');
+  row.querySelector?.('.patient-card-btn')?.setAttribute?.('aria-expanded', 'true');
+  if (detail.parentElement !== row) row.append(detail);
+  detail.hidden = false;
+  return true;
+}
+
+function appendPatientDossierSummaryBlock(container, label, value, { wide = false } = {}) {
+  const clean = patientDossierTextValue(value);
+  if (!clean) return false;
+  const block = el('div', wide ? 'patient-dossier-summary-block is-wide' : 'patient-dossier-summary-block');
+  block.append(
+    el('span', 'patient-dossier-summary-label', label),
+    el('p', 'patient-dossier-summary-text', clean),
+  );
+  container.append(block);
+  return true;
+}
+
+function buildPatientDossierDocList(docs, { ownerKind, ownerId, ownerCaseId, en }) {
+  const valid = (Array.isArray(docs) ? docs : []).filter((doc) => doc && doc.id);
+  if (!valid.length) return null;
+  const wrap = el('div', 'patient-dossier-docs');
+  wrap.append(el('span', 'patient-dossier-summary-label', en ? 'Attached documents' : 'Documents joints'));
+  for (const doc of valid) {
+    const row = el('div', 'patient-dossier-doc-item');
+    row.dataset.docKind = doc.kind === 'lab' ? 'lab' : 'doctor';
+    const main = el('div', 'patient-dossier-doc-main');
+    main.append(
+      el('span', `patient-dossier-doc-badge ${doc.kind === 'lab' ? 'is-lab' : 'is-doctor'}`, patientDossierDocKindLabel(doc.kind, en)),
+      el('strong', 'patient-dossier-doc-title', doc.title || patientDossierDocKindLabel(doc.kind, en)),
+    );
+    const docDate = formatAttachedDocDate(doc.updatedAt || doc.createdAt);
+    if (docDate) main.append(el('span', 'small muted', docDate));
+    row.append(main);
+    const openDoc = el('button', 'secondary compact-btn patient-dossier-action-btn patient-dossier-doc-open-btn', en ? 'Open' : 'Ouvrir');
+    openDoc.type = 'button';
+    openDoc.addEventListener('click', () => {
+      void openAttachedClinicalDoc(ownerKind, ownerId, ownerCaseId, doc);
+    });
+    row.append(openDoc);
+    wrap.append(row);
+  }
+  return wrap;
+}
+
+function buildPatientDossierCaseSummary(caseObj, item, en) {
+  const summary = el('div', 'patient-dossier-case-summary');
+  summary.id = `patient-dossier-summary-case-${String(item?.id || '').replace(/[^A-Za-z0-9_-]/g, '')}`;
+  summary.hidden = true;
+  const grid = el('div', 'patient-dossier-summary-grid');
+  appendPatientDossierSummaryBlock(grid, en ? 'Reason' : 'Motif', patientDossierCaseReason(caseObj), { wide: true });
+
+  const allergyLines = [];
+  const allergies = patientDossierAllergies(caseObj);
+  const intolerances = patientDossierIntolerances(caseObj);
+  const meds = patientDossierMedications(caseObj);
+  if (allergies) allergyLines.push(`${en ? 'Allergies' : 'Allergies'} : ${allergies}`);
+  if (intolerances) allergyLines.push(`${en ? 'Intolerances' : 'Intolérances'} : ${intolerances}`);
+  if (meds) allergyLines.push(`${en ? 'Medications' : 'Médicaments'} : ${meds}`);
+  appendPatientDossierSummaryBlock(grid, en ? 'Allergies / Medications' : 'Allergies / Médicaments', allergyLines.join('\n'), { wide: true });
+
+  appendPatientDossierSummaryBlock(grid, en ? 'Assessment' : 'Évaluation', patientDossierEvaluationText(caseObj), { wide: true });
+  appendPatientDossierSummaryBlock(grid, en ? 'Intervention / SOAP note' : 'Intervention / Note SOAP', patientDossierInterventionNoteText(caseObj), { wide: true });
+  appendPatientDossierSummaryBlock(grid, en ? 'Patient plan' : 'Plan patient', patientDossierPatientPlanText(caseObj), { wide: true });
+
+  const docList = buildPatientDossierDocList(caseObj?.clinical?.attachedDocs, {
+    ownerKind: 'consultation',
+    ownerId: item?.id || caseObj?.id || '',
+    ownerCaseId: item?.id || caseObj?.id || '',
+    en,
+  });
+  const hasClinicalNote = Boolean(
+    patientDossierEvaluationText(caseObj)
+    || patientDossierInterventionNoteText(caseObj)
+    || patientDossierPatientPlanText(caseObj)
+    || docList,
+  );
+  if (grid.childElementCount) summary.append(grid);
+  if (docList) summary.append(docList);
+  if (!hasClinicalNote) {
+    summary.append(el('p', 'patient-dossier-empty-note', en ? 'No clinical note recorded yet.' : 'Aucune note clinique enregistrée.'));
+  }
+
+  const foot = el('div', 'patient-dossier-summary-foot');
+  const held = Boolean(activeVault?.isCaseOnLegalHold?.(item?.id));
+  const holdBtn = el(
+    'button',
+    `secondary patient-dossier-action-btn legal-hold-btn${held ? ' is-held' : ''}`,
+    held
+      ? (en ? 'Legal hold active' : 'Conservation légale active')
+      : (en ? 'Legal hold' : 'Conservation légale (gel)'),
+  );
+  holdBtn.type = 'button';
+  holdBtn.title = en
+    ? 'Prevents automatic deletion of this record (legal hold)'
+    : 'Empêche la suppression automatique de ce dossier (conservation légale)';
+  holdBtn.setAttribute('aria-label', holdBtn.title);
+  holdBtn.setAttribute('aria-pressed', held ? 'true' : 'false');
+  holdBtn.addEventListener('click', async () => {
+    if (!activeVault || activeVault.locked) return;
+    const entryRef = currentPatientDossierEntry;
+    try {
+      const res = await activeVault.setCaseLegalHold(item.id, !held, 'Conservation demandée depuis le dossier patient');
+      text(
+        'patient-dossier-rights-status',
+        res.held
+          ? (en ? `Legal hold enabled for ${item.caseCode || item.id}.` : `Gel légal activé sur ${item.caseCode || item.id} (protégé contre la purge).`)
+          : (en ? `Legal hold removed from ${item.caseCode || item.id}.` : `Gel légal retiré de ${item.caseCode || item.id}.`),
+      );
+      if (entryRef) renderPatientDossierDrawer(entryRef);
+      renderVaultStaffAndAuditUi();
+    } catch {
+      text('patient-dossier-rights-status', en ? 'Unable to update legal hold.' : 'Impossible de modifier le gel légal.');
+    }
+  });
+  foot.append(holdBtn);
+  summary.append(foot);
+  return summary;
+}
+
+function buildPatientDossierFollowUpSummary(fu, en) {
+  const summary = el('div', 'patient-dossier-case-summary');
+  summary.id = `patient-dossier-summary-fu-${String(fu?.id || '').replace(/[^A-Za-z0-9_-]/g, '')}`;
+  summary.hidden = true;
+  const grid = el('div', 'patient-dossier-summary-grid');
+  appendPatientDossierSummaryBlock(grid, en ? 'Due date' : 'Date d’échéance', fu?.dueOn || '');
+  appendPatientDossierSummaryBlock(grid, en ? 'Act type' : 'Type d’acte', patientDossierFollowUpActLabel(fu));
+  appendPatientDossierSummaryBlock(grid, en ? 'Status / Clinical outcome' : 'Statut / Résultat clinique', patientDossierFollowUpStatusText(fu), { wide: true });
+  appendPatientDossierSummaryBlock(grid, en ? 'Follow-up note' : 'Note de suivi', fu?.note || '', { wide: true });
+  appendPatientDossierSummaryBlock(grid, en ? 'Intervention / SOAP note' : 'Note d’intervention / SOAP', fu?.interventionNote || '', { wide: true });
+  const docList = buildPatientDossierDocList(fu?.attachedDocs, {
+    ownerKind: 'followup',
+    ownerId: fu?.id || '',
+    ownerCaseId: fu?.caseId || '',
+    en,
+  });
+  if (grid.childElementCount) summary.append(grid);
+  if (docList) summary.append(docList);
+  if (!grid.childElementCount && !docList) {
+    summary.append(el('p', 'patient-dossier-empty-note', en ? 'No follow-up note recorded.' : 'Aucune note de suivi enregistrée.'));
+  }
+  return summary;
+}
+
+function setPatientDossierExpansion({ li, summary, headBtn, toggleBtn, stateKey, expanded, en }) {
+  if (expanded) patientDossierExpandedItems.add(stateKey);
+  else patientDossierExpandedItems.delete(stateKey);
+  summary.hidden = !expanded;
+  li.classList?.toggle('is-expanded', expanded);
+  headBtn.setAttribute('aria-expanded', String(expanded));
+  toggleBtn.setAttribute('aria-expanded', String(expanded));
+  toggleBtn.textContent = expanded
+    ? (en ? 'Summary ▴' : 'Résumé ▴')
+    : (en ? 'Summary ▾' : 'Résumé ▾');
+}
+
+function wirePatientDossierExpansion({ li, summary, headBtn, toggleBtn, stateKey, en }) {
+  const apply = (expanded) => setPatientDossierExpansion({ li, summary, headBtn, toggleBtn, stateKey, expanded, en });
+  apply(patientDossierExpandedItems.has(stateKey));
+  const flip = () => apply(!patientDossierExpandedItems.has(stateKey));
+  headBtn.addEventListener('click', flip);
+  toggleBtn.addEventListener('click', flip);
+}
+
+function openPatientDossierFollowUp(fu) {
+  if (!fu) return;
+  if (fu.dueOn) selectedDay = fu.dueOn;
+  panel('schedule');
+  if (typeof renderMonth === 'function') renderMonth();
+  if (typeof renderSchedule === 'function') renderSchedule();
+  if (fu.status === 'pending') openFollowUpActionDialog(fu);
+  else openFollowUpEditDialog(fu);
+}
+
 function renderPatientDossierDrawer(entry) {
-  const drawer = $('patient-dossier-drawer');
+  const drawer = $('patient-dossier-detail');
   if (!drawer) return;
   if (!entry) {
     currentPatientDossierEntry = null;
-    drawer.hidden = true;
+    patientDossierExpandedItems.clear();
+    resetPatientDossierCopyFeedback();
     text('patient-dossier-title', 'Dossier patient');
     text('patient-dossier-meta', '');
     text('patient-dossier-rights-status', '');
     $('patient-dossier-cases')?.replaceChildren?.();
+    collapsePatientDossierPlacement();
     return;
   }
   currentPatientDossierEntry = entry;
-  text('patient-dossier-title', entry.name || 'Patient');
+  resetPatientDossierCopyFeedback();
+  const en = isDashEn();
+  text('patient-dossier-title', entry.name || (en ? 'Patient' : 'Patient'));
   text('patient-dossier-meta', [entry.phone, entry.ramq, entry.patientLinkId].filter(Boolean).join(' · '));
   let list = $('patient-dossier-cases');
   if (!list) {
     list = el('ul', 'list patient-dossier-list');
     list.id = 'patient-dossier-cases';
-    drawer.append(list);
+    const historyHost = $('patient-dossier-history');
+    if (historyHost) historyHost.append(list);
+    else drawer.append(list);
   }
   list.replaceChildren();
-  const en = dashLang() === 'en';
+  const followUps = followUpsForPatientEntry(entry);
+  const missing = [];
+  if (!entry.cases.length && !followUps.length) {
+    list.append(el('li', 'muted small patient-dossier-empty-row', en ? 'No consultation or follow-up recorded for this patient.' : 'Aucune consultation ni suivi enregistré pour ce patient.'));
+  }
   for (const item of entry.cases) {
+    const fullCase = resolvePatientCaseFull(item) || item;
+    const hasFull = Boolean(fullCase?.form || fullCase?.clinical);
+    if (item?.id && !hasFull && !patientCaseDetailCache.has(item.id) && !patientCaseDetailRequested.has(item.id)) {
+      missing.push(item.id);
+    }
     const li = document.createElement('li');
-    const held = Boolean(activeVault?.isCaseOnLegalHold?.(item.id));
-    li.append(el('span', 'small', `${compactWhen(item.updatedAt ?? item.createdAt)} · ${item.caseCode ?? 'Dossier'} · ${caseStatusText(item.status)}`));
-    const rowActions = el('div', 'patient-dossier-row-actions');
-    const holdBtn = el(
-      'button',
-      `secondary compact-btn legal-hold-btn${held ? ' is-held' : ''}`,
-      held ? (en ? 'Legal hold active' : 'Gel légal actif') : (en ? 'Legal hold' : 'Gel légal'),
+    li.className = 'patient-dossier-case-item is-consultation';
+    li.dataset.patientKind = 'consultation';
+    if (item?.id) li.dataset.patientCaseId = item.id;
+
+    const row = el('div', 'patient-dossier-case-row');
+    const headBtn = el('button', 'patient-dossier-case-head-btn');
+    headBtn.type = 'button';
+    const stateKey = `case:${item?.id || ''}`;
+    const summary = buildPatientDossierCaseSummary(fullCase, item, en);
+    headBtn.id = `${summary.id}-head`;
+
+    const when = patientDossierWhen(fullCase?.updatedAt ?? fullCase?.createdAt ?? item?.updatedAt ?? item?.createdAt);
+    const code = item?.caseCode || fullCase?.caseCode || (en ? 'File' : 'Dossier');
+    const actLabel = consultationActLabel(fullCase?.clinical?.intervention?.actType || 'consultation');
+    headBtn.append(
+      el('span', 'patient-dossier-type-badge is-consultation', en ? 'Consultation' : 'Consultation'),
+      el('strong', 'patient-dossier-case-title', [when, code, actLabel].filter(Boolean).join(' · ')),
     );
-    holdBtn.type = 'button';
-    holdBtn.setAttribute('aria-pressed', held ? 'true' : 'false');
-    holdBtn.addEventListener('click', async () => {
-      if (!activeVault || activeVault.locked) return;
-      try {
-        const res = await activeVault.setCaseLegalHold(item.id, !held, 'Conservation demandée depuis le dossier patient');
-        text(
-          'patient-dossier-rights-status',
-          res.held
-            ? (en ? `Legal hold enabled for ${item.caseCode || item.id}.` : `Gel légal activé sur ${item.caseCode || item.id} (protégé contre la purge).`)
-            : (en ? `Legal hold removed from ${item.caseCode || item.id}.` : `Gel légal retiré de ${item.caseCode || item.id}.`),
-        );
-        renderPatientDossierDrawer(entry);
-        renderVaultStaffAndAuditUi();
-      } catch {
-        text('patient-dossier-rights-status', en ? 'Unable to update legal hold.' : 'Impossible de modifier le gel légal.');
-      }
-    });
-    const open = el('button', 'secondary compact-btn', en ? 'Open' : 'Ouvrir');
-    open.type = 'button';
-    open.addEventListener('click', () => { panel('cases'); void openCase(item.id); });
-    rowActions.append(holdBtn, open);
-    li.append(rowActions);
+    const statusText = patientDossierCaseStatusText(fullCase) || patientDossierCaseStatusText(item);
+    if (statusText) {
+      const statusBadge = el('span', 'patient-dossier-status-badge', statusText);
+      const statusValue = fullCase?.status || item?.status || '';
+      if (statusValue) statusBadge.dataset.status = statusValue;
+      headBtn.append(statusBadge);
+    }
+    const previewText = (patientDossierCaseReason(fullCase) || patientDossierEvaluationText(fullCase) || patientDossierInterventionNoteText(fullCase) || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    headBtn.append(el('span', 'patient-dossier-case-preview', previewText || (en ? 'No note yet' : 'Aucune note')));
+    headBtn.setAttribute('aria-expanded', 'false');
+    headBtn.setAttribute('aria-controls', summary.id);
+
+    const actions = el('div', 'patient-dossier-row-actions');
+    const toggleBtn = el('button', 'secondary compact-btn patient-dossier-action-btn patient-dossier-toggle-btn', en ? 'Summary ▾' : 'Résumé ▾');
+    toggleBtn.type = 'button';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.setAttribute('aria-controls', summary.id);
+    const openBtn = el('button', 'secondary compact-btn patient-dossier-action-btn patient-dossier-open-btn', en ? 'Open' : 'Ouvrir');
+    openBtn.type = 'button';
+    openBtn.addEventListener('click', () => { panel('cases'); void openCase(item.id); });
+    actions.append(toggleBtn, openBtn);
+    row.append(headBtn, actions);
+    li.append(row, summary);
+    wirePatientDossierExpansion({ li, summary, headBtn, toggleBtn, stateKey, en });
     list.append(li);
   }
-  drawer.hidden = false;
+  for (const fu of followUps) {
+    const li = document.createElement('li');
+    li.className = 'patient-dossier-case-item is-followup';
+    li.dataset.patientKind = 'followup';
+    if (fu.id) li.dataset.patientFollowupId = fu.id;
+    const row = el('div', 'patient-dossier-case-row');
+    const headBtn = el('button', 'patient-dossier-case-head-btn');
+    headBtn.type = 'button';
+    const stateKey = `followup:${fu.id || ''}`;
+    const summary = buildPatientDossierFollowUpSummary(fu, en);
+    headBtn.id = `${summary.id}-head`;
+    const when = fu.dueOn || patientDossierWhen(fu.completedAt ?? fu.updatedAt ?? fu.createdAt);
+    const actLabel = patientDossierFollowUpActLabel(fu);
+    headBtn.append(
+      el('span', 'patient-dossier-type-badge is-followup', en ? 'Follow-up' : 'Suivi'),
+      el('strong', 'patient-dossier-case-title', [when, actLabel].filter(Boolean).join(' · ')),
+      el('span', 'patient-dossier-status-badge', patientDossierFollowUpStatusText(fu)),
+    );
+    const previewText = [fu.note, fu.interventionNote].map(patientDossierTextValue).filter(Boolean).join(' · ').replace(/\s+/g, ' ').trim();
+    headBtn.append(el('span', 'patient-dossier-case-preview', previewText || (en ? 'No note yet' : 'Aucune note')));
+    headBtn.setAttribute('aria-expanded', 'false');
+    headBtn.setAttribute('aria-controls', summary.id);
+    const actions = el('div', 'patient-dossier-row-actions');
+    const toggleBtn = el('button', 'secondary compact-btn patient-dossier-action-btn patient-dossier-toggle-btn', en ? 'Summary ▾' : 'Résumé ▾');
+    toggleBtn.type = 'button';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.setAttribute('aria-controls', summary.id);
+    const openBtn = el('button', 'secondary compact-btn patient-dossier-action-btn patient-dossier-open-btn', en ? 'Open' : 'Ouvrir');
+    openBtn.type = 'button';
+    openBtn.addEventListener('click', () => openPatientDossierFollowUp(fu));
+    actions.append(toggleBtn, openBtn);
+    row.append(headBtn, actions);
+    li.append(row, summary);
+    wirePatientDossierExpansion({ li, summary, headBtn, toggleBtn, stateKey, en });
+    list.append(li);
+  }
+  if (!placePatientDossierInline(entry)) drawer.hidden = true;
+  if (missing.length) void hydratePatientDossierCases(entry, missing);
+}
+
+function patientDossierSlug(name) {
+  const slug = normSearch(name || '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+  return slug || 'patient';
+}
+
+function buildPatientDossierPlainText(entry, fullCases, followUps) {
+  const en = isDashEn();
+  const L = (fr, enText) => (en ? enText : fr);
+  const lines = [];
+  const casesSorted = (Array.isArray(fullCases) ? fullCases : []).slice()
+    .sort((a, b) => updatedMs(a) - updatedMs(b));
+  const casesLatest = casesSorted.slice().reverse();
+  const followUpsSorted = (Array.isArray(followUps) ? followUps : []).slice()
+    .sort((a, b) => String(a.dueOn ?? '').localeCompare(String(b.dueOn ?? '')) || updatedMs(a) - updatedMs(b));
+  const primaryCase = casesLatest.find((item) => item?.form?.identity) || casesLatest[0] || {};
+  const identity = patientDossierCaseIdentity(primaryCase);
+  const name = [identity.firstName, identity.lastName].filter(Boolean).join(' ').trim()
+    || patientDossierTextValue(identity.fullName)
+    || patientDossierTextValue(entry?.name)
+    || L('Patient', 'Patient');
+  lines.push(`# ${L('Dossier patient', 'Patient record')} — ${name}`);
+
+  const demographics = [];
+  const dob = patientDossierTextValue(identity.dateOfBirth || identity.dob || '');
+  if (dob) {
+    const age = typeof ageOf === 'function' ? ageOf(dob) : null;
+    demographics.push(`${L('Date de naissance', 'Date of birth')} : ${dob}${Number.isFinite(age) ? ` (${age} ${L('ans', 'yrs')})` : ''}`);
+  }
+  const sex = String(identity.sex ?? '').toLowerCase();
+  if (sex) {
+    const sexLabels = en
+      ? { female: 'Female', f: 'Female', male: 'Male', m: 'Male', other: 'Other' }
+      : { female: 'Féminin', f: 'Féminin', male: 'Masculin', m: 'Masculin', other: 'Autre' };
+    if (sexLabels[sex]) demographics.push(`${L('Sexe', 'Sex')} : ${sexLabels[sex]}`);
+  }
+  const phone = patientDossierTextValue(identity.phone || entry?.phone || '');
+  if (phone) demographics.push(`${L('Téléphone', 'Phone')} : ${phone}`);
+  const ramqRaw = patientDossierTextValue(identity.ramq || entry?.ramq || '');
+  if (ramqRaw) demographics.push(`RAMQ : ${typeof formatLiveRamq === 'function' ? formatLiveRamq(ramqRaw) : ramqRaw}`);
+  if (entry?.patientLinkId) demographics.push(`${L('Référence dossier', 'File reference')} : ${entry.patientLinkId}`);
+  if (demographics.length) lines.push('', demographics.map((line) => `- ${line}`).join('\n'));
+
+  const latestAllergies = casesLatest.map(patientDossierAllergies).find(Boolean) || '';
+  const latestIntolerances = casesLatest.map(patientDossierIntolerances).find(Boolean) || '';
+  const latestMeds = casesLatest.map(patientDossierMedications).find(Boolean) || '';
+  if (latestAllergies || latestIntolerances || latestMeds) {
+    lines.push('', `## ${L('Allergies et médicaments (dernière consultation)', 'Allergies & medications (latest consultation)')}`);
+    if (latestAllergies) lines.push(`- **${L('Allergies', 'Allergies')} :** ${latestAllergies}`);
+    if (latestIntolerances) lines.push(`- **${L('Intolérances', 'Intolerances')} :** ${latestIntolerances}`);
+    if (latestMeds) lines.push(`- **${L('Médicaments', 'Medications')} :** ${latestMeds}`);
+  }
+
+  lines.push('', `## ${L('Consultations', 'Consultations')} (${casesSorted.length})`);
+  if (!casesSorted.length) lines.push(L('Aucune consultation enregistrée.', 'No consultations recorded.'));
+  for (const caseObj of casesSorted) {
+    const when = patientDossierWhen(caseObj.updatedAt ?? caseObj.createdAt);
+    const status = patientDossierCaseStatusText(caseObj);
+    const act = consultationActLabel(caseObj.clinical?.intervention?.actType || 'consultation');
+    lines.push('', `### ${L('Consultation', 'Consultation')} — ${[when, caseObj.caseCode, status, act].filter(Boolean).join(' · ')}`);
+    const reason = patientDossierCaseReason(caseObj);
+    if (reason) lines.push(`**${L('Motif', 'Reason')} :** ${reason}`);
+    const evaluation = patientDossierEvaluationText(caseObj);
+    if (evaluation) lines.push('', `**${L('Évaluation', 'Assessment')} :**`, evaluation);
+    const note = patientDossierInterventionNoteText(caseObj);
+    if (note) lines.push('', `**${L('Intervention / Note SOAP', 'Intervention / SOAP note')} :**`, note);
+    const plan = patientDossierPatientPlanText(caseObj);
+    if (plan) lines.push('', `**${L('Plan patient', 'Patient plan')} :**`, plan);
+    const docs = (Array.isArray(caseObj.clinical?.attachedDocs) ? caseObj.clinical.attachedDocs : []).filter((doc) => doc && doc.id);
+    if (docs.length) {
+      lines.push('', `**${L('Documents joints', 'Attached documents')} :**`);
+      for (const doc of docs) {
+        const date = formatAttachedDocDate(doc.updatedAt || doc.createdAt);
+        lines.push(`- ${patientDossierDocKindLabel(doc.kind, en)} — ${doc.title || patientDossierDocKindLabel(doc.kind, en)}${date ? ` (${date})` : ''}`);
+      }
+    }
+  }
+
+  lines.push('', `## ${L('Suivis', 'Follow-ups')} (${followUpsSorted.length})`);
+  if (!followUpsSorted.length) lines.push(L('Aucun suivi enregistré.', 'No follow-ups recorded.'));
+  for (const fu of followUpsSorted) {
+    const status = patientDossierFollowUpStatusText(fu);
+    const act = patientDossierFollowUpActLabel(fu);
+    lines.push('', `### ${L('Suivi', 'Follow-up')} — ${[fu.dueOn, act, status].filter(Boolean).join(' · ')}`);
+    if (fu.dueOn) lines.push(`**${L('Date d’échéance', 'Due date')} :** ${fu.dueOn}`);
+    if (status) lines.push(`**${L('Statut / Résultat clinique', 'Status / Clinical outcome')} :** ${status}`);
+    const note = patientDossierTextValue(fu.note);
+    if (note) lines.push('', `**${L('Note de suivi', 'Follow-up note')} :**`, note);
+    const intervention = patientDossierTextValue(fu.interventionNote);
+    if (intervention) lines.push('', `**${L('Note d’intervention / SOAP', 'Intervention / SOAP note')} :**`, intervention);
+    const docs = (Array.isArray(fu.attachedDocs) ? fu.attachedDocs : []).filter((doc) => doc && doc.id);
+    if (docs.length) {
+      lines.push('', `**${L('Documents joints', 'Attached documents')} :**`);
+      for (const doc of docs) {
+        const date = formatAttachedDocDate(doc.updatedAt || doc.createdAt);
+        lines.push(`- ${patientDossierDocKindLabel(doc.kind, en)} — ${doc.title || patientDossierDocKindLabel(doc.kind, en)}${date ? ` (${date})` : ''}`);
+      }
+    }
+  }
+  lines.push('', `— ${L('Résumé généré par Pharmasoins le', 'Summary generated by Pharmasoins on')} ${compactWhen(Date.now()) || dayKey(new Date())}`);
+  return `${lines.join('\n').trim()}\n`;
+}
+
+async function buildPatientDossierTextForEntry(entry) {
+  if (!entry) return '';
+  const fullCases = await ensurePatientCasesFull(entry);
+  const followUps = followUpsForPatientEntry(entry);
+  return buildPatientDossierPlainText(entry, fullCases, followUps);
+}
+
+async function writePatientDossierClipboard(value) {
+  if (!value) return false;
+  try {
+    if (globalThis.navigator?.clipboard?.writeText) {
+      await globalThis.navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch { /* fallback below */ }
+  try {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.className = 'visually-hidden';
+    document.body?.append?.(area);
+    area.select?.();
+    const ok = Boolean(document.execCommand?.('copy'));
+    area.remove?.();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 function renderPatientsPanel() {
@@ -8618,20 +9264,33 @@ function renderPatientsPanel() {
     ].filter(Boolean).join(' '));
     return hay.includes(needle);
   });
+  collapsePatientDossierPlacement();
   host.replaceChildren();
   for (const entry of entries) {
     const row = document.createElement('li');
+    row.className = 'patients-directory-item';
+    row.dataset.patientKey = entry.key;
+    const expanded = patientDossierKey === entry.key;
+    if (expanded) row.classList.add('is-expanded');
     const button = el('button', 'case-card-btn patient-card-btn');
     button.type = 'button';
+    button.setAttribute('aria-expanded', String(expanded));
     const head = el('span', 'case-card-head');
     head.append(el('strong', 'case-card-name', entry.name || (en ? 'Unnamed patient' : 'Patient sans nom')));
     head.append(makeCategoryPill(entry.latest));
-    head.append(el('span', 'case-chip', `${entry.cases.length} consultation(s)`));
+    head.append(el('span', 'case-chip', en
+      ? `${entry.cases.length} consultation${entry.cases.length === 1 ? '' : 's'}`
+      : `${entry.cases.length} consultation(s)`));
     button.append(head);
     button.append(el('span', 'case-card-reason', [entry.phone, entry.ramq, entry.patientLinkId].filter(Boolean).join(' · ') || '—'));
     button.addEventListener('click', () => {
       patientDossierKey = patientDossierKey === entry.key ? '' : entry.key;
-      renderPatientDossierDrawer(patientDossierKey ? entry : null);
+      text('patient-dossier-rights-status', '');
+      if (!patientDossierKey) {
+        renderPatientDossierDrawer(null);
+        return;
+      }
+      renderPatientDossierDrawer(entry);
     });
     row.append(button);
     host.append(row);
@@ -8639,7 +9298,7 @@ function renderPatientsPanel() {
   if (patientDossierKey) {
     const current = entries.find((entry) => entry.key === patientDossierKey);
     if (current) renderPatientDossierDrawer(current);
-    else if ($('patient-dossier-drawer')) $('patient-dossier-drawer').hidden = true;
+    else collapsePatientDossierPlacement();
   }
   text('patients-count', en
     ? `${entries.length} patient${entries.length === 1 ? '' : 's'}`
@@ -15764,7 +16423,8 @@ function clearSensitiveDashboardDom() {
   text('case-detail-title', '');
   caseOpenSeq += 1;
   resetCaseAiAndTransientUi({ clearCaptures: false });
-  for (const id of ['ai-decision-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-drawer', 'case-complete-bar']) {
+  collapsePatientDossierPlacement();
+  for (const id of ['ai-decision-card', 'ai-claimability-box', 'assisted-ai-wrap', 'patient-dossier-detail', 'case-complete-bar']) {
     if ($(id)) $(id).hidden = true;
   }
   if ($('ai-references-empty')) $('ai-references-empty').hidden = false;
@@ -15780,6 +16440,12 @@ function clearSensitiveDashboardDom() {
   ]) {
     $(id)?.replaceChildren?.();
   }
+  patientDossierKey = '';
+  patientDossierExpandedItems.clear();
+  patientCaseDetailCache.clear();
+  patientCaseDetailRequested.clear();
+  patientCaseDetailInflight.clear();
+  resetPatientDossierCopyFeedback();
   currentPatientDossierEntry = null;
   lastRetentionPreview = null;
   text('patient-dossier-title', 'Dossier patient');
@@ -19947,7 +20613,47 @@ function bindDashboardOnce() {
   $('patients-category-filter')?.addEventListener('change', renderPatientsPanel);
   $('patient-dossier-close')?.addEventListener('click', () => {
     patientDossierKey = '';
+    $('patient-compliance-menu')?.removeAttribute?.('open');
     renderPatientDossierDrawer(null);
+  });
+  onClick('patient-dossier-copy-btn', async () => {
+    const entry = currentPatientDossierEntry;
+    if (!entry) return;
+    const en = isDashEn();
+    resetPatientDossierCopyFeedback();
+    try {
+      const summary = await buildPatientDossierTextForEntry(entry);
+      if (currentPatientDossierEntry?.key !== entry.key) return;
+      const ok = await writePatientDossierClipboard(summary);
+      if (currentPatientDossierEntry?.key !== entry.key) return;
+      setPatientDossierCopyFeedback(ok, en);
+      text(
+        'patient-dossier-rights-status',
+        ok
+          ? (en ? 'Patient summary copied to clipboard.' : 'Résumé du patient copié dans le presse-papiers.')
+          : (en ? 'Unable to copy patient summary.' : 'Impossible de copier le résumé du patient.'),
+      );
+    } catch {
+      setPatientDossierCopyFeedback(false, en);
+      text('patient-dossier-rights-status', en ? 'Unable to copy patient summary.' : 'Impossible de copier le résumé du patient.');
+    }
+  });
+  onClick('patient-dossier-save-btn', async () => {
+    const entry = currentPatientDossierEntry;
+    if (!entry) return;
+    const en = isDashEn();
+    try {
+      const summary = await buildPatientDossierTextForEntry(entry);
+      if (currentPatientDossierEntry?.key !== entry.key) return;
+      const fileName = `dossier-patient-${patientDossierSlug(entry.name)}-${dayKey(new Date())}.txt`;
+      downloadBackupFile(summary, fileName, 'text/plain;charset=utf-8');
+      text(
+        'patient-dossier-rights-status',
+        en ? `Patient summary saved as ${fileName}.` : `Résumé du patient enregistré sous ${fileName}.`,
+      );
+    } catch {
+      text('patient-dossier-rights-status', en ? 'Unable to save patient summary.' : 'Impossible d’enregistrer le résumé du patient.');
+    }
   });
   onClick('patient-dossier-export-json', async () => {
     if (!activeVault || !currentPatientDossierEntry) return;
@@ -19970,7 +20676,7 @@ function bindDashboardOnce() {
       text('patient-dossier-rights-status', en ? 'Unable to export patient record.' : 'Impossible d’exporter ce dossier patient.');
     }
   });
-  onClick('patient-dossier-print-access', async () => {
+  onClick('patient-dossier-print', async () => {
     if (!activeVault || !currentPatientDossierEntry) return;
     const en = dashLang() === 'en';
     try {
@@ -19990,7 +20696,7 @@ function bindDashboardOnce() {
       text('patient-dossier-rights-status', en ? 'Unable to print patient copy.' : 'Impossible de préparer la copie d’accès.');
     }
   });
-  onClick('patient-dossier-new-rights-req', () => {
+  onClick('patient-dossier-access-request', () => {
     if (!currentPatientDossierEntry) return;
     setSettingsTab('storage');
     const details = $('vault-rights-requests-details');

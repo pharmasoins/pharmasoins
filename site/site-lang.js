@@ -918,6 +918,10 @@ function applyTableauPage(lang) {
     setAttr(lockBtn, 'aria-label', c.lockTitle, lang);
     setAttr(lockBtn, 'title', c.lockTitle, lang);
   }
+  setAttr(byId('patient-dossier-copy-btn'), 'title', 'Copy the full patient summary to paste into the AI Assistant or elsewhere', lang);
+  setAttr(byId('patient-dossier-save-btn'), 'title', 'Download the full patient summary as a text file (.txt)', lang);
+  setAttr(byId('patient-dossier-print'), 'title', 'Print the patient access sheet', lang);
+  setAttr(byId('patient-dossier-rights-actions'), 'aria-label', 'Patient record actions', lang);
 
   for (const [id, val] of [
     ['staff-menu-switch-user', c.switchUser],
@@ -1023,6 +1027,15 @@ function applyTableauPage(lang) {
     ['rail-scroll-top-btn', '↑ Top'],
     ['patients-panel-title', 'Patients'],
     ['patient-dossier-close', 'Close'],
+    ['patient-dossier-eyebrow', 'Patient record'],
+    ['patient-dossier-copy-btn', 'Copy'],
+    ['patient-dossier-save-btn', 'Save'],
+    ['patient-dossier-print', 'Print'],
+    ['patient-compliance-menu-summary', 'Law 25 compliance ▾'],
+    ['patient-dossier-export-json', 'Export JSON (Law 25 portability)'],
+    ['patient-dossier-export-json-note', 'Exports the full record as structured JSON for an access or portability request (Law 25 s. 27).'],
+    ['patient-dossier-access-request', 'Log access request (30-day tracking)'],
+    ['patient-dossier-access-request-note', 'Logs the request and tracks the 30-day legal deadline in the requests register.'],
     ['pharmacy-profile-title', 'Pharmacy information'],
     ['profile-save', 'Save information'],
     ['save-settings', 'Save preferences'],
@@ -1270,10 +1283,7 @@ function applyTableauPage(lang) {
     ['#followup-ai-box .followup-ai-head strong', 'Recommended follow-up'],
     ['#case-fu-manual-details summary', 'Manual scheduling (date / interval)'],
     ['#patients-panel .patients-head-title p', 'Indexed directory of patient records and consultations.'],
-    ['#patient-dossier-drawer h4', 'Consultations & follow-ups'],
-    ['#patient-dossier-export-json', 'Export dossier (JSON — Law 25)'],
-    ['#patient-dossier-print-access', 'Print patient access copy (PDF)'],
-    ['#patient-dossier-new-rights-req', 'Log request (30 days)'],
+    ['#patient-dossier-detail h4', 'Consultations & follow-ups'],
     ['#vault-recovery-art77-print', 'Print compliance attestation (PDF)'],
     ['#vault-recovery-art77-export', 'Save proof (JSON)'],
     ['#history-panel h2', 'History'],

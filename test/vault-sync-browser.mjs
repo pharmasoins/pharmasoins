@@ -1168,10 +1168,15 @@ try {
   assert.match(await ws1.locator('#patients-count').innerText(), /patient/);
   assert.ok((await ws1.locator('#patients-list li').count()) >= 1);
   await ws1.locator('#patients-list .patient-card-btn').first().click();
-  await ws1.locator('#patient-dossier-drawer').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-detail').waitFor({ state: 'visible' });
+  assert.equal(await ws1.locator('#patient-dossier-detail').evaluate((node) => Boolean(node.closest('li.patients-directory-item.is-expanded'))), true, 'patient dossier expands inline below the clicked patient');
+  await ws1.locator('#patient-dossier-copy-btn').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-save-btn').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-print').waitFor({ state: 'visible' });
+  await ws1.locator('.patient-compliance-menu > summary').click();
   await ws1.locator('#patient-dossier-export-json').waitFor({ state: 'visible' });
-  await ws1.locator('#patient-dossier-print-access').waitFor({ state: 'visible' });
-  await ws1.locator('#patient-dossier-new-rights-req').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-access-request').waitFor({ state: 'visible' });
+  await ws1.locator('#patient-dossier-cases .patient-dossier-toggle-btn').first().click();
   const holdBtn = ws1.locator('#patient-dossier-cases .legal-hold-btn').first();
   await holdBtn.waitFor({ state: 'visible' });
   await holdBtn.click();
