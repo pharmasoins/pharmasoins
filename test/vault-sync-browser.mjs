@@ -259,7 +259,7 @@ try {
   assert.equal(await ws1.locator('.dashboard-title-row #vault-sync-pill').count(), 1);
   assert.equal(await ws1.locator('#address').count(), 0);
   assert.equal(await ws1.locator('.dashboard-workspace-topbar #toolbox-open').count(), 1);
-  assert.equal(await ws1.locator('.dashboard-workspace-topbar #vault-lock').count(), 1);
+  assert.equal(await ws1.locator('.dashboard-title-row #vault-lock').count(), 1);
   const topbarPositions = await ws1.evaluate(() => ({
     workspaceTopbar: getComputedStyle(document.querySelector('.dashboard-workspace-topbar')).position,
     headerTop: getComputedStyle(document.querySelector('header.top')).position,
@@ -1950,6 +1950,8 @@ try {
   try {
     await ws1.locator('#vault-remote-revoke-sessions').click();
     await ws1.waitForFunction(() => /Sessions distantes actives : 0 · Navigateurs approuvés : 0/.test(document.getElementById('vault-remote-sessions-status')?.innerText ?? ''));
+    await remotePage.locator('#vault-active-staff-btn').click();
+    await remotePage.locator('#staff-account-menu').waitFor({ state: 'visible' });
     await remotePage.locator('#signout').click();
     await remotePage.locator('#connexion-form').waitFor({ state: 'visible' });
   } finally {
@@ -2708,10 +2710,10 @@ try {
   await reopenPage.waitForFunction(() => /Dre Claire Gagnon/.test(document.getElementById('vault-active-staff-btn')?.textContent ?? ''));
   await reopenCtx.close();
 
-  // 17. Lab Chat (Clavardage): header tab next to Paramètres, unread badge sync, per-poste cursors,
+  // 17. Lab Chat (Clavardage): Row 2 utility icon button, unread badge sync, per-poste cursors,
   // first-use name prompt, 1-click sender quick-swap, record linking + pin, archive/restore, contrast & 390px overflow.
-  const chatTabOrder = await ws1.evaluate(() => [...document.querySelectorAll('.view-tabs .tab')].map((el) => el.dataset.panel));
-  assert.equal(chatTabOrder.indexOf('chat'), chatTabOrder.indexOf('settings') + 1, 'Clavardage tab sits right next to Paramètres');
+  assert.equal(await ws1.locator('.dashboard-workspace-topbar .topbar-utilities button[data-panel="chat"]').count(), 1, 'Clavardage icon button sits in .topbar-utilities');
+  assert.equal(await ws1.locator('.dashboard-title-row .title-row-actions button[data-panel="settings"]').count(), 1, 'Paramètres gear button sits in .title-row-actions');
 
   // Create one synthetic Consultation, one Suivi, and one Vaccination record inside the shared vault.
   const seedChatIds = await ws1.evaluate(async () => {
@@ -2758,14 +2760,14 @@ try {
   await ws1.locator('#complete-confirm-dialog[open]').waitFor({ state: 'detached' });
   await ws1.waitForFunction(() => (document.getElementById('case-followups-list')?.children.length ?? 0) > 0);
 
-  // Open Clavardage on Poste A (ws1), verify FR/EN label toggle, strict session login gate, and authenticated session switch.
+  // Open Clavardage on Poste A (ws1), verify FR/EN aria-label/title toggle, strict session login gate, and authenticated session switch.
   await ws1.locator('button[data-panel="chat"]').click();
   await ws1.locator('#chat-panel').waitFor({ state: 'visible' });
   await ws1.locator('#chat-session-required').waitFor({ state: 'visible' });
   await ws1.locator('#site-lang-toggle').click();
-  await ws1.waitForFunction(() => /^Chat/.test(document.querySelector('button[data-panel="chat"]')?.textContent?.trim() ?? ''));
+  await ws1.waitForFunction(() => (document.querySelector('button[data-panel="chat"]')?.getAttribute('aria-label') ?? '').startsWith('Chat'));
   await ws1.locator('#site-lang-toggle').click();
-  await ws1.waitForFunction(() => /^Clavardage/.test(document.querySelector('button[data-panel="chat"]')?.textContent?.trim() ?? ''));
+  await ws1.waitForFunction(() => (document.querySelector('button[data-panel="chat"]')?.getAttribute('aria-label') ?? '').startsWith('Clavardage'));
 
   // Trying to send while logged out blocks sending and opens the official Pharmasoins user session login dialog.
   await ws1.locator('#chat-composer-input').fill('Ne doit pas partir sans session');
@@ -2882,8 +2884,8 @@ try {
   assert.deepEqual(agendaDarkContrast.failures, [], `agenda dark contrast violations: ${JSON.stringify(agendaDarkContrast.failures)}`);
   await ws1.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
 
-  // Compact laptop width: header tab bar stays single-line and reveals scroll arrow when overflowing.
-  await ws1.setViewportSize({ width: 920, height: 844 });
+  // Compact mobile width: header tab bar stays single-line and reveals scroll arrow when overflowing.
+  await ws1.setViewportSize({ width: 520, height: 844 });
   await ws1.waitForFunction(() => {
     const nav = document.getElementById('view-tabs-nav');
     const prev = document.getElementById('view-tabs-prev');
@@ -3145,6 +3147,42 @@ try {
   // Streamlined AI Assistant tab E2E across BOTH desktop (ws1 1440x900) and mobile (ws2 390x844):
   // exact viewport fit (no vertical or horizontal overflow), decluttered header/footer, drop-up
   // model & thinking selector, local RAG chip, dossier linking, message actions, and Usage overlay.
+  // Zero-intermediary assistant requires a direct provider: route ws2 to a deterministic local
+  // OpenAI-compatible stub (never /api/ai/chat) so the real send/title/branch path is exercised.
+  const assistantStubBase = 'http://127.0.0.1:59999/v1';
+  const assistantStubCors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': '*',
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+  };
+  await ws2Ctx.route('http://127.0.0.1:59999/v1/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: assistantStubCors });
+      return;
+    }
+    if (req.method() === 'POST' && req.url().endsWith('/chat/completions')) {
+      await route.fulfill({
+        status: 200,
+        headers: { ...assistantStubCors, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: 'llama3.2',
+          choices: [{ message: { content: 'Voici un résumé des suivis en retard et à venir.' } }],
+          usage: { prompt_tokens: 12, completion_tokens: 10 },
+        }),
+      });
+      return;
+    }
+    await route.fulfill({ status: 404, headers: assistantStubCors, body: '' });
+  });
+  await ws2.evaluate((baseUrl) => {
+    localStorage.setItem('pharmasoins:ai-provider-v2', JSON.stringify({
+      mode: 'self-hosted-openai',
+      baseUrl,
+      model: 'llama3.2',
+      publicHostDpaConfirmed: false,
+    }));
+  }, assistantStubBase);
   await ws1.locator('button[data-panel="assistant"]').click();
   await ws1.locator('#assistant-panel').waitFor({ state: 'visible' });
   const ws1AsstFit = await ws1.evaluate(() => {

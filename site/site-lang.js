@@ -277,11 +277,12 @@ export const SITE_PAGE_EN = Object.freeze({
       patients: 'Patients',
       claim: 'Add a consultation request',
       history: 'History',
-      tools: 'More tools',
+      tools: 'Tools',
       settings: 'Settings',
       chat: 'Chat',
-      agenda: 'Team agenda',
+      agenda: 'Agenda',
       assistant: 'AI Assistant',
+      assistantShort: 'AI',
     },
     settingsTabs: {
       pharmacy: 'Pharmacy',
@@ -294,10 +295,13 @@ export const SITE_PAGE_EN = Object.freeze({
       stats: 'Statistics',
     },
     signOut: 'Sign out',
+    switchUser: 'Switch user',
     toolboxOpen: 'Toolbox',
     lock: 'Lock',
+    lockTitle: 'Lock workstation',
     refreshBtn: 'Refresh',
-    refreshTitle: 'Refresh requests now',
+    tabsPrev: 'Previous tabs',
+    tabsNext: 'Next tabs',
     scheduleTitle: 'Schedule',
     claimHeading: 'Add a consultation request',
     qrPrintOpen: 'QR code / Send link',
@@ -872,11 +876,52 @@ function applyTableauPage(lang) {
     else setText(btn, c.tabs[key], lang);
   }
 
+  const settingsTopBtn = document.querySelector('button[data-panel="settings"]');
+  if (settingsTopBtn) {
+    setAttr(settingsTopBtn, 'aria-label', c.tabs.settings, lang);
+    setAttr(settingsTopBtn, 'title', c.tabs.settings, lang);
+  }
+  const chatUtilBtn = document.querySelector('button[data-panel="chat"]');
+  if (chatUtilBtn) {
+    setAttr(chatUtilBtn, 'aria-label', c.tabs.chat, lang);
+    setAttr(chatUtilBtn, 'title', c.tabs.chat, lang);
+  }
+  const assistantUtilBtn = document.querySelector('button[data-panel="assistant"]');
+  if (assistantUtilBtn) {
+    setText(assistantUtilBtn.querySelector('.assistant-pill-label'), c.tabs.assistantShort, lang);
+    setAttr(assistantUtilBtn, 'aria-label', c.tabs.assistant, lang);
+    setAttr(assistantUtilBtn, 'title', c.tabs.assistant, lang);
+  }
+  const toolboxBtn = byId('toolbox-open');
+  if (toolboxBtn) {
+    setAttr(toolboxBtn, 'aria-label', c.toolboxOpen, lang);
+    setAttr(toolboxBtn, 'title', c.toolboxOpen, lang);
+  }
+  const refreshBtn = byId('vault-sync-refresh');
+  if (refreshBtn) {
+    setAttr(refreshBtn, 'aria-label', c.refreshBtn, lang);
+    setAttr(refreshBtn, 'title', c.refreshBtn, lang);
+  }
+  const tabsPrevBtn = byId('view-tabs-prev');
+  if (tabsPrevBtn) {
+    setAttr(tabsPrevBtn, 'aria-label', c.tabsPrev, lang);
+    setAttr(tabsPrevBtn, 'title', c.tabsPrev, lang);
+  }
+  const tabsNextBtn = byId('view-tabs-next');
+  if (tabsNextBtn) {
+    setAttr(tabsNextBtn, 'aria-label', c.tabsNext, lang);
+    setAttr(tabsNextBtn, 'title', c.tabsNext, lang);
+  }
+  const lockBtn = byId('vault-lock');
+  if (lockBtn) {
+    setText(lockBtn.querySelector('.lock-btn-label'), c.lock, lang);
+    setAttr(lockBtn, 'aria-label', c.lockTitle, lang);
+    setAttr(lockBtn, 'title', c.lockTitle, lang);
+  }
+
   for (const [id, val] of [
-    ['toolbox-open', c.toolboxOpen],
-    ['vault-lock', c.lock],
+    ['staff-menu-switch-user', c.switchUser],
     ['signout', c.signOut],
-    ['vault-sync-refresh', c.refreshBtn],
     ['vault-pick-dir', 'Open my pharmacy folder'],
     ['vault-reconnect-dir', 'Reopen my shared local folder'],
     ['vault-copy-brave-flag', 'Copy brave://flags/#file-system-access-api'],
@@ -1535,7 +1580,6 @@ function applyTableauPage(lang) {
   const weekdays = document.querySelectorAll('#month-calendar .month-weekdays span');
   c.weekdays.forEach((day, idx) => setText(weekdays[idx], day, lang));
 
-  setAttr(byId('vault-sync-refresh'), 'title', c.refreshTitle, lang);
   setAttr(byId('date-prev'), 'aria-label', 'Previous day', lang);
   setAttr(byId('date-next'), 'aria-label', 'Next day', lang);
   setAttr(byId('staff-date'), 'aria-label', 'Selected date', lang);

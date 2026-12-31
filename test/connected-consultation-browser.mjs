@@ -323,6 +323,8 @@ try {
     await pharmacy.locator('#callbacks').uncheck();
     await pharmacy.locator('#save-settings').click();
     await pharmacy.getByText('Paramètres enregistrés.').waitFor();
+    await pharmacy.locator('#vault-active-staff-btn').click();
+    await pharmacy.locator('#staff-account-menu').waitFor({ state: 'visible' });
     await pharmacy.locator('#signout').click();
     await pharmacy.waitForURL((url) => url.pathname === '/connexion');
 

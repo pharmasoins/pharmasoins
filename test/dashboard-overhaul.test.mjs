@@ -1051,7 +1051,7 @@ test('20261208 pre-public: Autres outils suite, Places autofill hints, and edita
   const tableauJs = readSite('tableau.js');
   const extraToolsJs = readSite('extra-tools-view.js');
 
-  assert.match(tableauHtml, /data-panel="tools"[^>]*>\s*Autres outils/);
+  assert.match(tableauHtml, /data-panel="tools"[^>]*>\s*Outils/);
   assert.match(tableauHtml, /id="tools-panel"/);
   assert.match(tableauHtml, /id="tools-print-sheet"/);
   assert.match(tableauHtml, /id="vault-create-places-hint"/);
@@ -1167,8 +1167,13 @@ test('Clavardage lab chat tab, unread badge, modular view, and compliance guardr
 
   assert.match(
     tableauHtml,
-    /data-panel="settings"[^>]*>\s*Paramètres\s*<\/button>\s*<button[^>]*data-panel="chat"[^>]*>\s*Clavardage\s*<span id="chat-sticky-dots" class="chat-sticky-dots" hidden aria-hidden="true"><\/span><span id="chat-badge" class="tab-badge" hidden>0<\/span>\s*<\/button>/,
-    'Clavardage tab with #chat-badge must sit right next to Paramètres',
+    /class="title-row-actions"[\s\S]*data-panel="settings"[^>]*aria-label="Paramètres"[\s\S]*id="staff-account-menu"/,
+    'Paramètres gear icon and #staff-account-menu live in .title-row-actions',
+  );
+  assert.match(
+    tableauHtml,
+    /class="topbar-utilities"[\s\S]*data-panel="chat"[^>]*aria-label="Clavardage"[\s\S]*id="chat-badge" class="tab-badge header-icon-badge" hidden>0<\/span>/,
+    'Clavardage utility icon button with #chat-badge lives in .topbar-utilities',
   );
   assert.match(tableauHtml, /id="chat-panel"/);
   assert.match(siteLangJs, /\bchat:\s*'Chat'/);
@@ -1261,11 +1266,29 @@ test('remote switch-pharmacy controls, compact month pills, and scoped schedule 
     assert.ok(tableauJs.includes(id), `tableau.js missing ${id}`);
   }
   assert.equal(tableauHtml.includes('id="remote-switch-pharmacy"'), false, 'redundant topbar #remote-switch-pharmacy button stays removed');
-  const titleRow = tableauHtml.match(/<div class="dashboard-title-row">[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.match(titleRow, /id="vault-sync-refresh"[\s\S]*id="signout"[^>]*\bhidden\b/, '#signout lives in .dashboard-title-row beside #vault-sync-refresh and starts hidden');
+  const titleRow = tableauHtml.match(/<div class="dashboard-title-row">[\s\S]*?<p id="closed"/)?.[0] ?? '';
+  assert.match(titleRow, /id="vault-sync-refresh"[\s\S]*id="staff-account-menu"[\s\S]*id="signout"[^>]*\bhidden\b/, '#signout lives inside #staff-account-menu in .dashboard-title-row and starts hidden');
   assert.match(tableauJs, /\$\('signout'\)\)\s*\$\('signout'\)\.hidden\s*=\s*true;/, 'tableau.js hides #signout when the vault locks');
   assert.ok(connexionHtml.includes('id="connexion-forget-device-btn"'));
   assert.match(intakeCss, /button\.cal-event-pill\s*\{[^}]*min-height:\s*22px/);
   assert.match(tableauJs, /const pendingCount = allFollowUps\.filter\(\(fu\) => fu\.status === 'pending' && inActiveDateScope\(fuCountDay\(fu\)\)\)/);
   assert.match(tableauJs, /const completedCount = allFollowUps\.filter\(\(fu\) => fu\.status === 'completed' && inActiveDateScope\(fuCountDay\(fu\)\)\)/);
+});
+
+test('header refactor and toolbox filter baseline alignment invariants stay wired', () => {
+  const readSite = (name) => fs.readFileSync(new URL(`../site/${name}`, import.meta.url), 'utf8');
+  const tableauHtml = readSite('tableau.html');
+  const tableauJs = readSite('tableau.js');
+  const siteLangJs = readSite('site-lang.js');
+  const tableauCss = readSite('tableau.css');
+
+  assert.match(tableauHtml, /<div class="title-row-left">[\s\S]*id="workspace-mode-badge"[\s\S]*id="vault-sync-pill"[\s\S]*id="vault-sync-refresh"/);
+  assert.match(tableauHtml, /<div class="title-row-actions">[\s\S]*data-panel="settings"[\s\S]*id="staff-menu-wrap"[\s\S]*id="staff-account-menu"[\s\S]*id="signout"[\s\S]*id="vault-lock"/);
+  assert.match(tableauHtml, /data-panel="agenda"[^>]*>\s*Agenda\s*<span id="agenda-badge"/);
+  assert.match(tableauHtml, /<div class="topbar-utilities">[\s\S]*data-panel="chat"[\s\S]*data-panel="assistant"[\s\S]*id="toolbox-open"/);
+  assert.match(tableauJs, /function closeStaffAccountMenu\(/);
+  assert.match(tableauJs, /btn\.classList\?\.add\('is-spinning'\)/);
+  assert.match(siteLangJs, /assistantShort:\s*'AI'/);
+  assert.match(tableauCss, /dialog\.toolbox-modal\s+\.toolbox-toolbar\s+\.field\s*\{[^}]*margin-bottom:\s*0/);
+  assert.match(tableauCss, /@media\s*\(max-width:\s*1279px\)[\s\S]*\.header-lock-btn\s+\.lock-btn-label\s*\{\s*display:\s*none;\s*\}/);
 });

@@ -626,9 +626,9 @@ try {
   await signin.locator('#site-lang-toggle').click();
   await signin.waitForFunction(() => document.documentElement.dataset.siteLang === 'en');
   assert.equal((await signin.locator('button[data-panel="schedule"]').innerText()).trim(), 'Schedule');
-  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'More tools');
-  assert.equal((await signin.locator('button[data-panel="settings"]').innerText()).trim(), 'Settings');
-  assert.equal((await signin.locator('#toolbox-open').innerText()).trim(), 'Toolbox');
+  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'Tools');
+  assert.equal(await signin.locator('button[data-panel="settings"]').getAttribute('aria-label'), 'Settings');
+  assert.equal(await signin.locator('#toolbox-open').getAttribute('aria-label'), 'Toolbox');
   assert.equal((await signin.locator('#quick-title').innerText()).trim(), 'New follow-up');
   assert.equal((await signin.locator('label[for="quick-patient-name"]').innerText()).trim(), 'Full name');
   assert.equal((await signin.locator('#quick-ai-fill-btn').innerText()).trim(), 'Generate & schedule (AI)');
@@ -650,7 +650,7 @@ try {
   await signin.locator('#site-lang-toggle').click();
   await signin.waitForFunction(() => document.documentElement.dataset.siteLang === 'fr');
   assert.equal((await signin.locator('button[data-panel="schedule"]').innerText()).trim(), 'Horaire');
-  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'Autres outils');
+  assert.equal((await signin.locator('button[data-panel="tools"]').innerText()).trim(), 'Outils');
   assert.equal((await signin.locator('#settings-tab-ai').innerText()).trim(), 'IA clinique');
   assert.match(await signin.locator('#opening-hours-grid .hours-row strong').first().innerText(), /Lundi/);
   await signin.locator('button[data-panel="schedule"]').click();

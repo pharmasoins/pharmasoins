@@ -3007,7 +3007,11 @@ function updateChatBadge(summary = null) {
       stickyDots.hidden = true;
       stickyDots.replaceChildren?.();
     }
-    if (chatTabBtn) chatTabBtn.title = '';
+    if (chatTabBtn) {
+      const lockedChatLabel = isDashEn() ? 'Chat' : 'Clavardage';
+      chatTabBtn.title = lockedChatLabel;
+      chatTabBtn.setAttribute('aria-label', lockedChatLabel);
+    }
     if (agendaTabBtn) agendaTabBtn.title = '';
     lastKnownUrgentChatCount = null;
     return;
@@ -3025,7 +3029,6 @@ function updateChatBadge(summary = null) {
   const agendaTodayOpen = Number(resolved?.agendaTodayOpen) || 0;
   const agendaOverdue = Number(resolved?.agendaOverdue) || 0;
   const stickyColors = Array.isArray(resolved?.stickyColors) ? resolved.stickyColors : [];
-  const stickyCount = Number(resolved?.stickyCount) || 0;
 
   if (lastKnownUrgentChatCount !== null && urgentUnread > lastKnownUrgentChatCount) {
     if (isWorkstationAlertLeader()) {
@@ -3060,14 +3063,20 @@ function updateChatBadge(summary = null) {
   }
 
   const en = isDashEn();
+  const baseChatLabel = en ? 'Chat' : 'Clavardage';
   const tipBits = [];
   if (count > 0) tipBits.push(en ? `${count} unread` : `${count} non lu(s)`);
   if (openTasks > 0) tipBits.push(en ? `${openTasks} open task(s)` : `${openTasks} tâche(s) à faire`);
   if (urgentUnread > 0) tipBits.push(en ? `${urgentUnread} urgent` : `${urgentUnread} urgent(s)`);
-  if (stickyCount > 0) tipBits.push(en ? `${stickyCount} sticky note(s)` : `${stickyCount} post-it(s)`);
   const tip = tipBits.join(' · ');
+  const fullChatTip = tip ? `${baseChatLabel} · ${tip}` : baseChatLabel;
   if (badge) badge.title = tip;
-  if (chatTabBtn) chatTabBtn.title = tip;
+  if (chatTabBtn) {
+    chatTabBtn.title = fullChatTip;
+    chatTabBtn.setAttribute('aria-label', count > 0
+      ? (en ? `${baseChatLabel} (${count} unread)` : `${baseChatLabel} (${count} non lu(s))`)
+      : baseChatLabel);
+  }
 
   const agendaTipBits = [];
   if (agendaTodayOpen > 0) agendaTipBits.push(en ? `${agendaTodayOpen} today` : `${agendaTodayOpen} aujourd’hui`);
@@ -9648,6 +9657,8 @@ function handleDashboardLangChange(event) {
   const lang = normalizeDashLang(event?.detail?.lang ?? dashLang());
   syncPasswordlessReminder();
   updateCasesBadge();
+  updateChatBadge();
+  globalThis.queueMicrotask?.(updateChatBadge);
   syncIncomingAlertsUi();
   if (currentPharmacy) populatePharmacyProfile(currentPharmacy);
   if (activeVault) updateVaultSyncUi(lastVaultSyncStatus);
@@ -11796,13 +11807,22 @@ function updateVaultSyncUi(status) {
   lastVaultSyncStatus = status ?? lastVaultSyncStatus;
   const pill = $('vault-sync-pill');
   const syncText = $('vault-sync-text');
+  const refreshBtn = $('vault-sync-refresh');
+  const syncing = status?.state === 'syncing';
+  const setRefreshSpinning = (spinning) => {
+    if (!refreshBtn) return;
+    refreshBtn.classList?.toggle?.('is-spinning', spinning);
+    if (spinning) refreshBtn.setAttribute('aria-busy', 'true');
+    else refreshBtn.removeAttribute('aria-busy');
+  };
+  setRefreshSpinning(syncing);
   if (!pill || !syncText) return;
   const en = isDashEn();
   if (syncPillDelayTimer) {
     globalThis.clearTimeout?.(syncPillDelayTimer);
     syncPillDelayTimer = null;
   }
-  if (status?.state === 'syncing') {
+  if (syncing) {
     const isCurrentlySynced = Boolean(pill.classList?.contains('is-synced'));
     if (isCurrentlySynced || status?.background) {
       syncPillDelayTimer = globalThis.setTimeout?.(() => {
@@ -11922,20 +11942,33 @@ function syncSettingsAdminGate() {
   }
 }
 
+function closeStaffAccountMenu() {
+  const menu = $('staff-account-menu');
+  const btn = $('vault-active-staff-btn');
+  if (menu) menu.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
 function syncActiveStaffTopbar() {
   const btn = $('vault-active-staff-btn');
+  const menu = $('staff-account-menu');
+  const switchItem = $('staff-menu-switch-user');
+  const divider = $('staff-menu-divider');
   if (!btn) {
     syncSettingsAdminGate();
     return;
   }
-  const show = Boolean(activeVault && !activeVault.locked);
+  const hasVault = Boolean(activeVault && !activeVault.locked);
+  const dashboardOpen = Boolean($('dashboard') && !$('dashboard').hidden);
+  const show = hasVault || (!activeVault && dashboardOpen);
   btn.hidden = !show;
   if (!show) {
+    closeStaffAccountMenu();
     syncSettingsAdminGate();
     return;
   }
   const en = isDashEn();
-  const actor = activeVault.currentActorMeta?.();
+  const actor = hasVault ? activeVault.currentActorMeta?.() : null;
   btn.classList?.add?.('staff-user-chip');
   btn.replaceChildren();
   const avatar = document.createElement('span');
@@ -11957,17 +11990,31 @@ function syncActiveStaffTopbar() {
       .toUpperCase() || '?';
     avatar.textContent = (actor.initials || fallbackInit).slice(0, 3);
     label.textContent = actor.name;
-    const tip = en ? `Active user: ${actor.name} — click to switch` : `Utilisateur actif : ${actor.name} — cliquer pour changer`;
+    const tip = en ? `Account menu (${actor.name})` : `Menu du compte (${actor.name})`;
     btn.title = tip;
-    btn.setAttribute('aria-label', en ? `Active user: ${actor.name}. Switch user` : `Utilisateur actif : ${actor.name}. Changer d’utilisateur`);
-  } else {
+    btn.setAttribute('aria-label', tip);
+  } else if (hasVault) {
     avatar.textContent = '•';
     label.textContent = en ? 'Select user' : 'Choisir un utilisateur';
-    const tip = en ? 'Select active user' : 'Sélectionner l’utilisateur actif';
+    const tip = en ? 'User menu — select user or sign out' : 'Menu utilisateur — s’identifier ou se déconnecter';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  } else {
+    avatar.textContent = 'Rx';
+    label.textContent = currentPharmacy?.name || (en ? 'Pharmacy' : 'Pharmacie');
+    const tip = en ? 'Pharmacy session menu' : 'Menu de session de la pharmacie';
     btn.title = tip;
     btn.setAttribute('aria-label', tip);
   }
   btn.append(avatar, label, caret);
+  if (switchItem) {
+    switchItem.hidden = !hasVault;
+    switchItem.textContent = actor
+      ? (en ? 'Switch user' : 'Changer d’utilisateur')
+      : (en ? 'Select user' : 'Choisir un utilisateur');
+  }
+  if (divider) divider.hidden = !hasVault;
+  if (menu && menu.hidden) btn.setAttribute('aria-expanded', 'false');
   labChatController?.syncStaffActor?.(actor ?? null);
   syncSettingsAdminGate();
 }
@@ -15237,10 +15284,13 @@ async function handleVaultLock(reason = 'manual') {
   if ($('vault-restore-summary')) $('vault-restore-summary').hidden = true;
   if ($('vault-restore-confirm')) $('vault-restore-confirm').hidden = true;
   if ($('dashboard')) $('dashboard').hidden = true;
+  const settingsTopBtn = document.querySelector?.('.dashboard-title-row button[data-panel="settings"]');
+  if (settingsTopBtn) settingsTopBtn.hidden = true;
   if ($('workspace-mode-badge')) $('workspace-mode-badge').hidden = true;
   if ($('vault-sync-pill')) $('vault-sync-pill').hidden = true;
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = true;
   if ($('signout')) $('signout').hidden = true;
+  closeStaffAccountMenu();
   if ($('vault-active-staff-btn')) $('vault-active-staff-btn').hidden = true;
   const staffDlg = $('vault-staff-dialog');
   if (staffDlg?.open) {
@@ -17900,11 +17950,10 @@ function bindDashboardOnce() {
   $('vault-sync-refresh')?.addEventListener('click', async () => {
     const btn = $('vault-sync-refresh');
     if (!activeVault || btn?.disabled) return;
-    const en = isDashEn();
-    const prevText = btn?.textContent || (en ? 'Refresh' : 'Actualiser');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = en ? 'Refreshing…' : 'Actualisation…';
+      btn.classList?.add('is-spinning');
+      btn.setAttribute('aria-busy', 'true');
     }
     try {
       await activeVault.syncNow({ forceCloud: true, forceFullMirror: true });
@@ -17912,7 +17961,8 @@ function bindDashboardOnce() {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = isDashEn() ? 'Refresh' : prevText;
+        btn.classList?.remove('is-spinning');
+        btn.removeAttribute('aria-busy');
       }
     }
   });
@@ -18179,7 +18229,33 @@ function bindDashboardOnce() {
       : 'Compteurs d’usage anonymes désactivés sur ce navigateur.');
   });
   onClick('vault-active-staff-btn', () => {
+    const menu = $('staff-account-menu');
+    const btn = $('vault-active-staff-btn');
+    if (!menu || !btn) {
+      openStaffSelectorDialog();
+      return;
+    }
+    const willOpen = Boolean(menu.hidden);
+    menu.hidden = !willOpen;
+    btn.setAttribute('aria-expanded', String(willOpen));
+  });
+  onClick('staff-menu-switch-user', () => {
+    closeStaffAccountMenu();
     openStaffSelectorDialog();
+  });
+  document.addEventListener?.('click', (ev) => {
+    const menu = $('staff-account-menu');
+    const wrap = $('staff-menu-wrap');
+    if (!menu || menu.hidden || !wrap) return;
+    if (!wrap.contains?.(ev.target)) closeStaffAccountMenu();
+  });
+  document.addEventListener?.('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    const menu = $('staff-account-menu');
+    if (menu && !menu.hidden) {
+      closeStaffAccountMenu();
+      $('vault-active-staff-btn')?.focus?.();
+    }
   });
   onClick('vault-staff-switch-btn', () => {
     openStaffSelectorDialog();
@@ -20631,6 +20707,7 @@ function bindDashboardOnce() {
   });
 
   onClick('signout', async () => {
+    closeStaffAccountMenu();
     hideDemoReminder();
     stopIncomingPoll();
     if (typeof clearSelfHostedApiKey === 'function') clearSelfHostedApiKey(safeStorage('sessionStorage'));
@@ -20688,6 +20765,8 @@ async function launchDashboard(pharmacy) {
 
   const isVault = Boolean(activeVault);
   const isRemoteVault = isVault && activeVault.adapter?.kind === 'remote';
+  const settingsTopBtn = document.querySelector?.('.dashboard-title-row button[data-panel="settings"]');
+  if (settingsTopBtn) settingsTopBtn.hidden = false;
   if ($('workspace-mode-badge')) $('workspace-mode-badge').hidden = false;
   if ($('vault-sync-pill')) $('vault-sync-pill').hidden = !isVault;
   if ($('vault-sync-refresh')) $('vault-sync-refresh').hidden = !isVault;
@@ -20739,6 +20818,7 @@ async function launchDashboard(pharmacy) {
     }
   }
   if ($('dashboard')) $('dashboard').hidden = false;
+  syncActiveStaffTopbar();
   bindViewTabsOverflowOnce();
   syncViewTabsOverflow();
   void loadAiSettingsStatus();

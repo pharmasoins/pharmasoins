@@ -1540,7 +1540,7 @@ button.chip.template-chip {
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 700;
-  border: 1px solid var(--ps-line);
+  border: 1px solid var(--ps-control-border);
   background: var(--ps-canvas);
   color: var(--ps-ink);
   white-space: nowrap;
@@ -1554,7 +1554,7 @@ button.chip.template-chip {
 }
 .sync-pill.is-synced {
   background: var(--ps-green-bg);
-  border-color: color-mix(in srgb, var(--ps-green) 45%, var(--ps-line));
+  border-color: var(--ps-green);
   color: var(--ps-green);
 }
 .sync-pill.is-syncing {
@@ -1568,7 +1568,7 @@ button.chip.template-chip {
 }
 .sync-pill.is-offline {
   background: var(--ps-warn-bg);
-  border-color: var(--ps-warn-border);
+  border-color: var(--ps-warn);
   color: var(--ps-warn);
 }
 .sync-pill.is-offline .sync-dot { background: var(--ps-warn); }
@@ -4862,7 +4862,7 @@ body.consultation-dashboard .topbar-utilities {
   gap: 0.35rem;
   margin-left: auto;
 }
-body.consultation-dashboard .topbar-utilities button {
+body.consultation-dashboard .topbar-utilities > button:not(.topbar-icon-btn):not(.topbar-ai-pill) {
   min-height: 36px;
   padding: 0.24rem 0.72rem;
   font-size: 0.8rem;
@@ -12254,30 +12254,23 @@ body.consultation-dashboard .dashboard-workspace-topbar .view-tabs {
   body.consultation-dashboard .dashboard-title-row h1 {
     display: none;
   }
-  body.consultation-dashboard .dashboard-title-row {
-    margin: 0.1rem 0 0.25rem;
+  body.consultation-dashboard .title-row-actions .staff-user-name {
+    display: none;
   }
   body.consultation-dashboard .dashboard-workspace-topbar {
-    gap: 0.25rem;
-    padding: 0.22rem 0.35rem;
+    gap: 0.35rem;
+    padding: 0 0.4rem;
     margin-bottom: 0.35rem;
   }
-  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs .tab,
-  body.consultation-dashboard .topbar-utilities .compact-btn {
-    min-height: 44px;
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs .tab {
+    min-height: 42px;
     flex: none;
   }
   body.consultation-dashboard .topbar-utilities {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    justify-content: flex-start;
-    gap: 0.3rem;
-    padding-bottom: 1px;
-  }
-  body.consultation-dashboard .topbar-utilities .compact-btn {
-    min-height: 38px;
-    padding: 0.3rem 0.65rem;
-    font-size: 0.82rem;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 4px 0;
   }
   body.consultation-dashboard #vault-passwordless-reminder:has(~ #vault-test-mode-banner:not([hidden])) {
     display: none;
@@ -12385,6 +12378,10 @@ dialog.toolbox-modal .toolbox-toolbar {
   gap: 0.55rem 0.65rem;
   align-items: end;
   margin: 0.55rem 0 0.45rem;
+}
+dialog.toolbox-modal .toolbox-toolbar .field {
+  margin-bottom: 0;
+  min-width: 0;
 }
 @media (max-width: 780px) {
   dialog.toolbox-modal .toolbox-toolbar {
@@ -14946,50 +14943,305 @@ body.consultation-dashboard .wrap.dashboard-wrap {
   padding: 10px 20px 36px;
 }
 
-/* Compact inline title & status strip (saves ~24px) */
+/* Compact inline Row 1 — Global Status & Session Bar */
 body.consultation-dashboard .dashboard-title-row {
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin: 0 0 8px;
-  min-height: 28px;
+  min-height: 36px;
+}
+@media (max-width: 767px) {
+  body.consultation-dashboard .dashboard-title-row {
+    margin: 0.1rem 0 0.25rem;
+    gap: 6px;
+  }
+}
+body.consultation-dashboard .title-row-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+body.consultation-dashboard .title-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 body.consultation-dashboard .dashboard-title-row h1 {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
+  white-space: nowrap;
 }
 body.consultation-dashboard .workspace-mode-badge {
   font-size: 11.5px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  min-height: 26px;
+  border-radius: 999px;
   border: 1px solid var(--ps-control-border);
   background: var(--ps-surface);
   color: var(--ps-ink);
+}
+body.consultation-dashboard .workspace-mode-badge.is-public {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #92400e;
+}
+:root[data-theme="dark"] body.consultation-dashboard .workspace-mode-badge.is-public {
+  background: rgba(217, 119, 6, 0.22);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+body.consultation-dashboard .workspace-mode-badge.is-active,
+body.consultation-dashboard .workspace-mode-badge.is-byok {
+  background: color-mix(in srgb, #ecfdf5 80%, var(--ps-surface));
+  border-color: var(--ps-teal-600);
+  color: #065f46;
+}
+:root[data-theme="dark"] body.consultation-dashboard .workspace-mode-badge.is-active,
+:root[data-theme="dark"] body.consultation-dashboard .workspace-mode-badge.is-byok {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--ps-teal-600);
+  color: #6ee7b7;
+}
+body.consultation-dashboard .workspace-mode-badge.is-self-hosted {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] body.consultation-dashboard .workspace-mode-badge.is-self-hosted {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: #bfdbfe;
+}
+body.consultation-dashboard .workspace-mode-badge.is-offline {
+  background: var(--ps-canvas);
+  border-color: var(--ps-border-ui);
+  color: var(--ps-muted);
+}
+body.consultation-dashboard .workspace-mode-badge.is-local-byok {
+  background: color-mix(in srgb, var(--ps-blue-050) 75%, var(--ps-surface));
+  border-color: var(--ps-border-ui);
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] body.consultation-dashboard .workspace-mode-badge.is-local-byok {
+  color: #93c5fd;
 }
 body.consultation-dashboard .sync-pill {
   font-size: 12px;
   font-weight: 500;
   padding: 2px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--ps-line);
+  min-height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--ps-control-border);
   background: var(--ps-surface);
   color: var(--ps-muted);
 }
-body.consultation-dashboard #vault-sync-refresh,
-body.consultation-dashboard .dashboard-title-row #signout {
-  font-size: 12px;
-  padding: 2px 8px;
-  min-height: 26px;
-  border-radius: 6px;
-  text-decoration: none;
+body.consultation-dashboard .sync-pill.is-synced {
+  border-color: var(--ps-green);
+  background: var(--ps-green-bg);
+  color: var(--ps-green);
+}
+body.consultation-dashboard .sync-pill.is-syncing {
+  border-color: var(--ps-blue-600);
+  background: var(--ps-blue-050);
+  color: var(--ps-blue-700);
+}
+body.consultation-dashboard .sync-pill.is-offline {
+  border-color: var(--ps-warn);
+  background: var(--ps-warn-bg);
+  color: var(--ps-warn);
+}
+@keyframes ps-header-spin {
+  to { transform: rotate(360deg); }
+}
+body.consultation-dashboard .header-icon-btn,
+body.consultation-dashboard .topbar-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--ps-control-border);
+  background: var(--ps-surface);
   color: var(--ps-muted);
+  box-shadow: none;
+  cursor: pointer;
+  overflow: visible;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body.consultation-dashboard .header-icon-btn svg,
+body.consultation-dashboard .topbar-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+body.consultation-dashboard .header-icon-btn[hidden],
+body.consultation-dashboard .topbar-icon-btn[hidden],
+body.consultation-dashboard .header-lock-btn[hidden] {
+  display: none;
+}
+body.consultation-dashboard #vault-sync-refresh.header-icon-btn {
+  border-color: transparent;
+  background: transparent;
+}
+body.consultation-dashboard .header-icon-btn:hover,
+body.consultation-dashboard .topbar-icon-btn:hover,
+body.consultation-dashboard #vault-sync-refresh.header-icon-btn:hover {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-control-border);
+  color: var(--ps-ink);
+}
+body.consultation-dashboard #vault-sync-refresh.is-spinning svg {
+  animation: ps-header-spin 0.85s linear infinite;
+}
+body.consultation-dashboard .header-icon-btn[aria-pressed="true"],
+body.consultation-dashboard .topbar-icon-btn[aria-pressed="true"] {
+  background: var(--ps-blue-050);
+  border-color: var(--ps-blue-600);
+  color: var(--ps-blue-700);
+}
+:root[data-theme="dark"] body.consultation-dashboard .header-icon-btn[aria-pressed="true"],
+:root[data-theme="dark"] body.consultation-dashboard .topbar-icon-btn[aria-pressed="true"] {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+body.consultation-dashboard .staff-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+body.consultation-dashboard #vault-active-staff-btn.staff-user-chip {
+  min-height: 32px;
+  height: 32px;
+  padding: 2px 9px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--ps-control-border);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 12.5px;
+  box-shadow: none;
+}
+body.consultation-dashboard #vault-active-staff-btn.staff-user-chip:hover {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-blue-600);
+}
+body.consultation-dashboard #vault-active-staff-btn.staff-user-chip:focus-visible {
+  outline: 2px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}
+body.consultation-dashboard #vault-active-staff-btn.staff-user-chip[hidden] {
+  display: none;
+}
+body.consultation-dashboard .staff-account-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 205px;
+  z-index: 40;
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--ps-control-border);
+  background: var(--ps-surface);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+body.consultation-dashboard .staff-account-menu[hidden] {
+  display: none;
+}
+body.consultation-dashboard .staff-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ps-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
   white-space: nowrap;
 }
-body.consultation-dashboard #vault-sync-refresh:hover,
-body.consultation-dashboard .dashboard-title-row #signout:hover {
-  color: var(--ps-ink);
+body.consultation-dashboard .staff-menu-item:hover,
+body.consultation-dashboard .staff-menu-item:focus-visible {
   background: var(--ps-surface-2);
+}
+body.consultation-dashboard .staff-menu-item.is-danger {
+  color: #b91c1c;
+}
+body.consultation-dashboard .staff-menu-item.is-danger:hover,
+body.consultation-dashboard .staff-menu-item.is-danger:focus-visible {
+  background: rgba(220, 38, 38, 0.1);
+}
+:root[data-theme="dark"] body.consultation-dashboard .staff-menu-item.is-danger {
+  color: #fca5a5;
+}
+:root[data-theme="dark"] body.consultation-dashboard .staff-menu-item.is-danger:hover {
+  background: rgba(248, 113, 113, 0.16);
+}
+body.consultation-dashboard .staff-menu-item[hidden],
+body.consultation-dashboard .staff-menu-divider[hidden] {
+  display: none;
+}
+body.consultation-dashboard .staff-menu-divider {
+  border: 0;
+  border-top: 1px solid var(--ps-line);
+  margin: 4px 2px;
+}
+body.consultation-dashboard .header-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-control-border);
+  background: var(--ps-surface);
+  color: var(--ps-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: none;
+}
+body.consultation-dashboard .header-lock-btn:hover {
+  background: var(--ps-surface-2);
+  border-color: var(--ps-blue-600);
+}
+body.consultation-dashboard .header-lock-btn:focus-visible {
+  outline: 2px solid var(--ps-blue-600);
+  outline-offset: 2px;
+}
+@media (max-width: 1279px) {
+  body.consultation-dashboard .header-lock-btn {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+  }
+  body.consultation-dashboard .header-lock-btn .lock-btn-label {
+    display: none;
+  }
 }
 
 /* Linear/GitHub-style underline navigation bar (eliminates competing blue tab pills!) */
@@ -15082,23 +15334,115 @@ body.consultation-dashboard .dashboard-workspace-topbar .view-tabs .tab[aria-pre
   box-shadow: none;
 }
 body.consultation-dashboard .topbar-utilities {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   padding: 5px 0;
+  flex: 0 0 auto;
+  width: auto;
+  margin-left: auto;
 }
-body.consultation-dashboard .topbar-utilities button {
-  min-height: 31px;
-  padding: 4px 10px;
-  border-radius: 7px;
-  border: 1px solid var(--ps-control-border);
-  background: var(--ps-surface);
-  color: var(--ps-ink);
+@media (max-width: 1023px) {
+  body.consultation-dashboard .dashboard-workspace-topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0 8px;
+  }
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs-scroller {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs {
+    flex: 1 1 auto;
+    width: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.consultation-dashboard .dashboard-workspace-topbar .view-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  body.consultation-dashboard .topbar-utilities {
+    flex: 0 0 auto;
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+}
+body.consultation-dashboard .tab-badge.header-icon-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  line-height: 17px;
+  border-radius: 999px;
+  margin-left: 0;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--ps-surface);
+}
+body.consultation-dashboard button.tab[aria-pressed="true"] .tab-badge.header-icon-badge,
+:root[data-theme="dark"] body.consultation-dashboard .tab-badge.header-icon-badge,
+:root[data-theme="dark"] body.consultation-dashboard button.tab[aria-pressed="true"] .tab-badge.header-icon-badge {
+  background: #dc2626;
+  color: #ffffff;
+}
+body.consultation-dashboard .header-icon-badge[hidden] {
+  display: none;
+}
+body.consultation-dashboard .topbar-utilities .topbar-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-blue-600);
+  background: color-mix(in srgb, var(--ps-blue-050) 75%, var(--ps-surface));
+  color: var(--ps-blue-700);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
-body.consultation-dashboard .topbar-utilities button:hover {
-  background: var(--ps-surface-2);
+body.consultation-dashboard .topbar-utilities .topbar-ai-pill svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+body.consultation-dashboard .topbar-utilities .topbar-ai-pill:hover {
+  background: var(--ps-blue-100, #dbeafe);
   border-color: var(--ps-blue-600);
+}
+body.consultation-dashboard .topbar-utilities .topbar-ai-pill[aria-pressed="true"] {
+  background: var(--ps-blue-600);
+  border-color: var(--ps-blue-600);
+  color: #ffffff;
+}
+:root[data-theme="dark"] body.consultation-dashboard .topbar-utilities .topbar-ai-pill {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+:root[data-theme="dark"] body.consultation-dashboard .topbar-utilities .topbar-ai-pill:hover {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+}
+:root[data-theme="dark"] body.consultation-dashboard .topbar-utilities .topbar-ai-pill[aria-pressed="true"] {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
 }
 
 /* Crisp cards across dashboard */
